@@ -94,6 +94,7 @@ body.drag .empty,body.drag .main{outline:2px dashed var(--accent);outline-offset
 @media(max-width:1250px){.kpis{grid-template-columns:repeat(3,1fr)}.tiles{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:260px 1fr}.grid3>.panel:last-child{grid-column:1/-1}}
 @media(max-width:1100px){.side{width:64px;flex-basis:64px;padding:22px 10px}.brand span,.sec,.nav span,.sum{display:none}.nav{justify-content:center;padding:11px 0}.brand{justify-content:center}}
 @media(max-width:820px){.kpis{grid-template-columns:repeat(2,1fr)}.row,.row3{grid-template-columns:1fr}.tiles{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}.tbl .r{text-align:right;font-variant-numeric:tabular-nums}
 </style></head>
 <body>
 <aside class="side">
@@ -117,6 +118,7 @@ body.drag .empty,body.drag .main{outline:2px dashed var(--accent);outline-offset
  <p class="status" id="status"></p>
  <section class="view" id="view-overview"></section>
  <section class="view" id="view-analysis"></section>
+ <section class="view" id="view-align"></section>
  <section class="view" id="view-overlay"></section>
  <section class="view" id="view-records"></section>
  <section class="view" id="view-settings"></section>
@@ -125,7 +127,7 @@ body.drag .empty,body.drag .main{outline:2px dashed var(--accent);outline-offset
 "use strict";
 const I18N={
 vi:{analysis:"PHÂN TÍCH",subtitle:"Matching analytics · Mark finder / Deep learning · dữ liệu chỉ xử lý trên máy này",pick:"Chọn thư mục Vision_Log…",export:"Xuất CSV",light:"Sáng",dark:"Tối",
-nav:["Tổng quan","Phân tích","Ảnh Overlay","Bản ghi","Cài đặt"],from:"Từ ngày",to:"Đến ngày",eqp:"Thiết bị",proc:"Công đoạn",markpos:"MarkPos",final:"Final",outcome:"Kết quả",model:"Model DL",search:"Tìm CellID / PPID",reset:"Đặt lại",all:"Tất cả",
+nav:["Tổng quan","Phân tích","Log Align","Ảnh Overlay","Bản ghi","Cài đặt"],from:"Từ ngày",to:"Đến ngày",eqp:"Thiết bị",proc:"Công đoạn",markpos:"MarkPos",final:"Final",outcome:"Kết quả",model:"Model DL",search:"Tìm CellID / PPID",reset:"Đặt lại",all:"Tất cả",
 emptyT:"Chưa có dữ liệu",emptyP:"Bấm “Chọn thư mục Vision_Log…” hoặc kéo thả thư mục Vision_Log vào đây. File được đọc và phân tích ngay trong trình duyệt trên máy này — không gửi đi đâu, không cần mạng.",
 emptyP2:"Cấu trúc mong đợi: ProcessLog/MatchingLog/<yyMMdd>[_Done]/*.csv và ImageLog_Overlay/<yyMMdd>[_Done]/ ảnh. Thư mục ngày thường và _Done được gộp tự động.",
 loaded:(n,c,i)=>`Đã nạp ${n} bản ghi từ ${c} file CSV · ${i} file ảnh trong cây thư mục.`,coverage:(x,y)=>`Ảnh: ${x}/${y} ca có ảnh (${y?pct(x/y):"0.0"}%) — chỉ ca Deep Learning mới có ảnh`,
@@ -139,7 +141,7 @@ records:"Bản ghi",settings:"Cài đặt",setNote:"Bản xem trước trên Mac
 privacy:"Riêng tư: file này không gọi mạng, không CDN, không gửi dữ liệu đi đâu. Mọi phân tích diễn ra trong trình duyệt trên máy của anh.",
 outcomes:{ok:"Vision OK",rescued:"DL cứu",manual:"Manual",noresult:"DL không kết quả"},dev:"lệch"},
 en:{analysis:"ANALYSIS",subtitle:"Matching analytics · Mark finder / Deep learning · data processed only on this machine",pick:"Select Vision_Log folder…",export:"Export CSV",light:"Light",dark:"Dark",
-nav:["Overview","Analysis","Overlay Image","Records","Settings"],from:"From",to:"To",eqp:"Equipment",proc:"Process",markpos:"MarkPos",final:"Final",outcome:"Outcome",model:"DL model",search:"Search CellID / PPID",reset:"Reset",all:"All",
+nav:["Overview","Analysis","Align Log","Overlay Image","Records","Settings"],from:"From",to:"To",eqp:"Equipment",proc:"Process",markpos:"MarkPos",final:"Final",outcome:"Outcome",model:"DL model",search:"Search CellID / PPID",reset:"Reset",all:"All",
 emptyT:"No data yet",emptyP:"Click “Select Vision_Log folder…” or drag the Vision_Log folder here. Files are read and analyzed locally in your browser — nothing is uploaded, no network needed.",
 emptyP2:"Expected layout: ProcessLog/MatchingLog/<yyMMdd>[_Done]/*.csv and ImageLog_Overlay/<yyMMdd>[_Done]/ images. Plain and _Done date folders are merged.",
 loaded:(n,c,i)=>`Loaded ${n} records from ${c} CSV files · ${i} image files in tree.`,coverage:(x,y)=>`Images: ${x}/${y} cases have an image (${y?pct(x/y):"0.0"}%) — only Deep Learning cases have images`,
@@ -153,7 +155,7 @@ records:"Records",settings:"Settings",setNote:"This Mac preview runs in the brow
 privacy:"Privacy: this file makes no network calls, uses no CDN and uploads nothing. All analysis happens in the browser on your machine.",
 outcomes:{ok:"Vision OK",rescued:"DL rescued",manual:"Manual",noresult:"DL no result"},dev:"dev"},
 ko:{analysis:"분석",subtitle:"Matching analytics · Mark finder / Deep learning · 데이터는 이 컴퓨터에서만 처리됩니다",pick:"Vision_Log 폴더 선택…",export:"CSV 내보내기",light:"라이트",dark:"다크",
-nav:["개요","분석","오버레이 이미지","기록","설정"],from:"시작일",to:"종료일",eqp:"장비",proc:"공정",markpos:"MarkPos",final:"Final",outcome:"결과",model:"DL 모델",search:"CellID / PPID 검색",reset:"초기화",all:"전체",
+nav:["개요","분석","Align 로그","오버레이 이미지","기록","설정"],from:"시작일",to:"종료일",eqp:"장비",proc:"공정",markpos:"MarkPos",final:"Final",outcome:"결과",model:"DL 모델",search:"CellID / PPID 검색",reset:"초기화",all:"전체",
 emptyT:"데이터 없음",emptyP:"“Vision_Log 폴더 선택…”을 누르거나 폴더를 여기에 끌어다 놓으세요. 파일은 브라우저에서 로컬로만 분석되며 업로드되지 않습니다.",
 emptyP2:"예상 구조: ProcessLog/MatchingLog/<yyMMdd>[_Done]/*.csv, ImageLog_Overlay/<yyMMdd>[_Done]/ 이미지. 일반/_Done 폴더는 자동 병합됩니다.",
 loaded:(n,c,i)=>`CSV ${c}개에서 ${n}건 로드 · 이미지 파일 ${i}개.`,coverage:(x,y)=>`이미지: ${x}/${y}건 (${y?pct(x/y):"0.0"}%) — Deep Learning 케이스만 이미지 있음`,
@@ -179,12 +181,12 @@ const median=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y);return s[
 const quantile=(a,q)=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(q*s.length))]};
 const dist=(x1,y1,x2,y2)=>Math.hypot(x1-x2,y1-y2);
 
-let records=[], images=[], filtered=[], csvCount=0, view="overview";
+let records=[], images=[], filtered=[], csvCount=0, view="overview", alignRows=[];
 let filters={from:"",to:"",eqp:"",proc:"",markpos:"",final:"",outcome:"",model:"",q:""};
 let selQueue=0, zoom=false, recPage=0, recSort={key:"dt",dir:1};
 const PAGE=50;
-const VIEWS=["overview","analysis","overlay","records","settings"];
-const ICONS=['<path d="M3 11l6-6 6 6M5 10v7h4v-4h2v4h4v-7"/>','<path d="M4 16V8M9 16V4M14 16v-6M3 16h12"/>','<rect x="3" y="4" width="12" height="10" rx="2"/><circle cx="7" cy="8" r="1.4"/><path d="M3 13l4-3 3 2 2-1 3 2"/>','<path d="M4 4h10M4 8h10M4 12h6"/>','<circle cx="9" cy="9" r="2.4"/><path d="M9 2v3M9 13v3M2 9h3M13 9h3M4 4l2 2M12 12l2 2M14 4l-2 2M6 12l-2 2"/>'];
+const VIEWS=["overview","analysis","align","overlay","records","settings"];
+const ICONS=['<path d="M3 11l6-6 6 6M5 10v7h4v-4h2v4h4v-7"/>','<path d="M4 16V8M9 16V4M14 16v-6M3 16h12"/>','<rect x="3" y="4" width="12" height="10" rx="2"/><circle cx="7" cy="8" r="1.4"/><path d="M3 13l4-3 3 2 2-1 3 2"/>','<circle cx="9" cy="9" r="6"/><path d="M9 3v12M3 9h12"/>','<path d="M4 4h10M4 8h10M4 12h6"/>','<circle cx="9" cy="9" r="2.4"/><path d="M9 2v3M9 13v3M2 9h3M13 9h3M4 4l2 2M12 12l2 2M14 4l-2 2M6 12l-2 2"/>'];
 
 /* ---------- parsing ---------- */
 function parseCSV(text){
@@ -223,7 +225,11 @@ function classify(r){
  return r;
 }
 async function loadFiles(fileList){
- const files=[...fileList];
+ // Temporary: only 26-28/12 data (folders 261226/261227/261228, incl. _Done)
+ const inWindow=f=>{const path=(f.webkitRelativePath||f.name).replace(/\\/g,"/");
+  const m=path.match(/(\d{6})(_Done)?\//);if(!m)return true;
+  return ["261226","261227","261228"].includes(m[1])};
+ const files=[...fileList].filter(inWindow);
  const csvs=files.filter(f=>/\.csv$/i.test(f.name));
  const imgs=files.filter(f=>/\.(jpe?g|png|bmp|gif|webp|tiff?)$/i.test(f.name));
  records=[];csvCount=0;
@@ -258,6 +264,25 @@ async function loadFiles(fileList){
    }));
   }
  }
+
+ alignRows=[];
+ const alignFiles=csvs.filter(f=>/\/align\//i.test(f._path)||/\[Align\]/i.test(f.name));
+ for(const f of alignFiles){
+  let text;try{text=await f.text()}catch(e){continue}
+  const rows=parseCSV(text);if(rows.length<2)continue;
+  const head=rows[0].map(x=>x.trim());const ix={};head.forEach((x,i)=>ix[x]=i);
+  const g=(row,n)=>ix[n]!==undefined?row[ix[n]]:"";
+  for(let i=1;i<rows.length;i++){const row=rows[i];const dt=parseDate(g(row,"DateTime"));if(!dt)continue;
+   const cams=[],lens=[];
+   for(let c=1;c<=8;c++){const nm=g(row,`CamPos${c}_Name`);if(nm)cams.push({name:nm,find:g(row,`CamPos${c}_FindType`),score:num(g(row,`CamPos${c}_Score`)),spec:num(g(row,`CamPos${c}_ScoreSpec`)),px:num(g(row,`CamPos${c}_PixelX`)),py:num(g(row,`CamPos${c}_PixelY`)),cross:num(g(row,`CamPos${c}_CrossAngle`))})}
+   for(let c=1;c<=8;c++){const nm=g(row,`Length${c}_Name`);if(nm)lens.push({name:nm,value:num(g(row,`Length${c}_Value`)),spec:num(g(row,`Length${c}_Spec`)),tor:num(g(row,`Length${c}_Tor`)),judge:g(row,`Length${c}_Judge`)})}
+   alignRows.push({dt,cell:g(row,"CellID"),eqp:g(row,"EQPID"),proc:g(row,"ProcessName"),
+    revx:num(g(row,"Rev_X")),revy:num(g(row,"Rev_Y")),revt:num(g(row,"Rev_T")),
+    vox:num(g(row,"VisionOffset_X")),voy:num(g(row,"VisionOffset_Y")),vot:num(g(row,"VisionOffset_T")),
+    ptime:num(g(row,"ProcessTime")),retry:num(g(row,"RetryCount")),cams,lens});
+  }
+ }
+ alignRows.sort((a,b)=>a.dt-b.dt);
  images=imgs.map(f=>{
   const path=(f.webkitRelativePath||f.name).replace(/\\/g,"/");
   const dm=path.match(/(\d{6})(_Done)?\//);
@@ -420,6 +445,7 @@ function render(){
   t().loaded(fmt(filtered.length),csvCount,fmt(images.length))+" · "+t().coverage(s.withImg,s.n):"";
  if(view==="overview")renderOverview(s);
  else if(view==="analysis")renderAnalysis(s);
+ else if(view==="align")renderAlign();
  else if(view==="overlay")renderOverlay();
  else if(view==="records")renderRecords();
  else renderSettings();
@@ -557,6 +583,42 @@ function renderAnalysis(s){
   devs.forEach(v=>bins[Math.min(11,Math.floor(v/max*12))]++);
   barLineChart($("#cHist"),bins.map((_,i)=>Math.round(max*i/12)+""),bins,[],"#2563EB",-1);
  })();
+}
+
+function renderAlign(){
+ const el=$("#view-align");
+ if(!alignRows.length){el.innerHTML=`<div class="panel" style="padding:28px">Chưa có log Align. Chọn thư mục gốc chứa ProcessLog/Align để nạp.</div>`;return}
+ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+ const sd=a=>{const m=avg(a);return Math.sqrt(avg(a.map(x=>(x-m)*(x-m))))};
+ const f3=n=>n.toFixed(3);
+ const camNames=[...new Set(alignRows.flatMap(r=>r.cams.map(c=>c.name)))];
+ const camRows=camNames.map(nm=>{
+  const cs=alignRows.flatMap(r=>r.cams.filter(c=>c.name===nm));
+  const dl=cs.filter(c=>c.find==="Deep_Learning").length;
+  const man=cs.filter(c=>c.find==="Manual_Align").length;
+  const scores=cs.map(c=>c.score).filter(x=>x>0);
+  return `<tr><td>${esc(nm)}</td><td class="r">${fmt(cs.length)}</td><td class="r">${fmt(dl)}</td><td class="r">${fmt(man)}</td><td class="r">${scores.length?avg(scores).toFixed(3):"—"}</td><td class="r">${scores.length?Math.min(...scores).toFixed(3):"—"}</td></tr>`}).join("");
+ const lenNames=[...new Set(alignRows.flatMap(r=>r.lens.map(l=>l.name)))];
+ const lenRows=lenNames.map(nm=>{
+  const ls=alignRows.flatMap(r=>r.lens.filter(l=>l.name===nm));
+  const devs=ls.map(l=>l.value-l.spec);const fail=ls.filter(l=>!/^true$/i.test(l.judge)).length;
+  const near=ls.filter(l=>Math.abs(l.value-l.spec)>l.tor*0.8).length;
+  return `<tr><td>${esc(nm)}</td><td class="r">${ls[0]?ls[0].spec:"—"}</td><td class="r">${avg(devs)>=0?"+":""}${avg(devs).toFixed(3)}</td><td class="r">${sd(devs).toFixed(3)}</td><td class="r">${fmt(near)}</td><td class="r">${fmt(fail)}</td></tr>`}).join("");
+ const revMag=alignRows.map(r=>Math.hypot(r.revx,r.revy));
+ const kpi=(l,v,sub)=>`<div class="panel kpi"><div class="l">${l}</div><div class="n">${v}</div><div class="d">${sub}</div></div>`;
+ el.innerHTML=`
+ <div class="kpis">
+  ${kpi("Bản ghi Align",fmt(alignRows.length),`${dstr(alignRows[0].dt)} → ${dstr(alignRows[alignRows.length-1].dt)}`)}
+  ${kpi("Rev X / Y trung bình",`${f3(avg(alignRows.map(r=>r.revx)))} / ${f3(avg(alignRows.map(r=>r.revy)))}`,`σ ${f3(sd(alignRows.map(r=>r.revx)))} / ${f3(sd(alignRows.map(r=>r.revy)))}`)}
+  ${kpi("Rev T trung bình",f3(avg(alignRows.map(r=>r.revt))),`σ ${f3(sd(alignRows.map(r=>r.revt)))}`)}
+  ${kpi("|Rev| P95",f3(quantile(revMag,.95)),`max ${f3(Math.max(...revMag))}`)}
+  ${kpi("VisionOffset X/Y/T",`${f3(avg(alignRows.map(r=>r.vox)))} / ${f3(avg(alignRows.map(r=>r.voy)))} / ${f3(avg(alignRows.map(r=>r.vot)))}`,"trung bình")}
+  ${kpi("ProcessTime trung bình",avg(alignRows.map(r=>r.ptime)).toFixed(2)+"<small> s</small>",`P95 ${quantile(alignRows.map(r=>r.ptime),.95).toFixed(2)} s`)}
+ </div>
+ <div class="panel" style="padding:18px;margin-top:14px"><h3 style="margin:0 0 10px">CamPos / MarkPos trong Align</h3>
+ <table class="tbl"><thead><tr><th>MarkPos</th><th class="r">Số lần</th><th class="r">Deep_Learning</th><th class="r">Manual_Align</th><th class="r">Score TB</th><th class="r">Score min</th></tr></thead><tbody>${camRows}</tbody></table></div>
+ <div class="panel" style="padding:18px;margin-top:14px"><h3 style="margin:0 0 10px">Length check — lệch so với Spec</h3>
+ <table class="tbl"><thead><tr><th>Hạng mục</th><th class="r">Spec</th><th class="r">Lệch TB</th><th class="r">σ</th><th class="r">Gần biên (&gt;80% Tor)</th><th class="r">Judge fail</th></tr></thead><tbody>${lenRows}</tbody></table></div>`;
 }
 function renderOverlay(){
  const el=$("#view-overlay"),L=t();
