@@ -48,6 +48,16 @@ namespace VisionDoctor.Controls
             return HslToColor(h, s, l);
         }
 
+        /// <summary>High-contrast DL Success color for dark sidebar surfaces regardless of app theme.</summary>
+        public static Color DlColorOnDark(double rate)
+        {
+            if (rate < 0.5) return C("#F87171");
+            double h = Math.Round(Math.Min(1.0, Math.Max(0.0, (rate - 0.5) / 0.5)) * 142.0);
+            return HslToColor(h, 0.74, 0.52);
+        }
+
+        public static Color FinalOkOnDark { get { return C("#22C55E"); } }
+
         public static Color DlBgColor(double rate)
         {
             Color c = DlColor(rate);

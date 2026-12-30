@@ -195,37 +195,43 @@ namespace VisionDoctor
                 App.RecordScreenshotTrace("Overview ScrollableHeight=" + Math.Round(maxScroll));
                 if (maxScroll > 200)
                 {
-                    App.RecordScreenshotTrace("Capturing 02_overview_analytics.png");
-                    MainScroll.ScrollToVerticalOffset(Math.Round(maxScroll * 0.45));
-                    await WaitForRenderAsync(250);
-                    CaptureWindowVisual(Path.Combine(outDir, "02_overview_analytics.png"));
-
-                    App.RecordScreenshotTrace("Capturing 03_overview_align.png");
-                    MainScroll.ScrollToVerticalOffset(maxScroll);
-                    await WaitForRenderAsync(250);
-                    CaptureWindowVisual(Path.Combine(outDir, "03_overview_align.png"));
+                    double[] stops = { 0.25, 0.50, 0.75, 1.00 };
+                    string[] names =
+                    {
+                        "02_overview_scroll_hotspots.png",
+                        "03_overview_scroll_spc_risk.png",
+                        "04_overview_scroll_pareto_models.png",
+                        "05_overview_scroll_align.png"
+                    };
+                    for (int si = 0; si < stops.Length; si++)
+                    {
+                        App.RecordScreenshotTrace("Capturing " + names[si]);
+                        MainScroll.ScrollToVerticalOffset(Math.Round(maxScroll * stops[si]));
+                        await WaitForRenderAsync(220);
+                        CaptureWindowVisual(Path.Combine(outDir, names[si]));
+                    }
                 }
 
                 // 2. Overlay Image workstation
-                App.RecordScreenshotTrace("Capturing 04_overlay.png");
+                App.RecordScreenshotTrace("Capturing 06_overlay.png");
                 SwitchView(1);
                 await WaitForRenderAsync(350);
-                CaptureWindowVisual(Path.Combine(outDir, "04_overlay.png"));
+                CaptureWindowVisual(Path.Combine(outDir, "06_overlay.png"));
 
                 // 3. Records DataGrid
-                App.RecordScreenshotTrace("Capturing 05_records.png");
+                App.RecordScreenshotTrace("Capturing 07_records.png");
                 SwitchView(2);
                 await WaitForRenderAsync(300);
-                CaptureWindowVisual(Path.Combine(outDir, "05_records.png"));
+                CaptureWindowVisual(Path.Combine(outDir, "07_records.png"));
 
                 // 4. Settings view
-                App.RecordScreenshotTrace("Capturing 06_settings.png");
+                App.RecordScreenshotTrace("Capturing 08_settings.png");
                 SwitchView(3);
                 await WaitForRenderAsync(300);
-                CaptureWindowVisual(Path.Combine(outDir, "06_settings.png"));
+                CaptureWindowVisual(Path.Combine(outDir, "08_settings.png"));
 
                 // 5. Dark theme Overview (in-memory swap only, does not overwrite settings.json)
-                App.RecordScreenshotTrace("Capturing 07_overview_dark.png");
+                App.RecordScreenshotTrace("Capturing 09_overview_dark.png");
                 _theme = "dark";
                 Palette.IsDark = true;
                 App.SetTheme("DarkNeon.xaml");
@@ -233,7 +239,7 @@ namespace VisionDoctor
                 UpdateSidebarSummary();
                 SwitchView(0);
                 await WaitForRenderAsync(350);
-                CaptureWindowVisual(Path.Combine(outDir, "07_overview_dark.png"));
+                CaptureWindowVisual(Path.Combine(outDir, "09_overview_dark.png"));
 
                 App.RecordScreenshotTrace("All screenshots captured successfully");
             }
@@ -665,6 +671,13 @@ namespace VisionDoctor
 
         // ---------------- Compact Sidebar Summary ----------------
 
+        private static void SetBarRatio(ColumnDefinition fillCol, ColumnDefinition restCol, double ratio)
+        {
+            double r = Math.Max(0.0, Math.Min(1.0, ratio));
+            fillCol.Width = new GridLength(r, GridUnitType.Star);
+            restCol.Width = new GridLength(Math.Max(0.0, 1.0 - r), GridUnitType.Star);
+        }
+
         private void UpdateSidebarSummary()
         {
             Summary s = Statistics.Summarize(_filtered);
@@ -673,28 +686,28 @@ namespace VisionDoctor
             {
                 SumFinText.Text = "—";
                 SumFinText.Foreground = Palette.B(Palette.C("#94A3B8"));
-                SumFinBar.Width = 0;
+                SetBarRatio(SumFinFillCol, SumFinRestCol, 0.0);
                 SumDlText.Text = "—";
                 SumDlText.Foreground = Palette.B(Palette.C("#94A3B8"));
-                SumDlBar.Width = 0;
+                SetBarRatio(SumDlFillCol, SumDlRestCol, 0.0);
+                SumNgText.Inlines.Clear();
                 SumNgText.Text = "—";
                 SumNgText.Foreground = Palette.B(Palette.C("#94A3B8"));
                 return;
             }
 
-            Color fc = Palette.FinalOkColor;
-            Color dc = Palette.DlColor(s.RescueRate);
-            const double trackW = 74.0;
+            Color fc = Palette.FinalOkOnDark;
+            Color dc = Palette.DlColorOnDark(s.RescueRate);
 
             SumFinText.Text = Pct1(s.FinalOkRate);
             SumFinText.Foreground = Palette.B(fc);
             SumFinBar.Background = Palette.B(fc);
-            SumFinBar.Width = Math.Max(2, trackW * s.FinalOkRate);
+            SetBarRatio(SumFinFillCol, SumFinRestCol, s.FinalOkRate);
 
             SumDlText.Text = s.VisionNg > 0 ? Pct1(s.RescueRate) : "—";
             SumDlText.Foreground = s.VisionNg > 0 ? Palette.B(dc) : Palette.B(Palette.C("#94A3B8"));
             SumDlBar.Background = Palette.B(dc);
-            SumDlBar.Width = s.VisionNg > 0 ? Math.Max(2, trackW * s.RescueRate) : 0;
+            SetBarRatio(SumDlFillCol, SumDlRestCol, s.VisionNg > 0 ? s.RescueRate : 0.0);
 
             bool ngHot = s.NgRate > _settings.NgAlertThreshold;
             SumNgText.Inlines.Clear();
@@ -705,7 +718,7 @@ namespace VisionDoctor
             });
             SumNgText.Inlines.Add(new System.Windows.Documents.Run(" (" + FmtInt(s.VisionNg) + ")")
             {
-                Foreground = Palette.B(Palette.C("#64748B")),
+                Foreground = Palette.B(Palette.C("#94A3B8")),
                 FontWeight = FontWeights.Normal
             });
         }
@@ -962,6 +975,7 @@ namespace VisionDoctor
             base.OnRenderSizeChanged(sizeInfo);
             if (SidebarColumn == null) return;
             double w = IsScreenshotMode ? Math.Max(ActualWidth, 1440) : ActualWidth;
+            if (w <= 0) return;
             bool rail = w < 1120;
             SidebarColumn.Width = new GridLength(rail ? 64 : 212);
             Visibility vis = rail ? Visibility.Collapsed : Visibility.Visible;
