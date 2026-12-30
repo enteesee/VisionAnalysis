@@ -368,6 +368,26 @@ td,th{padding:6px 5px}
  .hero .big .n{font-size:26px}.hero .kpi{padding:9px 11px}.hero .kpi .n{font-size:18px}
 }
 @media(max-width:1380px){.kpi .d{font-size:10.5px}}
+
+/* ===== chart redesign v6 ===== */
+.flow{display:flex;flex-direction:column;gap:0;flex:1;justify-content:space-between}
+.fnode{border:1px solid var(--line);border-radius:11px;padding:7px 11px;background:var(--panel)}
+.fnode .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px}
+.fnode .t b{font-size:15px;font-variant-numeric:tabular-nums}
+.fnode .s{font-size:10.5px;color:var(--muted)}
+.fsplit{display:grid;grid-template-columns:1.5fr 1fr;gap:8px}
+.farrow{text-align:center;color:var(--muted);font-size:10.5px;line-height:1.25;padding:2px 0}
+.farrow b{color:var(--ink)}
+.fnode.ok{border-color:#C7D2E4}.fnode.ng{border-color:#F3C2C2}.fnode.dl{border-color:#A7E8C3;background:linear-gradient(180deg,rgba(22,163,74,.08),var(--panel))}
+.fnode.final{border-width:1.5px}
+.trendlegend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-bottom:4px}
+.trendlegend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.wthumb .dev{z-index:3}
+.wthumb .dot{z-index:3!important;box-shadow:0 1px 6px rgba(0,0,0,.55)}
+.an-row4{grid-template-columns:repeat(3,minmax(0,1fr));flex:1}
+@media(max-width:1380px){.an-row4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.an-row4{grid-template-columns:minmax(0,1fr)}}
+.ov-row2 .wtiles{grid-template-columns:repeat(2,minmax(0,1fr))}.ov-row2 .wthumb{height:74px}
 </style></head>
 <body>
 <aside class="side">
@@ -723,7 +743,7 @@ function render(){
  VIEWS.forEach(v=>$("#view-"+v).classList.toggle("on",v===view));
  const s=stats(filtered);
  $("#sumNg").textContent=filtered.length?pct(s.ngRate):"—";
- $("#sumSub").innerHTML=filtered.length?`${fmt(s.ng)} NG · DL Success <b style="color:${dlColor(s.rescueRate)}">${pct(s.rescueRate)}</b><br>Final OK <b>${pct(s.finalOkRate)}</b>`:"—";
+ $("#sumSub").innerHTML=filtered.length?`${fmt(s.ng)} NG · DL Success <b style="color:${dlColor(s.rescueRate)}">${pct(s.rescueRate)}</b><br>Final OK <b style="color:${dlColor(s.finalOkRate)}">${pct(s.finalOkRate)}</b>`:"—";
  if(view==="overview")renderOverview(s);
  else if(view==="analysis")renderAnalysis(s);
  else if(view==="overlay")renderOverlay();
@@ -984,7 +1004,6 @@ function alignRect(){
    <span><i style="background:#9CA3AF"></i>${tr("Vision OK","Vision OK")}</span>
    <span><i style="background:#2563EB"></i>DL Success</span>
    <span><i style="background:#DC2626"></i>${tr("Manual / DL fail","Manual / DL 실패")}</span>
-   <span><i style="background:transparent;border:1.5px solid #DC2626"></i>${tr("outlier Δ>100px","이상치 Δ>100px")}</span>
   </div>
   <div class="rectfoot" id="rectFoot"></div></div>`;
 }
@@ -1044,30 +1063,23 @@ function drawAlignRect(hgt){
    }else{ox=Math.cos(a)*rad*spreadX;oy=Math.sin(a)*rad*spreadY}
    const px=Math.max(5,Math.min(w-5,n.x+ox)),py=Math.max(5,Math.min(h-5,n.y+oy));
    const outlier=(r.devDL||0)>100;
-   ctx.beginPath();ctx.arc(px,py,isOk?1.35:(outlier?4.4:3.8),0,7);
+   ctx.beginPath();ctx.arc(px,py,isOk?1.5:3.6,0,7);
    ctx.fillStyle=isOk?"#9CA3AF":r.outcome==="rescued"?"#2563EB":"#DC2626";
    ctx.globalAlpha=isOk?0.10:0.97;ctx.fill();ctx.globalAlpha=1;
-   if(outlier){ctx.beginPath();ctx.arc(px,py,6.4,0,7);ctx.strokeStyle="#DC2626";ctx.lineWidth=1.3;ctx.stroke()}
   }
  }
  // nodes + single-line labels outside rectangle, no overlap
  const maxOut=Math.max(...rectNodes.map(n=>n.outliers),0);
  for(const n of rectNodes){
-  const hot=maxOut>0&&n.outliers===maxOut;
   const sel=filters.markpos===n.nm;
-  ctx.beginPath();ctx.arc(n.x,n.y,hot?11:9,0,7);
-  ctx.fillStyle=cssVar("--panel");ctx.fill();
-  ctx.lineWidth=sel?3:2;ctx.strokeStyle=hot?"#DC2626":sel?"#2563EB":cssVar("--muted");
-  if(hot)ctx.setLineDash([4,3]);ctx.stroke();ctx.setLineDash([]);
-  ctx.beginPath();ctx.arc(n.x,n.y,3,0,7);
-  ctx.fillStyle=n.st.ngRate>0.05?"#DC2626":n.st.ng?"#2563EB":"#9CA3AF";ctx.fill();
+  if(sel){ctx.beginPath();ctx.arc(n.x,n.y,14,0,7);ctx.strokeStyle="#2563EB";ctx.lineWidth=2;ctx.stroke()}
   const above=n.fy<0.5;
   const l1=shortMp(n.nm),l2=n.st.n?`NG ${pct(n.st.ngRate)}`:"—";
   ctx.font="700 10px sans-serif";
   const tw=Math.max(ctx.measureText(l1).width,ctx.measureText(l2).width);
   const lx=Math.max(tw/2+6,Math.min(w-tw/2-6,n.x));
-  const ly=above?Math.max(24,n.y-26):Math.min(h-26,n.y+26);
-  ctx.fillStyle=cssVar("--panel");ctx.globalAlpha=.92;
+  const ly=above?Math.max(24,n.y-30):Math.min(h-24,n.y+30);
+  ctx.fillStyle=cssVar("--panel");ctx.globalAlpha=.94;
   rr(ctx,lx-tw/2-6,ly-12,tw+12,25,8);ctx.fill();ctx.globalAlpha=1;
   ctx.strokeStyle=cssVar("--line");ctx.lineWidth=1;rr(ctx,lx-tw/2-6,ly-12,tw+12,25,8);ctx.stroke();
   ctx.textAlign="center";ctx.fillStyle=cssVar("--ink");
@@ -1097,6 +1109,124 @@ function drawAlignRect(hgt){
  cv.onclick=e=>{const n=nodeAt(e);if(!n)return;
   filters.markpos=filters.markpos===n.nm?"":n.nm;buildFilters();applyFilters()};
 }
+
+function trendChart(cv,dkeys,dStats,hgt){
+ if(!cv)return;const {ctx,w,h}=setupCanvas(cv,hgt||200);
+ const padL=8,padR=8,split=Math.round(h*0.58);
+ const labels=dkeys.map(k=>k.slice(8,10)+"/"+k.slice(5,7));
+ const step=(w-padL-padR)/Math.max(labels.length,1);
+ const X=i=>padL+step*i+step/2;
+ // upper: quality lines zoomed
+ const qVals=[...dStats.map(x=>x.rescueRate),...dStats.map(x=>x.finalOkRate)].filter(v=>isFinite(v));
+ let qMin=Math.min(...qVals,1),qMax=1; qMin=Math.max(0,Math.floor((qMin-0.02)*20)/20); if(qMax-qMin<0.05)qMin=qMax-0.05;
+ const qTop=16,qBot=split-18;
+ ctx.font="10px sans-serif";ctx.fillStyle=cssVar("--muted");ctx.textAlign="left";
+ [qMax,(qMax+qMin)/2,qMin].forEach(v=>{const y=qTop+(qBot-qTop)*(1-(v-qMin)/(qMax-qMin));
+  ctx.strokeStyle=cssVar("--line");ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR,y);ctx.stroke();
+  ctx.fillStyle=cssVar("--muted");ctx.textAlign="right";ctx.fillText(pct(v),w-padR,y-3)});
+ const line=(data,color,dy)=>{const pts=data.map((v,i)=>[X(i),qTop+(qBot-qTop)*(1-(Math.max(qMin,Math.min(qMax,v))-qMin)/(qMax-qMin))]);
+  smoothLine(ctx,pts,color,2.6);
+  pts.forEach((p,i)=>{ctx.beginPath();ctx.arc(p[0],p[1],3.4,0,7);ctx.fillStyle=color;ctx.fill();
+   ctx.strokeStyle=cssVar("--panel");ctx.lineWidth=1.6;ctx.stroke();
+   ctx.fillStyle=color;ctx.font="700 10.5px sans-serif";ctx.textAlign="center";
+   ctx.fillText(pct(data[i]),Math.max(24,Math.min(w-24,p[0])),p[1]+dy)})};
+ line(dStats.map(x=>x.finalOkRate),"#0891B2",-9);
+ line(dStats.map(x=>x.rescueRate),"#16A34A",16);
+ // divider
+ ctx.strokeStyle=cssVar("--line");ctx.beginPath();ctx.moveTo(padL,split-6);ctx.lineTo(w-padR,split-6);ctx.stroke();
+ // lower: records bars + NG% line
+ const maxB=Math.max(...dStats.map(x=>x.n),1),maxNg=Math.max(...dStats.map(x=>x.ngRate),0.01)*1.25;
+ const bTop=split+12,bBot=h-30;
+ ctx.fillStyle=cssVar("--muted");ctx.textAlign="left";ctx.font="10px sans-serif";
+ const bw=Math.min(46,step*0.52);
+ dStats.forEach((x,i)=>{const bh=(bBot-bTop)*x.n/maxB;
+  ctx.fillStyle=cssVar("--bar");rr(ctx,X(i)-bw/2,bBot-bh,bw,Math.max(bh,2),5);ctx.fill();
+  ctx.fillStyle=cssVar("--muted");ctx.font="600 10px sans-serif";ctx.textAlign="center";
+  ctx.fillText(fmt(x.n),X(i),bBot-bh-4);
+  ctx.fillText(labels[i],X(i),h-16)});
+ const ngPts=dStats.map((x,i)=>[X(i),bTop+(bBot-bTop)*(1-x.ngRate/maxNg)]);
+ smoothLine(ctx,ngPts,"#DC2626",2.4);
+ ngPts.forEach((p,i)=>{ctx.beginPath();ctx.arc(p[0],p[1],3.2,0,7);ctx.fillStyle="#DC2626";ctx.fill();
+  ctx.font="700 10.5px sans-serif";ctx.textAlign="center";ctx.fillText(pct(dStats[i].ngRate),p[0],p[1]-14)});
+}
+function devHistChart(cv,devs,hgt){
+ if(!cv)return;const {ctx,w,h}=setupCanvas(cv,hgt||170);
+ const edges=[0,2,5,10,25,50,100,150,200,1e9],labs=["0–2","2–5","5–10","10–25","25–50","50–100","100–150","150–200",">200"];
+ const counts=edges.slice(0,-1).map((a,i)=>devs.filter(d=>d>=a&&d<edges[i+1]).length);
+ const mx=Math.max(...counts,1),padB=34,top=22,plotH=h-padB-top,step=(w-16)/counts.length,bw=Math.min(38,step*0.68);
+ ctx.font="10px sans-serif";
+ counts.forEach((c,i)=>{const x=8+step*i+(step-bw)/2,bh=plotH*c/mx;
+  ctx.fillStyle=edges[i]>=100?"#DC2626":edges[i]>=50?"#F59E0B":"#2563EB";
+  rr(ctx,x,top+plotH-bh,bw,Math.max(bh,c?3:0),5);ctx.fill();
+  ctx.fillStyle=cssVar("--ink");ctx.font="700 10.5px sans-serif";ctx.textAlign="center";
+  if(c)ctx.fillText(fmt(c),x+bw/2,top+plotH-bh-5);
+  ctx.fillStyle=cssVar("--muted");ctx.font="9.5px sans-serif";
+  ctx.fillText(labs[i],x+bw/2,h-20)});
+ ctx.fillStyle=cssVar("--muted");ctx.textAlign="center";ctx.font="10px sans-serif";
+ ctx.fillText(tr("correction distance Δ (px) →","수정 거리 Δ (px) →"),w/2,h-6);
+ const med=median(devs),p95=quantile(devs,.95);
+ const note=$("#devHistNote");
+ if(note)note.innerHTML=devs.length?`${tr("Median","중앙값")} <b>${med.toFixed(1)} px</b> · P95 <b>${p95.toFixed(1)} px</b> · <b style="color:#DC2626">${fmt(devs.filter(d=>d>100).length)}</b> ${tr("cases corrected >100 px","건 100px 초과 수정")} (${pct(devs.filter(d=>d>100).length/devs.length)})`:"—";
+}
+function paretoChart(cv,groups,hgt){
+ if(!cv)return;const {ctx,w,h}=setupCanvas(cv,hgt||150);
+ const total=groups.reduce((s,g)=>s+g.x.ng,0)||1;let cum=0;
+ const padL=34,padB=30,top=24,plotH=h-padB-top,step=(w-padL-10)/Math.max(groups.length,1),bw=Math.min(40,step*0.6);
+ ctx.font="10px sans-serif";
+ groups.forEach((g,i)=>{const bh=plotH*g.x.ng/Math.max(...groups.map(x=>x.x.ng),1);
+  ctx.fillStyle=i===0?"#DC2626":"#2563EB";rr(ctx,padL+step*i+(step-bw)/2,top+plotH-bh,bw,Math.max(bh,g.x.ng?3:0),5);ctx.fill();
+  ctx.fillStyle=cssVar("--ink");ctx.font="700 10px sans-serif";ctx.textAlign="center";
+  if(g.x.ng)ctx.fillText(fmt(g.x.ng),padL+step*i+step/2,top+plotH-bh-4);
+  ctx.fillStyle=cssVar("--muted");ctx.font="9.5px sans-serif";ctx.fillText(shortMp(g.v),padL+step*i+step/2,h-16)});
+ const pts=groups.map((g,i)=>{cum+=g.x.ng;return[padL+step*i+step/2,top+plotH*(1-cum/total)]});
+ smoothLine(ctx,pts,"#16A34A",2.4);
+ pts.forEach((p,i)=>{ctx.beginPath();ctx.arc(p[0],p[1],3,0,7);ctx.fillStyle="#16A34A";ctx.fill();
+  if(i===pts.length-1||groups.length<=4){ctx.font="700 10px sans-serif";ctx.textAlign="center";
+   ctx.fillText(Math.round(groups.slice(0,i+1).reduce((s,g)=>s+g.x.ng,0)/total*100)+"%",p[0],p[1]-8)}});
+ ctx.fillStyle=cssVar("--muted");ctx.textAlign="left";ctx.fillText(tr("bars: NG cases · line: cumulative %","막대: NG · 선: 누적 %"),padL,11);
+}
+function boxChart(cv,groups,hgt){
+ if(!cv)return;const {ctx,w,h}=setupCanvas(cv,hgt||150);
+ const all=groups.flatMap(g=>g.x.devs);const cap=Math.max(50,quantile(all,.98)||50);
+ const padL=76,padB=24,top=12,step=(h-padB-top)/Math.max(groups.length,1);
+ ctx.font="10px sans-serif";
+ [0,cap/2,cap].forEach(v=>{const x=padL+(w-padL-12)*v/cap;
+  ctx.strokeStyle=cssVar("--line");ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,h-padB);ctx.stroke();
+  ctx.fillStyle=cssVar("--muted");ctx.textAlign="center";ctx.fillText(v.toFixed(0)+"px",x,h-8)});
+ groups.forEach((g,i)=>{const y=top+step*i+step/2,d=g.x.devs;
+  ctx.fillStyle=cssVar("--muted");ctx.textAlign="right";ctx.fillText(shortMp(g.v),padL-6,y+3);
+  if(!d.length)return;
+  const X=v=>padL+(w-padL-12)*Math.min(v,cap)/cap;
+  const q1=quantile(d,.25),md=median(d),q3=quantile(d,.75),p95=quantile(d,.95);
+  ctx.strokeStyle="#2563EB";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X(q1),y);ctx.lineTo(X(p95),y);ctx.stroke();
+  ctx.fillStyle="rgba(37,99,235,.25)";rr(ctx,X(q1),y-7,Math.max(X(q3)-X(q1),3),14,4);ctx.fill();
+  ctx.strokeStyle="#2563EB";ctx.strokeRect(X(q1),y-7,Math.max(X(q3)-X(q1),3),14);
+  ctx.fillStyle="#DC2626";ctx.fillRect(X(md)-1.5,y-8,3,16);
+  ctx.fillStyle=cssVar("--ink");ctx.font="700 9.5px sans-serif";ctx.textAlign="left";
+  ctx.fillText("med "+md.toFixed(1),Math.min(X(p95)+5,w-58),y+3);ctx.font="10px sans-serif"});
+}
+function cumRescuedChart(cv,hgt){
+ if(!cv)return;const {ctx,w,h}=setupCanvas(cv,hgt||150);
+ const rs=filtered.filter(r=>r.outcome==="rescued").sort((a,b)=>a.dt-b.dt);
+ const padL=40,padB=26,top=16,plotH=h-padB-top;
+ if(!rs.length){ctx.fillStyle=cssVar("--muted");ctx.fillText("—",padL,top+20);return}
+ const t0=rs[0].dt.getTime(),t1=rs[rs.length-1].dt.getTime()||t0+1;
+ const X=t=>padL+(w-padL-14)*(t1===t0?0.5:(t-t0)/(t1-t0)),Y=v=>top+plotH*(1-v/rs.length);
+ ctx.strokeStyle=cssVar("--line");ctx.font="10px sans-serif";
+ [0,0.5,1].forEach(f=>{ctx.beginPath();ctx.moveTo(padL,Y(rs.length*f));ctx.lineTo(w-8,Y(rs.length*f));ctx.stroke();
+  ctx.fillStyle=cssVar("--muted");ctx.textAlign="right";ctx.fillText(fmt(rs.length*f),padL-4,Y(rs.length*f)+3)});
+ const pts=rs.filter((_,i)=>i%Math.max(1,Math.floor(rs.length/120))===0||i===rs.length-1)
+  .map(r=>[X(r.dt.getTime()),Y(rs.indexOf(r)+1)]);
+ ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+ ctx.lineTo(pts[pts.length-1][0],Y(0));ctx.lineTo(pts[0][0],Y(0));ctx.closePath();
+ ctx.fillStyle="rgba(22,163,74,.14)";ctx.fill();
+ smoothLine(ctx,pts,"#16A34A",2.6);
+ ctx.fillStyle="#16A34A";ctx.font="700 11px sans-serif";ctx.textAlign="right";
+ ctx.fillText(fmt(rs.length)+" rescued",w-10,top+2);
+ ctx.fillStyle=cssVar("--muted");ctx.font="10px sans-serif";
+ ctx.textAlign="left";ctx.fillText(dayKey(rs[0].dt).slice(5),padL,h-8);
+ ctx.textAlign="right";ctx.fillText(dayKey(rs[rs.length-1].dt).slice(5),w-8,h-8);
+}
 function renderOverview(s){
  const el=$("#view-overview"),L=t();
  if(!records.length){el.innerHTML=emptyHtml();return}
@@ -1112,52 +1242,52 @@ function renderOverview(s){
    <div class="l">DL Success — NG → OK</div>
    <div class="n" style="color:${dlColor(s.rescueRate)}">${(s.rescueRate*100).toFixed(1)}<small>%</small></div>
    <div class="d"><b>${fmt(s.rescued)}/${fmt(s.ng)}</b> rescued · CI ${pct(adv.ci[0])}–${pct(adv.ci[1])}<br>≈${fmt(s.rescued)} manual avoided · ΣΔ ${fmt(adv.devTotal)}px</div></div>
-  <div class="panel kpi big">
+  <div class="panel kpi big" style="border-color:${dlColor(s.finalOkRate)};background:linear-gradient(180deg,${dlBg(s.finalOkRate)},var(--panel) 72%)">
    <div class="l">${L.kpiFinalOk}</div>
-   <div class="n">${(s.finalOkRate*100).toFixed(1)}<small>%</small></div>
+   <div class="n" style="color:${dlColor(s.finalOkRate)}">${(s.finalOkRate*100).toFixed(1)}<small>%</small></div>
    <div class="d">Vision OK ${fmt(s.ok)} + DL ${fmt(s.rescued)}<br>uplift <b style="color:#16A34A">+${(adv.uplift*100).toFixed(2)} pp</b> vs Vision-only</div></div>
   ${kpi(L.kpiNg,`${(s.ngRate*100).toFixed(1)}<small>%</small>`,`${fmt(s.ng)} DL calls`,"#DC2626")}
   ${kpi(L.kpiTotal,fmt(s.n),`${dkeys.length} days`)}
   ${kpi(L.kpiManual,`${(s.manualRate*100).toFixed(1)}<small>%</small>`,`${fmt(s.manual)} cases · DL no result ${fmt(s.nores)}`)}
   ${kpi(L.kpiDev,`${median(s.devs).toFixed(1)}<small> px</small>`,`P95 ${quantile(s.devs,.95).toFixed(1)} · σ ${sd(s.devs).toFixed(1)} px`)}
  </div>
- <div class="row grow ov-row1">
-  <div class="panel"><h3>${L.trend}</h3><div class="note">Bars = records/day · lines labeled % per day</div><canvas class="chart" id="cTrend"></canvas></div>
-  <div class="panel"><h3>${tr("How far DL moved Vision's point (px)","DL이 Vision 포인트를 얼마나 옮겼나 (px)")}</h3><div class="note">${tr("1 point = 1 DL-rescued case · center = Vision already right · farther = Vision more wrong, DL fixed it · click to zoom","점 1개 = DL 구제 1건 · 중심 = Vision 이미 정확 · 멀수록 Vision 오류 큼, DL이 수정 · 클릭 시 확대")}</div><canvas class="chart" id="cScatOv"></canvas><div class="devbuckets" id="devBuckets"></div><div class="scatlegend" id="scatLegend"></div></div>
-  <div class="panel funnelpanel"><h3>${L.funnel} — DL power</h3><div class="note">Vision OK + DL Success = Final OK</div>
-   <div class="fsteps">${[[L.kpiTotal,s.n,"var(--bar)"],["Vision OK",s.ok,"#9CA3AF"],["Vision NG → DL",s.ng,"#DC2626"],["DL Success",s.rescued,dlColor(s.rescueRate)],[L.outcomes.manual,s.manual,"#6E6E8A"],[L.outcomes.noresult,s.nores,"#D1D5DB"],["Final OK",s.finalOk,dlColor(s.finalOkRate)]]
-    .map(([nm,v,c])=>`<div class="fstep"><div class="fl"><span>${nm}</span><span class="v"><b>${fmt(v)}</b> <span>${s.n?pct(v/s.n):""}</span></span></div>
-     <div class="track"><div class="fill" style="width:${s.n?Math.max(v/s.n*100,1.5):0}%;background:${c}"></div></div></div>`).join("")}</div>
-  </div>
- </div>
  <div class="row grow ov-row2">
-  <div class="panel"><h3>Largest DL ↔ Vision deviation — DL still OK</h3>
-   <div class="note">Red = Vision NG · blue = DL · click to open Overlay</div>
-   <div class="wtiles" id="wTiles"></div></div>
   ${alignRect()}
   <div class="panel scrollbox"><h3>${tr("Ranked findings — anomalies & DL power","순위별 발견 — 이상 & DL 위력")}</h3><div class="note">${tr("Joined Matching+Align · click to filter","Matching+Align 조인 · 클릭 시 필터")}</div>
    ${ins.map(x=>`<div class="insight clickable" data-act="${esc(x.act)}"><span class="ic ${x.bad?"bad":"good"}">${x.bad?"!":"✓"}</span><span>${x.html}</span></div>`).join("")}
   </div>
- </div>`;
+  <div class="panel"><h3>Largest DL ↔ Vision deviation — DL still OK</h3>
+   <div class="note">Red = Vision NG · blue = DL · click to open Overlay</div>
+   <div class="wtiles" id="wTiles"></div></div>
+ </div>
+ <div class="row grow ov-row1">
+  <div class="panel"><h3>${L.trend}</h3>
+   <div class="trendlegend"><span><i style="background:#16A34A"></i>DL Success %</span><span><i style="background:#0891B2"></i>Final OK %</span><span><i style="background:#DC2626"></i>Vision NG %</span><span><i style="background:var(--bar);height:8px"></i>${tr("Records / day","일별 기록")}</span></div>
+   <canvas class="chart" id="cTrend"></canvas></div>
+  <div class="panel"><h3>${tr("Vision error DL corrected (px)","DL이 수정한 Vision 오차 (px)")}</h3>
+   <div class="note">${tr("Each bar = DL-rescued cases by correction distance · right tail = Vision far wrong, DL still fixed it","막대 = 수정 거리별 DL 구제 건수 · 오른쪽 꼬리 = Vision 크게 틀렸지만 DL이 수정")}</div>
+   <canvas class="chart" id="cDevHist"></canvas><div class="mini" id="devHistNote" style="margin-top:5px"></div></div>
+  <div class="panel funnelpanel"><h3>${tr("How DL turns NG into Final OK","DL이 NG를 Final OK로 바꾸는 과정")}</h3><div class="note">${tr("Flow of every record · % of total","전체 기록 흐름 · 전체 대비 %")}</div>
+   <div class="flow">
+    <div class="fnode"><div class="t"><span>${L.kpiTotal}</span><b>${fmt(s.n)}</b></div><div class="s">100%</div></div>
+    <div class="farrow">↓ ${tr("Vision checks every mark","Vision이 모든 마크 검사")}</div>
+    <div class="fsplit">
+     <div class="fnode ok"><div class="t"><span>Vision OK</span><b>${fmt(s.ok)}</b></div><div class="s">${s.n?pct(s.ok/s.n):"—"} · ${tr("no DL needed","DL 불필요")}</div></div>
+     <div class="fnode ng"><div class="t"><span style="color:#DC2626">Vision NG</span><b style="color:#DC2626">${fmt(s.ng)}</b></div><div class="s">${s.n?pct(s.ng/s.n):"—"} · → DL</div></div>
+    </div>
+    <div class="farrow">↓ DL ${tr("rescues","구제")} <b style="color:${dlColor(s.rescueRate)}">${pct(s.rescueRate)}</b> ${tr("of NG","NG 중")}${s.manual||s.nores?` · Manual ${fmt(s.manual)} · ${tr("no result","결과 없음")} ${fmt(s.nores)}`:""}</div>
+    <div class="fnode dl"><div class="t"><span>DL Success</span><b style="color:${dlColor(s.rescueRate)}">+${fmt(s.rescued)}</b></div><div class="s">${tr("NG cases recovered by Deep Learning","딥러닝이 복구한 NG")}</div></div>
+    <div class="farrow">↓ Vision OK + DL Success</div>
+    <div class="fnode final" style="border-color:${dlColor(s.finalOkRate)}"><div class="t"><span>Final OK</span><b style="color:${dlColor(s.finalOkRate)}">${fmt(s.finalOk)} · ${pct(s.finalOkRate)}</b></div><div class="s">uplift <b style="color:#16A34A">+${(adv.uplift*100).toFixed(2)} pp</b> vs Vision-only ${pct(adv.visionOnly)}</div></div>
+   </div>
+  </div>
+ </div>
+`;
  const row1H=($(".ov-row1")||{}).clientHeight||300,row2H=($(".ov-row2")||{}).clientHeight||280;
  const chartH=Math.max(84,Math.min(205,row1H-82));
- barLineChart($("#cTrend"),dkeys.map(k=>k.slice(8,10)+"/"+k.slice(5,7)),dStats.map(x=>x.n),
-  [{data:dStats.map(x=>x.ngRate),max:Math.max(...dStats.map(x=>x.ngRate),0.05)*1.3,color:"#DC2626",name:"Vision NG %",labelDy:-10},
-   {data:dStats.map(x=>x.rescueRate),max:1.18,color:dlColor(s.rescueRate),name:"DL Success %",labelDy:16},
-   {data:dStats.map(x=>x.finalOkRate),max:1.18,color:"#2563EB",name:"Final OK %",labelDy:-9}],cssVar("--bar"),-1,chartH);
- // scatter decomposition by MarkPos (DL rescued)
- const mpList=uniq(filtered,"markpos");
- const mpColor={};mpList.forEach((m,i)=>mpColor[m]=MP_COLORS[i%MP_COLORS.length]);
- const scatPts=filtered.filter(r=>r.outcome==="rescued"&&r.hasDL).slice(0,4000)
-  .map(r=>[r.dlx-r.markx,r.dly-r.marky,mpColor[r.markpos]||"#2563EB",(r.devDL||0)>100]);
- scatterChart($("#cScatOv"),scatPts,Math.max(58,Math.min(175,row1H-192)));
- (()=>{const devs=filtered.filter(r=>r.outcome==="rescued"&&(r.devDL||0)>0).map(r=>r.devDL);
-  const bk=[[0,10,"0–10"],[10,25,"10–25"],[25,50,"25–50"],[50,100,"50–100"],[100,1e9,">100"]];
-  const counts=bk.map(([a,b])=>devs.filter(d=>d>=a&&d<b).length);
-  const mx=Math.max(...counts,1);
-  $("#devBuckets").innerHTML=bk.map(([a,b,lb],i)=>`<div class="devbucket${a>=100?" hot":""}"><span>Δ ${lb}px</span><span class="bar"><i style="width:${counts[i]/mx*100}%"></i></span><b>${fmt(counts[i])} · ${devs.length?pct(counts[i]/devs.length):"—"}</b></div>`).join("");})();
+ trendChart($("#cTrend"),dkeys,dStats,chartH+18);
+ devHistChart($("#cDevHist"),filtered.filter(r=>r.outcome==="rescued"&&(r.devDL||0)>0).map(r=>r.devDL),Math.max(90,Math.min(190,row1H-120)));
  drawAlignRect(Math.max(96,Math.min(230,row2H-138)));
- $("#scatLegend").innerHTML=mpList.filter(m=>filtered.some(r=>r.markpos===m&&r.outcome==="rescued")).slice(0,8).map(m=>`<span><i style="background:${mpColor[m]}"></i>${esc(shortMp(m))}</span>`).join("");
  // worst-deviation DL-rescued thumbnails
  const worstRescued=filtered.filter(r=>r.outcome==="rescued"&&(r.devDL||0)>0)
   .sort((a,b)=>((b.img?1:0)-(a.img?1:0))||((b.devDL||0)-(a.devDL||0))).slice(0,4);
@@ -1178,26 +1308,33 @@ function renderOverview(s){
   else if(a.startsWith("outcome=")){filters.outcome=a.slice(8);buildFilters();applyFilters()}
   else if(a==="view=analysis"){view="analysis";render()}});
  $$("#wTiles .wthumb img").forEach(img=>{
-  const place=()=>{const W=img.naturalWidth,H=img.naturalHeight;if(!W)return;
+  const place=()=>{
+   const W=img.naturalWidth,H=img.naturalHeight;if(!W)return;
    const th=img.parentElement,tw=th.clientWidth,thh=th.clientHeight;if(!tw)return;
    const px=v=>v>=0&&v<=1?v*W:v, py=v=>v>=0&&v<=1?v*H:v;
    const mx=px(+img.dataset.mx),my=py(+img.dataset.my),dx=px(+img.dataset.dx),dy=py(+img.dataset.dy);
-   const midX=(mx+dx)/2,midY=(my+dy)/2;
-   const cropW=Math.min(W,Math.max(Math.abs(dx-mx)*1.4+60,190));
-   const cropH=Math.min(H,Math.max(Math.abs(dy-my)*1.4+60,125));
-   const sc=Math.max(tw/cropW,thh/cropH);
-   let left=tw/2-midX*sc, top=thh/2-midY*sc;
-   left=Math.min(0,Math.max(tw-W*sc,left)); top=Math.min(0,Math.max(thh-H*sc,top));
-   if(H*sc<thh)top=(thh-H*sc)/2;
-   img.style.cssText=`position:absolute;width:${W*sc}px;height:${H*sc}px;left:${left}px;top:${top}px;max-width:none;filter:brightness(2.05) contrast(1.12)`;
+   // crop window guaranteed to contain BOTH points with margin (previous-version framing)
+   const pad=170;
+   let x0=Math.min(mx,dx)-pad,x1=Math.max(mx,dx)+pad,y0=Math.min(my,dy)-pad,y1=Math.max(my,dy)+pad;
+   const minW=620,minH=620*(thh/tw);
+   if(x1-x0<minW){const c=(x0+x1)/2;x0=c-minW/2;x1=c+minW/2}
+   if(y1-y0<minH){const c=(y0+y1)/2;y0=c-minH/2;y1=c+minH/2}
+   // expand to tile aspect
+   const asp=tw/thh;let cw=x1-x0,ch=y1-y0;
+   if(cw/ch<asp){const nw=ch*asp;x0-=(nw-cw)/2;x1+=(nw-cw)/2;cw=nw}else{const nh=cw/asp;y0-=(nh-ch)/2;y1+=(nh-ch)/2;ch=nh}
+   x0=Math.max(0,Math.min(W-cw,x0));y0=Math.max(0,Math.min(H-ch,y0));
+   const sc=tw/cw,left=-x0*sc,top=-y0*sc;
+   img.style.cssText=`position:absolute;width:${W*sc}px;height:${H*sc}px;left:${left}px;top:${top}px;max-width:none;filter:brightness(1.65) contrast(1.1)`;
+   th.querySelectorAll("svg,.dot").forEach(e=>e.remove());
    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
-   svg.setAttribute("style",`position:absolute;inset:0;width:${tw}px;height:${thh}px;z-index:1;pointer-events:none`);
-   svg.innerHTML=`<line x1="${mx*sc+left}" y1="${my*sc+top}" x2="${dx*sc+left}" y2="${dy*sc+top}" stroke="#fff" stroke-width="2" stroke-dasharray="5 4" opacity=".9"/>`;
+   svg.setAttribute("style",`position:absolute;inset:0;width:${tw}px;height:${thh}px;z-index:2;pointer-events:none`);
+   svg.innerHTML=`<line x1="${mx*sc+left}" y1="${my*sc+top}" x2="${dx*sc+left}" y2="${dy*sc+top}" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 4"/>`;
    th.appendChild(svg);
-   const dot=(x,y,c)=>{const d=document.createElement("span");d.className="dot";
-    d.style.cssText=`left:${x*sc+left}px;top:${y*sc+top}px;background:${c};width:16px;height:16px;margin:-8px;z-index:2;border:3px solid #fff`;
+   const dot=(x,y,c,lb)=>{const d=document.createElement("span");d.className="dot";d.title=lb;
+    const X=Math.max(10,Math.min(tw-10,x*sc+left)),Y=Math.max(10,Math.min(thh-10,y*sc+top));
+    d.style.cssText=`left:${X}px;top:${Y}px;background:${c};width:18px;height:18px;margin:-9px;z-index:3;border:3px solid #fff`;
     th.appendChild(d)};
-   dot(mx,my,"#DC2626");dot(dx,dy,"#2563EB")};
+   dot(mx,my,"#DC2626","Vision NG");dot(dx,dy,"#2563EB","DL")};
   if(img.complete&&img.naturalWidth)place();else img.onload=place});
 }
 function tileHtml(r,i){
@@ -1217,7 +1354,7 @@ function groupTable(title,key,top){
  ${groups.map(g=>`<tr><td title="${esc(g.v)}">${esc(shortMp(g.v))}</td><td class="num">${fmt(g.x.n)}</td><td class="num">${fmt(g.x.ng)}</td>
   <td class="num" style="${g.x.ngRate>0.2?"color:#DC2626;font-weight:700":""}">${pct(g.x.ngRate)}</td>
   <td class="num">${g.x.ng?dlCell(g.x.rescueRate,`(${fmt(g.x.rescued)}/${fmt(g.x.ng)})`):"—"}</td>
-  <td class="num"><b>${pct(g.x.finalOkRate)}</b></td>
+  <td class="num"><b style="color:${dlColor(g.x.finalOkRate)}">${pct(g.x.finalOkRate)}</b></td>
   <td class="num">${g.x.devs.length?median(g.x.devs).toFixed(1):"—"}</td></tr>`).join("")||'<tr><td>—</td></tr>'}
  </table></div>`;
 }
@@ -1248,9 +1385,9 @@ function renderAnalysis(s){
   <div class="panel"><h3>Mark→DL deviation dispersion (px)</h3>
    <div class="note">X: deviation (px) · Y: cases · median <b>${median(devs).toFixed(1)}</b> · P95 <b>${quantile(devs,.95).toFixed(1)}</b> · σ <b>${sd(devs).toFixed(1)}</b> · max <b>${devs.length?Math.max(...devs).toFixed(1):"0"}</b> px</div>
    <canvas class="chart" id="cHist"></canvas></div>
-  <div class="panel"><h3>Scatter ΔX/ΔY Mark→DL (px)</h3>
-   <div class="note">1 point = 1 DL case · rings px · red = Manual · auto-fit p90</div>
-   <canvas class="chart" id="cScatter"></canvas></div>
+  <div class="panel"><h3>${tr("Deviation box plot by MarkPos (px)","MarkPos별 편차 박스플롯 (px)")}</h3>
+   <div class="note">${tr("Box = IQR · red tick = median · whisker = P95","박스=IQR · 빨간선=중앙값 · 수염=P95")}</div>
+   <canvas class="chart" id="cBox"></canvas></div>
   <div class="panel scrollbox"><h3>Dispersion by MarkPos</h3>
    <table><tr><th>MarkPos</th><th class="num">n DL</th><th class="num">Median</th><th class="num">P95</th><th class="num">σ (px)</th></tr>
    ${mpDisp.map(g=>`<tr><td title="${esc(g.v)}">${esc(shortMp(g.v))}</td><td class="num">${fmt(g.x.devs.length)}</td>
@@ -1286,24 +1423,22 @@ function renderAnalysis(s){
    ${adv.risk.map(m=>`<div class="riskrow"><span title="${esc(m.nm)}">${esc(shortMp(m.nm))}</span><span class="bar"><i style="width:${m.risk}%;opacity:${0.35+m.risk/160}"></i></span><b>${m.risk.toFixed(0)}</b></div>
     <div class="mini" style="margin:-2px 0 4px">NG ${pct(m.x.ngRate)} · DL ${m.x.ng?pct(m.x.rescueRate):"—"} · out ${fmt(m.out)}${m.score!==null?" · score "+m.score.toFixed(3):""}</div>`).join("")}
   </div>
+ </div>
+ <div class="row grow an-row4">
+  <div class="panel"><h3>${tr("Pareto — NG cases by MarkPos","파레토 — MarkPos별 NG")}</h3>
+   <div class="note">${tr("Which positions create most NG for DL to rescue","DL이 구제할 NG가 가장 많은 위치")}</div>
+   <canvas class="chart" id="cPareto"></canvas></div>
+  <div class="panel"><h3>${tr("Cumulative DL rescues over time","시간별 누적 DL 구제")}</h3>
+   <div class="note">${tr("Total NG cases Deep Learning has recovered","딥러닝이 복구한 누적 NG")}</div>
+   <canvas class="chart" id="cCum"></canvas></div>
+  <div class="panel"><h3>${tr("Align score threshold → NG rate","Align 점수 임계값 → NG율")}</h3>
+   <div class="note">${tr("ROC-like: lower Align score should predict NG","ROC형: 낮은 Align 점수가 NG를 예측하는지")}</div>
+   <canvas class="chart" id="cScoreNg"></canvas>
+   <div class="mini">${adv.bins.map(b=>`${b.lb}: <b>${b.ngRate!==null?pct(b.ngRate):"—"}</b> (n=${fmt(b.n)})`).join(" · ")}</div></div>
  </div>`;
 
  histChart($("#cHist"),devs,12,"px","#2563EB");
- (()=>{const cv=$("#cScatter"),{ctx,w,h}=setupCanvas(cv,170),cx=w/2,cy=h/2;
-  const pts=filtered.filter(r=>r.hasDL).slice(0,3000).map(r=>[r.dlx-r.markx,r.dly-r.marky,r.outcome]);
-  const rads=pts.map(p=>Math.hypot(p[0],p[1])).sort((a,b)=>a-b);
-  const max=Math.max(25,Math.min((rads[Math.floor(rads.length*0.90)]||60)*1.35,120))/scatZoom;
-  const sc=Math.min(cx,cy)/max*0.92;
-  cv.title="Click to zoom scatter";cv.onclick=()=>{scatZoom=scatZoom>=4?1:scatZoom*2;render()};
-  ctx.strokeStyle=cssVar("--line");ctx.fillStyle=cssVar("--muted");ctx.font="10.5px sans-serif";
-  for(const rad of [10,25,50]){if(rad>max)continue;ctx.beginPath();ctx.arc(cx,cy,rad*sc,0,7);ctx.stroke();if(rad*sc>26)ctx.fillText(rad+"px",cx+rad*sc*0.72+3,cy-rad*sc*0.72-3)}
-  ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(w,cy);ctx.moveTo(cx,0);ctx.lineTo(cx,h);ctx.stroke();
-  ctx.fillText("ΔX →",w-34,cy-5);ctx.fillText("ΔY ↓",cx+5,12);
-  ctx.fillText("±"+max.toFixed(0)+" px",8,14);
-  for(const p of pts){const cl=v=>Math.max(-max,Math.min(max,v));
-   ctx.beginPath();ctx.arc(cx+cl(p[0])*sc,cy+cl(p[1])*sc,2.4,0,7);
-   ctx.fillStyle=p[2]==="manual"?"rgba(220,38,38,.75)":"rgba(37,99,235,.55)";ctx.fill()}
- })();
+ boxChart($("#cBox"),mpDisp.filter(g=>g.x.devs.length),170);
  const a=alignStats();
  if(a){$("#alignNote").innerHTML=`|Rev| median <b>${a.f3(median(a.revMag))}</b> · P95 <b>${a.f3(quantile(a.revMag,.95))}</b> · σ <b>${a.f3(sd(a.revMag))}</b> · ${fmt(alignRows.length)} cell`;
   histChart($("#cRev"),a.revMag,12,"","#2563EB");
@@ -1346,6 +1481,18 @@ function renderAnalysis(s){
    if(d.out){ctx.fillStyle="#DC2626";ctx.font="700 10px sans-serif";ctx.fillText(pct(d.rate),X(i),Y(d.rate)-8)}});
   ctx.fillStyle="#DC2626";ctx.textAlign="left";ctx.font="600 10px sans-serif";ctx.fillText("UCL/LCL 3σ",padL+4,14);
  })();
+ paretoChart($("#cPareto"),[...mpDisp].sort((a,b)=>b.x.ng-a.x.ng),150);
+ cumRescuedChart($("#cCum"),150);
+ (()=>{const cv=$("#cScoreNg");if(!cv)return;const {ctx,w,h}=setupCanvas(cv,108);
+  const bins=adv.bins.filter(b=>b.ngRate!==null);if(!bins.length)return;
+  const mx=Math.max(...bins.map(b=>b.ngRate),0.01)*1.2,padB=28,top=16,plotH=h-padB-top,step=(w-16)/bins.length,bw=Math.min(52,step*0.6);
+  bins.forEach((b,i)=>{const bh=plotH*b.ngRate/mx,x=8+step*i+(step-bw)/2;
+   ctx.fillStyle=i===0?"#DC2626":"#2563EB";rr(ctx,x,top+plotH-bh,bw,Math.max(bh,3),5);ctx.fill();
+   ctx.fillStyle=cssVar("--ink");ctx.font="700 10.5px sans-serif";ctx.textAlign="center";
+   ctx.fillText(pct(b.ngRate),x+bw/2,top+plotH-bh-5);
+   ctx.fillStyle=cssVar("--muted");ctx.font="9.5px sans-serif";ctx.fillText(b.lb,x+bw/2,h-14)});
+  ctx.fillStyle=cssVar("--muted");ctx.textAlign="center";ctx.font="10px sans-serif";
+  ctx.fillText(tr("min Align cam score →","최소 Align 캠 점수 →"),w/2,h-3)})();
 }
 
 let ovZoom=1,ovPan={x:0,y:0};
