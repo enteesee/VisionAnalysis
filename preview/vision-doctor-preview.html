@@ -388,6 +388,48 @@ td,th{padding:6px 5px}
 @media(max-width:1380px){.an-row4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.an-row4{grid-template-columns:minmax(0,1fr)}}
 .ov-row2 .wtiles{grid-template-columns:repeat(2,minmax(0,1fr))}.ov-row2 .wthumb{height:74px}
+
+/* ===== v7: page scroll allowed, no clipping, natural panel heights ===== */
+html,body{height:auto;overflow:auto}
+body{align-items:stretch}
+.side{position:sticky;top:0;height:100vh;flex:0 0 224px}
+.main{overflow:visible;min-height:100vh;padding:20px 24px 32px}
+.view.on{display:flex;flex-direction:column;gap:14px;overflow:visible;flex:none}
+.row,.row3{margin:0;align-items:start}
+.grow{flex:none}.grow>.panel{overflow:visible}
+.panel{overflow:visible;padding:16px 18px}
+.panel.scrollbox{overflow:visible}
+.hero{margin:0}
+.ov-row2{align-items:start}
+.ov-row1{align-items:start}
+.an-row1,.an-row2,.an-row3,.an-row4{align-items:start}
+.flow{gap:7px;justify-content:flex-start}
+.farrow{padding:1px 0}
+.fnode{padding:9px 12px}
+.insight{padding:10px 6px}
+.wthumb{height:112px}
+.ov-row2 .wthumb{height:104px}
+canvas.chart{max-width:100%}
+table{width:100%}
+td,th{white-space:nowrap}
+.groupwrap{overflow-x:auto}
+.mini{overflow-wrap:anywhere}
+.corrrow{grid-template-columns:118px minmax(0,1fr) 46px;margin:6px 0}
+.riskrow{margin:6px 0}
+@media(max-width:1500px){.side{flex-basis:198px}}
+@media(max-width:1180px){.side{flex-basis:64px}}
+@media(max-width:640px){.side{position:static;height:auto;flex-basis:auto}.main{padding:12px}}
+
+/* ===== v7b: overlay stage + small fixes ===== */
+.grid3{align-items:start;height:auto}
+.grid3>.panel{display:block;overflow:visible}
+.grid3 .scrollbox{max-height:calc(100vh - 230px);overflow-y:auto;overflow-x:hidden;padding-right:4px}
+.stage{height:min(66vh,620px);min-height:380px;flex:none}
+.kpi .d{line-clamp:3;-webkit-line-clamp:3}
+.fsplit{grid-template-columns:1.35fr 1fr}
+.fnode .t{white-space:nowrap}
+.fnode .t b{font-size:14px}
+@media(max-width:1180px){.stage{height:520px}.grid3 .scrollbox{max-height:420px}}
 </style></head>
 <body>
 <aside class="side">
@@ -454,6 +496,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>Math.round(n).toLocaleString("en-US");
 const pct=r=>(r*100).toFixed(1)+"%";
+const pct2=r=>(r*100).toFixed(2)+"%"; /* NG% : 2 decimals, rates are <1% */
 const pad=n=>String(n).padStart(2,"0");
 const dstr=d=>`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 const dayKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -742,7 +785,7 @@ function render(){
  $("#pageTitle").textContent=t().nav[VIEWS.indexOf(view)];
  VIEWS.forEach(v=>$("#view-"+v).classList.toggle("on",v===view));
  const s=stats(filtered);
- $("#sumNg").textContent=filtered.length?pct(s.ngRate):"—";
+ $("#sumNg").textContent=filtered.length?pct2(s.ngRate):"—";
  $("#sumSub").innerHTML=filtered.length?`${fmt(s.ng)} NG · DL Success <b style="color:${dlColor(s.rescueRate)}">${pct(s.rescueRate)}</b><br>Final OK <b style="color:${dlColor(s.finalOkRate)}">${pct(s.finalOkRate)}</b>`:"—";
  if(view==="overview")renderOverview(s);
  else if(view==="analysis")renderAnalysis(s);
@@ -850,15 +893,15 @@ function rankedInsights(s,adv){
  push(90,false,tr(`DL rescued <b>${fmt(s.rescued)}</b> NG cases — Final OK uplift <b>+${(adv.uplift*100).toFixed(2)} pp</b> vs Vision-only (${pct(adv.visionOnly)} → ${pct(s.finalOkRate)}), ≈<b>${fmt(s.rescued)}</b> manual interventions avoided`,
   `DL이 NG <b>${fmt(s.rescued)}</b>건 구제 — Final OK <b>+${(adv.uplift*100).toFixed(2)} pp</b> (Vision만 ${pct(adv.visionOnly)} → ${pct(s.finalOkRate)}), Manual 약 <b>${fmt(s.rescued)}</b>건 회피`),"outcome=rescued");
  if(adv.risk.length&&adv.risk[0].x.n>=30){const m=adv.risk[0];
-  push(85,true,tr(`Weakest link <b>${esc(shortMp(m.nm))}</b> risk <b>${m.risk.toFixed(0)}/100</b> · NG ${pct(m.x.ngRate)} · outliers ${fmt(m.out)} · DL Success ${m.x.ng?pct(m.x.rescueRate):"—"}`,
-   `최약 링크 <b>${esc(shortMp(m.nm))}</b> 위험도 <b>${m.risk.toFixed(0)}/100</b> · NG ${pct(m.x.ngRate)} · 이상치 ${fmt(m.out)} · DL Success ${m.x.ng?pct(m.x.rescueRate):"—"}`),"markpos="+encodeURIComponent(m.nm));}
+  push(85,true,tr(`Weakest link <b>${esc(shortMp(m.nm))}</b> risk <b>${m.risk.toFixed(0)}/100</b> · NG ${pct2(m.x.ngRate)} · outliers ${fmt(m.out)} · DL Success ${m.x.ng?pct(m.x.rescueRate):"—"}`,
+   `최약 링크 <b>${esc(shortMp(m.nm))}</b> 위험도 <b>${m.risk.toFixed(0)}/100</b> · NG ${pct2(m.x.ngRate)} · 이상치 ${fmt(m.out)} · DL Success ${m.x.ng?pct(m.x.rescueRate):"—"}`),"markpos="+encodeURIComponent(m.nm));}
  const spcOut=adv.spc.filter(d=>d.out);
- if(spcOut.length)push(80,true,tr(`SPC: <b>${spcOut.length}</b> day(s) outside 3σ control limits (${spcOut.map(d=>d.k.slice(5)+" NG "+pct(d.rate)).join(", ")}) — special-cause variation`,
-  `SPC: 3σ 관리한계 이탈 <b>${spcOut.length}</b>일 (${spcOut.map(d=>d.k.slice(5)+" NG "+pct(d.rate)).join(", ")})`),"view=analysis");
+ if(spcOut.length)push(80,true,tr(`SPC: <b>${spcOut.length}</b> day(s) outside 3σ control limits (${spcOut.map(d=>d.k.slice(5)+" NG "+pct2(d.rate)).join(", ")}) — special-cause variation`,
+  `SPC: 3σ 관리한계 이탈 <b>${spcOut.length}</b>일 (${spcOut.map(d=>d.k.slice(5)+" NG "+pct2(d.rate)).join(", ")})`),"view=analysis");
  if(Math.abs(adv.shift)>0.002)push(75,adv.shift>0,tr(`NG rate ${adv.shift>0?"rose":"fell"} <b>${Math.abs(adv.shift*100).toFixed(2)} pp</b> second half vs first half`,
   `NG율 후반부 ${adv.shift>0?"상승":"하락"} <b>${Math.abs(adv.shift*100).toFixed(2)} pp</b>`),"view=analysis");
- if(adv.peakHour)push(70,true,tr(`Peak NG hour <b>${pad(adv.peakHour.hh)}:00</b> NG <b>${pct(adv.peakHour.x.ngRate)}</b> (n=${fmt(adv.peakHour.x.n)}) vs overall ${pct(s.ngRate)}`,
-  `NG 피크 시간 <b>${pad(adv.peakHour.hh)}:00</b> NG <b>${pct(adv.peakHour.x.ngRate)}</b> (n=${fmt(adv.peakHour.x.n)}), 전체 ${pct(s.ngRate)}`),"view=analysis");
+ if(adv.peakHour)push(70,true,tr(`Peak NG hour <b>${pad(adv.peakHour.hh)}:00</b> NG <b>${pct2(adv.peakHour.x.ngRate)}</b> (n=${fmt(adv.peakHour.x.n)}) vs overall ${pct2(s.ngRate)}`,
+  `NG 피크 시간 <b>${pad(adv.peakHour.hh)}:00</b> NG <b>${pct2(adv.peakHour.x.ngRate)}</b> (n=${fmt(adv.peakHour.x.n)}), 전체 ${pct(s.ngRate)}`),"view=analysis");
  const strong=adv.corrs.filter(c=>c[1]&&c[1].r!==null&&Math.abs(c[1].r)>=0.1)
   .sort((a,b)=>Math.abs(b[1].r)-Math.abs(a[1].r))[0];
  if(strong)push(72,strong[1].r>0,tr(`Joined CellID: <b>${strong[0]}</b> ↔ NG correlation r=<b>${strong[1].r.toFixed(2)}</b> (Spearman ρ=${strong[1].rho!==null?strong[1].rho.toFixed(2):"—"}, n=${fmt(strong[1].n)} cells)`,
@@ -880,8 +923,8 @@ function insights(s){
  if(byMp.length){
   const worst=[...byMp].sort((a,b)=>b.x.ngRate-a.x.ngRate)[0];
   const best=[...byMp].sort((a,b)=>a.x.ngRate-b.x.ngRate)[0];
-  bad.push(`MarkPos <b>${esc(shortMp(worst.v))}</b> highest NG <b>${pct(worst.x.ngRate)}</b> (${fmt(worst.x.ng)}/${fmt(worst.x.n)})`);
-  good.push(`MarkPos <b>${esc(shortMp(best.v))}</b> most stable, NG only <b>${pct(best.x.ngRate)}</b>`);
+  bad.push(`MarkPos <b>${esc(shortMp(worst.v))}</b> highest NG <b>${pct2(worst.x.ngRate)}</b> (${fmt(worst.x.ng)}/${fmt(worst.x.n)})`);
+  good.push(`MarkPos <b>${esc(shortMp(best.v))}</b> most stable, NG only <b>${pct2(best.x.ngRate)}</b>`);
   const dlMp=byMp.filter(g=>g.x.ng>=5);
   if(dlMp.length){const b=[...dlMp].sort((a,b)=>b.x.rescueRate-a.x.rescueRate)[0];
    good.push(`Best DL Success at <b>${esc(shortMp(b.v))}</b>: <b style="color:${dlColor(b.x.rescueRate)}">${pct(b.x.rescueRate)}</b> (${fmt(b.x.rescued)}/${fmt(b.x.ng)} NG rescued)`);
@@ -996,8 +1039,8 @@ function alignLinked(){
 
 let rectNodes=[];
 function alignRect(){
- const title=tr("Align rectangle map — Vision vs DL by MarkPos","Align 직사각형 맵 — MarkPos별 Vision vs DL");
- const note=tr("Schematic layout · correct order & orientation · click node to filter","도식 레이아웃 · 순서/방향 정확 · 노드 클릭 시 필터");
+ const title=tr("Mark Position Map — Vision vs DL","마크 위치 맵 — Vision vs DL");
+ const note=tr("8 mark positions · grey = Vision OK · blue = DL Success · click node to filter","마크 위치 8곳 · 회색 = Vision OK · 파랑 = DL Success · 노드 클릭 시 필터");
  return `<div class="panel"><h3>${title}</h3><div class="note">${note}</div>
   <div class="rectwrap"><canvas class="chart" id="cRect"></canvas><div class="recttip" id="rectTip"></div></div>
   <div class="rectlegend">
@@ -1074,7 +1117,7 @@ function drawAlignRect(hgt){
   const sel=filters.markpos===n.nm;
   if(sel){ctx.beginPath();ctx.arc(n.x,n.y,14,0,7);ctx.strokeStyle="#2563EB";ctx.lineWidth=2;ctx.stroke()}
   const above=n.fy<0.5;
-  const l1=shortMp(n.nm),l2=n.st.n?`NG ${pct(n.st.ngRate)}`:"—";
+  const l1=shortMp(n.nm),l2=n.st.n?`NG ${pct2(n.st.ngRate)}`:"—";
   ctx.font="700 10px sans-serif";
   const tw=Math.max(ctx.measureText(l1).width,ctx.measureText(l2).width);
   const lx=Math.max(tw/2+6,Math.min(w-tw/2-6,n.x));
@@ -1090,8 +1133,8 @@ function drawAlignRect(hgt){
  const foot=$("#rectFoot");
  if(foot){const hot=rectNodes.find(n=>maxOut>0&&n.outliers===maxOut);
   const weak=[...rectNodes].filter(n=>n.st.n).sort((a,b)=>b.st.ngRate-a.st.ngRate)[0];
-  foot.textContent=(weak?tr(`Weakest Vision: ${shortMp(weak.nm)} NG ${pct(weak.st.ngRate)} · DL Success ${weak.st.ng?pct(weak.st.rescueRate):"—"}`,
-    `Vision 최약: ${shortMp(weak.nm)} NG ${pct(weak.st.ngRate)} · DL Success ${weak.st.ng?pct(weak.st.rescueRate):"—"}`):"")
+  foot.textContent=(weak?tr(`Weakest Vision: ${shortMp(weak.nm)} NG ${pct2(weak.st.ngRate)} · DL Success ${weak.st.ng?pct(weak.st.rescueRate):"—"}`,
+    `Vision 최약: ${shortMp(weak.nm)} NG ${pct2(weak.st.ngRate)} · DL Success ${weak.st.ng?pct(weak.st.rescueRate):"—"}`):"")
    +(hot?tr(` · most outliers: ${shortMp(hot.nm)} (${fmt(hot.outliers)} Δ>100px)`,` · 이상치 최다: ${shortMp(hot.nm)} (${fmt(hot.outliers)} Δ>100px)`):"");
   foot.title=foot.textContent;}
  const tip=$("#rectTip");
@@ -1101,7 +1144,7 @@ function drawAlignRect(hgt){
  cv.onmousemove=e=>{const n=nodeAt(e);
   if(!n||!tip){if(tip)tip.style.display="none";cv.style.cursor="default";return}
   cv.style.cursor="pointer";tip.style.display="block";
-  tip.innerHTML=`<b>${esc(shortMp(n.nm))}</b> · n=${fmt(n.st.n)}<br>NG ${pct(n.st.ngRate)} (${fmt(n.st.ng)}) · DL Success ${n.st.ng?pct(n.st.rescueRate):"—"}<br>${tr("outliers Δ>100px","이상치 Δ>100px")}: <b>${fmt(n.outliers)}</b>${n.score!==null?` · Align score ${n.score.toFixed(3)}`:""}`;
+  tip.innerHTML=`<b>${esc(shortMp(n.nm))}</b> · n=${fmt(n.st.n)}<br>NG ${pct2(n.st.ngRate)} (${fmt(n.st.ng)}) · DL Success ${n.st.ng?pct(n.st.rescueRate):"—"}<br>${tr("outliers Δ>100px","이상치 Δ>100px")}: <b>${fmt(n.outliers)}</b>${n.score!==null?` · Align score ${n.score.toFixed(3)}`:""}`;
   const b=cv.getBoundingClientRect();
   tip.style.left=Math.min(e.clientX-b.left+14,w-190)+"px";
   tip.style.top=Math.max(0,e.clientY-b.top-10)+"px";};
@@ -1117,21 +1160,21 @@ function trendChart(cv,dkeys,dStats,hgt){
  const step=(w-padL-padR)/Math.max(labels.length,1);
  const X=i=>padL+step*i+step/2;
  // upper: quality lines zoomed
- const qVals=[...dStats.map(x=>x.rescueRate),...dStats.map(x=>x.finalOkRate)].filter(v=>isFinite(v));
+ const qVals=[...dStats.filter(x=>x.ng).map(x=>x.rescueRate),...dStats.map(x=>x.finalOkRate)].filter(v=>isFinite(v));
  let qMin=Math.min(...qVals,1),qMax=1; qMin=Math.max(0,Math.floor((qMin-0.02)*20)/20); if(qMax-qMin<0.05)qMin=qMax-0.05;
  const qTop=16,qBot=split-18;
  ctx.font="10px sans-serif";ctx.fillStyle=cssVar("--muted");ctx.textAlign="left";
  [qMax,(qMax+qMin)/2,qMin].forEach(v=>{const y=qTop+(qBot-qTop)*(1-(v-qMin)/(qMax-qMin));
   ctx.strokeStyle=cssVar("--line");ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR,y);ctx.stroke();
   ctx.fillStyle=cssVar("--muted");ctx.textAlign="right";ctx.fillText(pct(v),w-padR,y-3)});
- const line=(data,color,dy)=>{const pts=data.map((v,i)=>[X(i),qTop+(qBot-qTop)*(1-(Math.max(qMin,Math.min(qMax,v))-qMin)/(qMax-qMin))]);
-  smoothLine(ctx,pts,color,2.6);
-  pts.forEach((p,i)=>{ctx.beginPath();ctx.arc(p[0],p[1],3.4,0,7);ctx.fillStyle=color;ctx.fill();
+ const line=(data,color,dy)=>{const pts=data.map((v,i)=>v===null?null:[X(i),qTop+(qBot-qTop)*(1-(Math.max(qMin,Math.min(qMax,v))-qMin)/(qMax-qMin))]);
+  smoothLine(ctx,pts.filter(Boolean),color,2.6);
+  pts.forEach((p,i)=>{if(!p)return;ctx.beginPath();ctx.arc(p[0],p[1],3.4,0,7);ctx.fillStyle=color;ctx.fill();
    ctx.strokeStyle=cssVar("--panel");ctx.lineWidth=1.6;ctx.stroke();
    ctx.fillStyle=color;ctx.font="700 10.5px sans-serif";ctx.textAlign="center";
    ctx.fillText(pct(data[i]),Math.max(24,Math.min(w-24,p[0])),p[1]+dy)})};
  line(dStats.map(x=>x.finalOkRate),"#0891B2",-9);
- line(dStats.map(x=>x.rescueRate),"#16A34A",16);
+ line(dStats.map(x=>x.ng?x.rescueRate:null),"#16A34A",16);
  // divider
  ctx.strokeStyle=cssVar("--line");ctx.beginPath();ctx.moveTo(padL,split-6);ctx.lineTo(w-padR,split-6);ctx.stroke();
  // lower: records bars + NG% line
@@ -1142,12 +1185,12 @@ function trendChart(cv,dkeys,dStats,hgt){
  dStats.forEach((x,i)=>{const bh=(bBot-bTop)*x.n/maxB;
   ctx.fillStyle=cssVar("--bar");rr(ctx,X(i)-bw/2,bBot-bh,bw,Math.max(bh,2),5);ctx.fill();
   ctx.fillStyle=cssVar("--muted");ctx.font="600 10px sans-serif";ctx.textAlign="center";
-  ctx.fillText(fmt(x.n),X(i),bBot-bh-4);
+  ctx.fillText(fmt(x.n),X(i),Math.min(bBot-6,bBot-bh+15));
   ctx.fillText(labels[i],X(i),h-16)});
  const ngPts=dStats.map((x,i)=>[X(i),bTop+(bBot-bTop)*(1-x.ngRate/maxNg)]);
  smoothLine(ctx,ngPts,"#DC2626",2.4);
  ngPts.forEach((p,i)=>{ctx.beginPath();ctx.arc(p[0],p[1],3.2,0,7);ctx.fillStyle="#DC2626";ctx.fill();
-  ctx.font="700 10.5px sans-serif";ctx.textAlign="center";ctx.fillText(pct(dStats[i].ngRate),p[0],p[1]-14)});
+  ctx.font="700 10.5px sans-serif";ctx.textAlign="center";ctx.fillText(pct2(dStats[i].ngRate),p[0],Math.max(bTop+2,p[1]-12))});
 }
 function devHistChart(cv,devs,hgt){
  if(!cv)return;const {ctx,w,h}=setupCanvas(cv,hgt||170);
@@ -1203,7 +1246,7 @@ function boxChart(cv,groups,hgt){
   ctx.strokeStyle="#2563EB";ctx.strokeRect(X(q1),y-7,Math.max(X(q3)-X(q1),3),14);
   ctx.fillStyle="#DC2626";ctx.fillRect(X(md)-1.5,y-8,3,16);
   ctx.fillStyle=cssVar("--ink");ctx.font="700 9.5px sans-serif";ctx.textAlign="left";
-  ctx.fillText("med "+md.toFixed(1),Math.min(X(p95)+5,w-58),y+3);ctx.font="10px sans-serif"});
+  ctx.fillText("med "+md.toFixed(1),Math.min(Math.max(X(md)+6,padL),w-58),y-10);ctx.font="10px sans-serif"});
 }
 function cumRescuedChart(cv,hgt){
  if(!cv)return;const {ctx,w,h}=setupCanvas(cv,hgt||150);
@@ -1246,14 +1289,14 @@ function renderOverview(s){
    <div class="l">${L.kpiFinalOk}</div>
    <div class="n" style="color:${dlColor(s.finalOkRate)}">${(s.finalOkRate*100).toFixed(1)}<small>%</small></div>
    <div class="d">Vision OK ${fmt(s.ok)} + DL ${fmt(s.rescued)}<br>uplift <b style="color:#16A34A">+${(adv.uplift*100).toFixed(2)} pp</b> vs Vision-only</div></div>
-  ${kpi(L.kpiNg,`${(s.ngRate*100).toFixed(1)}<small>%</small>`,`${fmt(s.ng)} DL calls`,"#DC2626")}
+  ${kpi(L.kpiNg,`${(s.ngRate*100).toFixed(2)}<small>%</small>`,`${fmt(s.ng)} DL calls`,"#DC2626")}
   ${kpi(L.kpiTotal,fmt(s.n),`${dkeys.length} days`)}
   ${kpi(L.kpiManual,`${(s.manualRate*100).toFixed(1)}<small>%</small>`,`${fmt(s.manual)} cases · DL no result ${fmt(s.nores)}`)}
   ${kpi(L.kpiDev,`${median(s.devs).toFixed(1)}<small> px</small>`,`P95 ${quantile(s.devs,.95).toFixed(1)} · σ ${sd(s.devs).toFixed(1)} px`)}
  </div>
  <div class="row grow ov-row2">
   ${alignRect()}
-  <div class="panel scrollbox"><h3>${tr("Ranked findings — anomalies & DL power","순위별 발견 — 이상 & DL 위력")}</h3><div class="note">${tr("Joined Matching+Align · click to filter","Matching+Align 조인 · 클릭 시 필터")}</div>
+  <div class="panel"><h3>${tr("Ranked findings — anomalies & DL power","순위별 발견 — 이상 & DL 위력")}</h3><div class="note">${tr("Joined Matching+Align · click to filter","Matching+Align 조인 · 클릭 시 필터")}</div>
    ${ins.map(x=>`<div class="insight clickable" data-act="${esc(x.act)}"><span class="ic ${x.bad?"bad":"good"}">${x.bad?"!":"✓"}</span><span>${x.html}</span></div>`).join("")}
   </div>
   <div class="panel"><h3>Largest DL ↔ Vision deviation — DL still OK</h3>
@@ -1273,7 +1316,7 @@ function renderOverview(s){
     <div class="farrow">↓ ${tr("Vision checks every mark","Vision이 모든 마크 검사")}</div>
     <div class="fsplit">
      <div class="fnode ok"><div class="t"><span>Vision OK</span><b>${fmt(s.ok)}</b></div><div class="s">${s.n?pct(s.ok/s.n):"—"} · ${tr("no DL needed","DL 불필요")}</div></div>
-     <div class="fnode ng"><div class="t"><span style="color:#DC2626">Vision NG</span><b style="color:#DC2626">${fmt(s.ng)}</b></div><div class="s">${s.n?pct(s.ng/s.n):"—"} · → DL</div></div>
+     <div class="fnode ng"><div class="t"><span style="color:#DC2626">Vision NG</span><b style="color:#DC2626">${fmt(s.ng)}</b></div><div class="s">${s.n?pct2(s.ng/s.n):"—"} · → DL</div></div>
     </div>
     <div class="farrow">↓ DL ${tr("rescues","구제")} <b style="color:${dlColor(s.rescueRate)}">${pct(s.rescueRate)}</b> ${tr("of NG","NG 중")}${s.manual||s.nores?` · Manual ${fmt(s.manual)} · ${tr("no result","결과 없음")} ${fmt(s.nores)}`:""}</div>
     <div class="fnode dl"><div class="t"><span>DL Success</span><b style="color:${dlColor(s.rescueRate)}">+${fmt(s.rescued)}</b></div><div class="s">${tr("NG cases recovered by Deep Learning","딥러닝이 복구한 NG")}</div></div>
@@ -1283,11 +1326,9 @@ function renderOverview(s){
   </div>
  </div>
 `;
- const row1H=($(".ov-row1")||{}).clientHeight||300,row2H=($(".ov-row2")||{}).clientHeight||280;
- const chartH=Math.max(84,Math.min(205,row1H-82));
- trendChart($("#cTrend"),dkeys,dStats,chartH+18);
- devHistChart($("#cDevHist"),filtered.filter(r=>r.outcome==="rescued"&&(r.devDL||0)>0).map(r=>r.devDL),Math.max(90,Math.min(190,row1H-120)));
- drawAlignRect(Math.max(96,Math.min(230,row2H-138)));
+ trendChart($("#cTrend"),dkeys,dStats,252);
+ devHistChart($("#cDevHist"),filtered.filter(r=>r.outcome==="rescued"&&(r.devDL||0)>0).map(r=>r.devDL),218);
+ drawAlignRect(262);
  // worst-deviation DL-rescued thumbnails
  const worstRescued=filtered.filter(r=>r.outcome==="rescued"&&(r.devDL||0)>0)
   .sort((a,b)=>((b.img?1:0)-(a.img?1:0))||((b.devDL||0)-(a.devDL||0))).slice(0,4);
@@ -1327,7 +1368,7 @@ function renderOverview(s){
    img.style.cssText=`position:absolute;width:${W*sc}px;height:${H*sc}px;left:${left}px;top:${top}px;max-width:none;filter:brightness(1.65) contrast(1.1)`;
    th.querySelectorAll("svg,.dot").forEach(e=>e.remove());
    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
-   svg.setAttribute("style",`position:absolute;inset:0;width:${tw}px;height:${thh}px;z-index:2;pointer-events:none`);
+   svg.setAttribute("style",`position:absolute;inset:0;width:${tw}px;height:${thh}px;z-index:2;pointer-events:none;overflow:hidden`);
    svg.innerHTML=`<line x1="${mx*sc+left}" y1="${my*sc+top}" x2="${dx*sc+left}" y2="${dy*sc+top}" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 4"/>`;
    th.appendChild(svg);
    const dot=(x,y,c,lb)=>{const d=document.createElement("span");d.className="dot";d.title=lb;
@@ -1349,19 +1390,19 @@ function tileHtml(r,i){
 function groupTable(title,key,top){
  const L=t();let groups=uniq(filtered,key).map(v=>({v,x:stats(filtered.filter(r=>r[key]===v))}));
  groups.sort((a,b)=>b.x.n-a.x.n);if(top)groups=groups.slice(0,top);
- return `<div class="panel scrollbox"><h3>${title}</h3>
+ return `<div class="panel"><h3>${title}</h3>
  <table><tr><th>${title}</th><th class="num">Total</th><th class="num">NG</th><th class="num">NG%</th><th class="num">DL Success</th><th class="num">Final OK</th><th class="num">Dev med (px)</th></tr>
  ${groups.map(g=>`<tr><td title="${esc(g.v)}">${esc(shortMp(g.v))}</td><td class="num">${fmt(g.x.n)}</td><td class="num">${fmt(g.x.ng)}</td>
-  <td class="num" style="${g.x.ngRate>0.2?"color:#DC2626;font-weight:700":""}">${pct(g.x.ngRate)}</td>
+  <td class="num" style="${g.x.ngRate>0.2?"color:#DC2626;font-weight:700":""}">${pct2(g.x.ngRate)}</td>
   <td class="num">${g.x.ng?dlCell(g.x.rescueRate,`(${fmt(g.x.rescued)}/${fmt(g.x.ng)})`):"—"}</td>
   <td class="num"><b style="color:${dlColor(g.x.finalOkRate)}">${pct(g.x.finalOkRate)}</b></td>
   <td class="num">${g.x.devs.length?median(g.x.devs).toFixed(1):"—"}</td></tr>`).join("")||'<tr><td>—</td></tr>'}
  </table></div>`;
 }
-function histChart(cv,values,bins,unit,color){
+function histChart(cv,values,bins,unit,color,hgt){
  const max=Math.max(...values,1),counts=new Array(bins).fill(0);
  values.forEach(v=>counts[Math.min(bins-1,Math.floor(v/max*bins))]++);
- barLineChart(cv,counts.map((_,i)=>(max*i/bins).toFixed(max<10?2:0)),counts,[],color||"#2563EB",-1,150);
+ barLineChart(cv,counts.map((_,i)=>(max*i/bins).toFixed(max<10?2:0)),counts,[],color||"#2563EB",-1,hgt||170);
 }
 function renderAnalysis(s){
  const el=$("#view-analysis"),L=t();const adv=advanced(s);
@@ -1388,7 +1429,7 @@ function renderAnalysis(s){
   <div class="panel"><h3>${tr("Deviation box plot by MarkPos (px)","MarkPos별 편차 박스플롯 (px)")}</h3>
    <div class="note">${tr("Box = IQR · red tick = median · whisker = P95","박스=IQR · 빨간선=중앙값 · 수염=P95")}</div>
    <canvas class="chart" id="cBox"></canvas></div>
-  <div class="panel scrollbox"><h3>Dispersion by MarkPos</h3>
+  <div class="panel"><h3>Dispersion by MarkPos</h3>
    <table><tr><th>MarkPos</th><th class="num">n DL</th><th class="num">Median</th><th class="num">P95</th><th class="num">σ (px)</th></tr>
    ${mpDisp.map(g=>`<tr><td title="${esc(g.v)}">${esc(shortMp(g.v))}</td><td class="num">${fmt(g.x.devs.length)}</td>
     <td class="num">${g.x.devs.length?median(g.x.devs).toFixed(1):"—"}</td>
@@ -1405,23 +1446,23 @@ function renderAnalysis(s){
    <canvas class="chart" id="cScore"></canvas></div>
  </div>
  <div class="row grow an-row3">
-  <div class="panel scrollbox"><h3>${tr("Align ↔ Matching correlations (CellID join)","Align ↔ Matching 상관 (CellID 조인)")}</h3>
+  <div class="panel"><h3>${tr("Align ↔ Matching correlations (CellID join)","Align ↔ Matching 상관 (CellID 조인)")}</h3>
    <div class="note">${fmt(adv.joined.length)} ${tr("joined cells · Pearson r vs NG occurrence","조인 셀 · NG 발생과 Pearson r")}</div>
    ${adv.corrs.map(([nm,c])=>c&&c.r!==null?`<div class="corrrow"><span>${nm}</span><span class="bar"><i style="left:${c.r<0?50+c.r*50:50}%;width:${Math.abs(c.r)*50}%;background:${c.r>0?"#DC2626":"#16A34A"}"></i></span><b>${c.r.toFixed(2)}</b></div>`:`<div class="corrrow"><span>${nm}</span><span class="bar"></span><b>—</b></div>`).join("")}
    <div class="mini">${adv.qRev?`|Rev| Q4 NG-cell <b>${pct(adv.qRev.q4)}</b> vs Q1 <b>${pct(adv.qRev.q1)}</b>`:""}${adv.qScore?` · ${tr("low-score Q1","저점수 Q1")} NG-cell <b>${pct(adv.qScore.q1)}</b> vs Q4 <b>${pct(adv.qScore.q4)}</b>`:""}</div>
    <div class="mini">${tr("Score bins (min cam) → NG-cell rate","점수 구간 (최소 캠) → NG 셀율")}: ${adv.bins.map(b=>`${b.lb}: <b>${b.ngRate!==null?pct(b.ngRate):"—"}</b> (n=${fmt(b.n)})`).join(" · ")}</div>
   </div>
   <div class="panel"><h3>${tr("NG% heatmap · hour × MarkPos","NG% 히트맵 · 시간 × MarkPos")}</h3>
-   <div class="note">${tr("Red = NG hotspot · peak","빨강 = NG 핫스팟 · 피크")} ${adv.peakHour?pad(adv.peakHour.hh)+":00 NG "+pct(adv.peakHour.x.ngRate):"—"}</div>
+   <div class="note">${tr("Red = NG hotspot · peak","빨강 = NG 핫스팟 · 피크")} ${adv.peakHour?pad(adv.peakHour.hh)+":00 NG "+pct2(adv.peakHour.x.ngRate):"—"}</div>
    <canvas class="chart" id="cHeat"></canvas></div>
   <div class="panel"><h3>${tr("SPC p-chart · daily NG% 3σ limits","SPC p-차트 · 일별 NG% 3σ 한계")}</h3>
    <div class="note">${tr("Out-of-control days","관리 이탈일")}: <b>${adv.spc.filter(d=>d.out).length}</b> · ${tr("shift 2nd vs 1st half","후반-전반 변화")} <b>${adv.shift>=0?"+":""}${(adv.shift*100).toFixed(2)} pp</b></div>
    <canvas class="chart" id="cSpc"></canvas>
    <div class="mini">${tr("Deviation outliers","편차 이상치")}: IQR <b>${fmt(adv.iqrOut)}</b> · 3σ <b>${fmt(adv.zOut)}</b> · ΣΔ DL corrected <b>${fmt(adv.devTotal)} px</b></div></div>
-  <div class="panel scrollbox"><h3>${tr("Weakest-link risk by MarkPos","MarkPos별 최약 링크 위험도")}</h3>
+  <div class="panel"><h3>${tr("Weakest-link risk by MarkPos","MarkPos별 최약 링크 위험도")}</h3>
    <div class="note">${tr("Composite: NG% + outliers + DL fail + low Align score","합성: NG% + 이상치 + DL 실패 + 낮은 Align 점수")}</div>
    ${adv.risk.map(m=>`<div class="riskrow"><span title="${esc(m.nm)}">${esc(shortMp(m.nm))}</span><span class="bar"><i style="width:${m.risk}%;opacity:${0.35+m.risk/160}"></i></span><b>${m.risk.toFixed(0)}</b></div>
-    <div class="mini" style="margin:-2px 0 4px">NG ${pct(m.x.ngRate)} · DL ${m.x.ng?pct(m.x.rescueRate):"—"} · out ${fmt(m.out)}${m.score!==null?" · score "+m.score.toFixed(3):""}</div>`).join("")}
+    <div class="mini" style="margin:-2px 0 4px">NG ${pct2(m.x.ngRate)} · DL ${m.x.ng?pct(m.x.rescueRate):"—"} · out ${fmt(m.out)}${m.score!==null?" · score "+m.score.toFixed(3):""}</div>`).join("")}
   </div>
  </div>
  <div class="row grow an-row4">
@@ -1437,15 +1478,15 @@ function renderAnalysis(s){
    <div class="mini">${adv.bins.map(b=>`${b.lb}: <b>${b.ngRate!==null?pct(b.ngRate):"—"}</b> (n=${fmt(b.n)})`).join(" · ")}</div></div>
  </div>`;
 
- histChart($("#cHist"),devs,12,"px","#2563EB");
- boxChart($("#cBox"),mpDisp.filter(g=>g.x.devs.length),170);
+ histChart($("#cHist"),devs,12,"px","#2563EB",196);
+ boxChart($("#cBox"),mpDisp.filter(g=>g.x.devs.length),196);
  const a=alignStats();
  if(a){$("#alignNote").innerHTML=`|Rev| median <b>${a.f3(median(a.revMag))}</b> · P95 <b>${a.f3(quantile(a.revMag,.95))}</b> · σ <b>${a.f3(sd(a.revMag))}</b> · ${fmt(alignRows.length)} cell`;
-  histChart($("#cRev"),a.revMag,12,"","#2563EB");
-  histChart($("#cScore"),a.allScores,12,"","#16A34A");}
+  histChart($("#cRev"),a.revMag,12,"","#2563EB",118);
+  histChart($("#cScore"),a.allScores,12,"","#16A34A",118);}
  else{$("#alignNote").textContent="Align log not loaded."}
  // heatmap hour x MarkPos
- (()=>{const cv=$("#cHeat");if(!cv)return;const {ctx,w,h}=setupCanvas(cv,150);
+ (()=>{const cv=$("#cHeat");if(!cv)return;const {ctx,w,h}=setupCanvas(cv,196);
   const mps=uniq(filtered,"markpos").slice(0,8);
   const padL=64,padT=8,cellW=(w-padL-6)/24,cellH=Math.max(10,(h-padT-22)/Math.max(mps.length,1));
   let mx=0.01;const grid=mps.map(nm=>Array.from({length:24},(_,hh)=>{
@@ -1461,7 +1502,7 @@ function renderAnalysis(s){
   [0,6,12,18,23].forEach(hh=>ctx.fillText(pad(hh),padL+hh*cellW+cellW/2,h-6));
  })();
  // SPC chart
- (()=>{const cv=$("#cSpc");if(!cv||!adv.spc.length)return;const {ctx,w,h}=setupCanvas(cv,132);
+ (()=>{const cv=$("#cSpc");if(!cv||!adv.spc.length)return;const {ctx,w,h}=setupCanvas(cv,178);
   const padL=40,padB=20,plotH=h-padB-12;
   const mx=Math.max(...adv.spc.map(d=>Math.max(d.rate,d.ucl)),0.01)*1.15;
   const X=i=>padL+(w-padL-14)*(adv.spc.length<2?0.5:i/(adv.spc.length-1));
@@ -1478,18 +1519,18 @@ function renderAnalysis(s){
    ctx.fillStyle=d.out?"#DC2626":"#2563EB";ctx.fill();
    ctx.fillStyle=cssVar("--muted");ctx.textAlign="center";ctx.font="9.5px sans-serif";
    if(adv.spc.length<=8||i%2===0)ctx.fillText(d.k.slice(8,10)+"/"+d.k.slice(5,7),X(i),h-6);
-   if(d.out){ctx.fillStyle="#DC2626";ctx.font="700 10px sans-serif";ctx.fillText(pct(d.rate),X(i),Y(d.rate)-8)}});
+   if(d.out){ctx.fillStyle="#DC2626";ctx.font="700 10px sans-serif";ctx.fillText(pct2(d.rate),X(i),Y(d.rate)-8)}});
   ctx.fillStyle="#DC2626";ctx.textAlign="left";ctx.font="600 10px sans-serif";ctx.fillText("UCL/LCL 3σ",padL+4,14);
  })();
- paretoChart($("#cPareto"),[...mpDisp].sort((a,b)=>b.x.ng-a.x.ng),150);
- cumRescuedChart($("#cCum"),150);
- (()=>{const cv=$("#cScoreNg");if(!cv)return;const {ctx,w,h}=setupCanvas(cv,108);
+ paretoChart($("#cPareto"),[...mpDisp].sort((a,b)=>b.x.ng-a.x.ng),196);
+ cumRescuedChart($("#cCum"),196);
+ (()=>{const cv=$("#cScoreNg");if(!cv)return;const {ctx,w,h}=setupCanvas(cv,160);
   const bins=adv.bins.filter(b=>b.ngRate!==null);if(!bins.length)return;
   const mx=Math.max(...bins.map(b=>b.ngRate),0.01)*1.2,padB=28,top=16,plotH=h-padB-top,step=(w-16)/bins.length,bw=Math.min(52,step*0.6);
   bins.forEach((b,i)=>{const bh=plotH*b.ngRate/mx,x=8+step*i+(step-bw)/2;
    ctx.fillStyle=i===0?"#DC2626":"#2563EB";rr(ctx,x,top+plotH-bh,bw,Math.max(bh,3),5);ctx.fill();
    ctx.fillStyle=cssVar("--ink");ctx.font="700 10.5px sans-serif";ctx.textAlign="center";
-   ctx.fillText(pct(b.ngRate),x+bw/2,top+plotH-bh-5);
+   ctx.fillText(pct2(b.ngRate),x+bw/2,top+plotH-bh-5);
    ctx.fillStyle=cssVar("--muted");ctx.font="9.5px sans-serif";ctx.fillText(b.lb,x+bw/2,h-14)});
   ctx.fillStyle=cssVar("--muted");ctx.textAlign="center";ctx.font="10px sans-serif";
   ctx.fillText(tr("min Align cam score →","최소 Align 캠 점수 →"),w/2,h-3)})();
@@ -1567,9 +1608,9 @@ function renderOverlay(){
    ln.setAttribute("stroke-dasharray","1.2 0.8");svg.appendChild(ln);wrap.appendChild(svg);
   }
   info.innerHTML=
-   `<div><i class="sdot" style="background:#DC2626"></i>Vision NG <b>(${r.markx}, ${r.marky})</b></div>`+
-   `<div><i class="sdot" style="background:#2563EB"></i>DL <b>${r.hasDL?`(${r.dlx}, ${r.dly})`:"—"}</b></div>`+
-   (r.hasMan?`<div><i class="sdot" style="background:#fff"></i>Manual <b>(${r.mx}, ${r.my})</b></div>`:"")+
+   `<div><i class="sdot" style="background:#DC2626"></i>Vision NG <b>(${r.markx.toFixed(1)}, ${r.marky.toFixed(1)})</b></div>`+
+   `<div><i class="sdot" style="background:#2563EB"></i>DL <b>${r.hasDL?`(${r.dlx.toFixed(1)}, ${r.dly.toFixed(1)})`:"—"}</b></div>`+
+   (r.hasMan?`<div><i class="sdot" style="background:#fff"></i>Manual <b>(${r.mx.toFixed(1)}, ${r.my.toFixed(1)})</b></div>`:"")+
    `<div style="border-top:1px solid rgba(255,255,255,.25);margin-top:5px;padding-top:5px">Deviation Mark→DL <b>${r.devDL!==null?r.devDL.toFixed(1)+" px":"—"}</b>`+
    (r.devMan!==null?`<br>Deviation Mark→Manual <b>${r.devMan.toFixed(1)} px</b>`:"")+
    (r.devDLMan!==null?`<br>Deviation DL→Manual <b>${r.devDLMan.toFixed(1)} px</b>`:"")+
