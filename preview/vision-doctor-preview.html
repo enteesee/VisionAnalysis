@@ -144,6 +144,13 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .tiles{grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
 .thumb{height:64px}.tile .meta{padding:7px 10px}
 @media(max-height:820px){.hero .big .n{font-size:30px}.kpi .n{font-size:20px}}
+.alignstrip{display:grid;grid-template-columns:auto repeat(6,1fr);gap:0;padding:10px 14px;margin-bottom:10px;align-items:center}
+.alignstrip .ah{font-weight:650;font-size:13px;padding-right:14px;border-right:1px solid var(--line);margin-right:14px;line-height:1.35}
+.alignstrip .ah small{display:block;color:var(--muted);font-weight:500;font-size:11px}
+.astat{padding:0 12px;border-right:1px solid var(--line)}.astat:last-child{border-right:0}
+.astat .l{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap}
+.astat .v{font-size:16px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.astat .d{font-size:11px;color:var(--muted);white-space:nowrap}
 </style></head>
 <body>
 <aside class="side">
@@ -167,7 +174,6 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
  <p class="status" id="status" style="display:none"></p>
  <section class="view" id="view-overview"></section>
  <section class="view" id="view-analysis"></section>
- <section class="view" id="view-align"></section>
  <section class="view" id="view-overlay"></section>
  <section class="view" id="view-records"></section>
  <section class="view" id="view-settings"></section>
@@ -176,7 +182,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 "use strict";
 const I18N={
 vi:{analysis:"PHÂN TÍCH",subtitle:"Matching analytics · Mark finder / Deep learning · dữ liệu chỉ xử lý trên máy này",pick:"Chọn thư mục Vision_Log…",export:"Xuất CSV",light:"Sáng",dark:"Tối",
-nav:["Tổng quan","Phân tích","Log Align","Ảnh Overlay","Bản ghi","Cài đặt"],from:"Từ ngày",to:"Đến ngày",eqp:"Thiết bị",proc:"Công đoạn",markpos:"MarkPos",final:"Final",outcome:"Kết quả",model:"Model DL",search:"Tìm CellID / PPID",reset:"Đặt lại",all:"Tất cả",
+nav:["Tổng quan","Phân tích","Ảnh Overlay","Bản ghi","Cài đặt"],from:"Từ ngày",to:"Đến ngày",eqp:"Thiết bị",proc:"Công đoạn",markpos:"MarkPos",final:"Final",outcome:"Kết quả",model:"Model DL",search:"Tìm CellID / PPID",reset:"Đặt lại",all:"Tất cả",
 emptyT:"Chưa có dữ liệu",emptyP:"Bấm “Chọn thư mục Vision_Log…” hoặc kéo thả thư mục Vision_Log vào đây. File được đọc và phân tích ngay trong trình duyệt trên máy này — không gửi đi đâu, không cần mạng.",
 emptyP2:"Cấu trúc mong đợi: ProcessLog/MatchingLog/<yyMMdd>[_Done]/*.csv và ImageLog_Overlay/<yyMMdd>[_Done]/ ảnh. Thư mục ngày thường và _Done được gộp tự động.",
 loaded:(n,c,i)=>`Đã nạp ${n} bản ghi từ ${c} file CSV · ${i} file ảnh trong cây thư mục.`,coverage:(x,y)=>`Ảnh: ${x}/${y} ca có ảnh (${y?pct(x/y):"0.0"}%) — chỉ ca Deep Learning mới có ảnh`,
@@ -190,7 +196,7 @@ records:"Bản ghi",settings:"Cài đặt",setNote:"Bản xem trước trên Mac
 privacy:"Riêng tư: file này không gọi mạng, không CDN, không gửi dữ liệu đi đâu. Mọi phân tích diễn ra trong trình duyệt trên máy của anh.",
 outcomes:{ok:"Vision OK",rescued:"DL Success",manual:"Manual",noresult:"DL không kết quả"},dev:"lệch"},
 en:{analysis:"ANALYSIS",subtitle:"Matching analytics · Mark finder / Deep learning · data processed only on this machine",pick:"Select Vision_Log folder…",export:"Export CSV",light:"Light",dark:"Dark",
-nav:["Overview","Analysis","Align Log","Overlay Image","Records","Settings"],from:"From",to:"To",eqp:"Equipment",proc:"Process",markpos:"MarkPos",final:"Final",outcome:"Outcome",model:"DL model",search:"Search CellID / PPID",reset:"Reset",all:"All",
+nav:["Overview","Analysis","Overlay Image","Records","Settings"],from:"From",to:"To",eqp:"Equipment",proc:"Process",markpos:"MarkPos",final:"Final",outcome:"Outcome",model:"DL model",search:"Search CellID / PPID",reset:"Reset",all:"All",
 emptyT:"No data yet",emptyP:"Click “Select Vision_Log folder…” or drag the Vision_Log folder here. Files are read and analyzed locally in your browser — nothing is uploaded, no network needed.",
 emptyP2:"Expected layout: ProcessLog/MatchingLog/<yyMMdd>[_Done]/*.csv and ImageLog_Overlay/<yyMMdd>[_Done]/ images. Plain and _Done date folders are merged.",
 loaded:(n,c,i)=>`Loaded ${n} records from ${c} CSV files · ${i} image files in tree.`,coverage:(x,y)=>`Images: ${x}/${y} cases have an image (${y?pct(x/y):"0.0"}%) — only Deep Learning cases have images`,
@@ -204,7 +210,7 @@ records:"Records",settings:"Settings",setNote:"This Mac preview runs in the brow
 privacy:"Privacy: this file makes no network calls, uses no CDN and uploads nothing. All analysis happens in the browser on your machine.",
 outcomes:{ok:"Vision OK",rescued:"DL Success",manual:"Manual",noresult:"DL no result"},dev:"dev"},
 ko:{analysis:"분석",subtitle:"Matching analytics · Mark finder / Deep learning · 데이터는 이 컴퓨터에서만 처리됩니다",pick:"Vision_Log 폴더 선택…",export:"CSV 내보내기",light:"라이트",dark:"다크",
-nav:["개요","분석","Align 로그","오버레이 이미지","기록","설정"],from:"시작일",to:"종료일",eqp:"장비",proc:"공정",markpos:"MarkPos",final:"Final",outcome:"결과",model:"DL 모델",search:"CellID / PPID 검색",reset:"초기화",all:"전체",
+nav:["개요","분석","오버레이 이미지","기록","설정"],from:"시작일",to:"종료일",eqp:"장비",proc:"공정",markpos:"MarkPos",final:"Final",outcome:"결과",model:"DL 모델",search:"CellID / PPID 검색",reset:"초기화",all:"전체",
 emptyT:"데이터 없음",emptyP:"“Vision_Log 폴더 선택…”을 누르거나 폴더를 여기에 끌어다 놓으세요. 파일은 브라우저에서 로컬로만 분석되며 업로드되지 않습니다.",
 emptyP2:"예상 구조: ProcessLog/MatchingLog/<yyMMdd>[_Done]/*.csv, ImageLog_Overlay/<yyMMdd>[_Done]/ 이미지. 일반/_Done 폴더는 자동 병합됩니다.",
 loaded:(n,c,i)=>`CSV ${c}개에서 ${n}건 로드 · 이미지 파일 ${i}개.`,coverage:(x,y)=>`이미지: ${x}/${y}건 (${y?pct(x/y):"0.0"}%) — Deep Learning 케이스만 이미지 있음`,
@@ -240,8 +246,8 @@ let records=[], images=[], filtered=[], csvCount=0, view="overview", alignRows=[
 let filters={from:"",to:"",eqp:"",proc:"",markpos:"",final:"",outcome:"",model:"",q:""};
 let selQueue=0, zoom=false, recPage=0, recSort={key:"dt",dir:1};
 const PAGE=50;
-const VIEWS=["overview","analysis","align","overlay","records","settings"];
-const ICONS=['<path d="M3 11l6-6 6 6M5 10v7h4v-4h2v4h4v-7"/>','<path d="M4 16V8M9 16V4M14 16v-6M3 16h12"/>','<rect x="3" y="4" width="12" height="10" rx="2"/><circle cx="7" cy="8" r="1.4"/><path d="M3 13l4-3 3 2 2-1 3 2"/>','<circle cx="9" cy="9" r="6"/><path d="M9 3v12M3 9h12"/>','<path d="M4 4h10M4 8h10M4 12h6"/>','<circle cx="9" cy="9" r="2.4"/><path d="M9 2v3M9 13v3M2 9h3M13 9h3M4 4l2 2M12 12l2 2M14 4l-2 2M6 12l-2 2"/>'];
+const VIEWS=["overview","analysis","overlay","records","settings"];
+const ICONS=['<path d="M3 11l6-6 6 6M5 10v7h4v-4h2v4h4v-7"/>','<path d="M4 16V8M9 16V4M14 16v-6M3 16h12"/>','<rect x="3" y="4" width="12" height="10" rx="2"/><circle cx="7" cy="8" r="1.4"/><path d="M3 13l4-3 3 2 2-1 3 2"/>','<path d="M4 4h10M4 8h10M4 12h6"/>','<circle cx="9" cy="9" r="2.4"/><path d="M9 2v3M9 13v3M2 9h3M13 9h3M4 4l2 2M12 12l2 2M14 4l-2 2M6 12l-2 2"/>'];
 
 /* ---------- parsing ---------- */
 function parseCSV(text){
@@ -510,7 +516,6 @@ function render(){
   t().loaded(fmt(filtered.length),csvCount,fmt(images.length))+" · "+t().coverage(s.withImg,s.n):"";
  if(view==="overview")renderOverview(s);
  else if(view==="analysis")renderAnalysis(s);
- else if(view==="align")renderAlign();
  else if(view==="overlay")renderOverlay();
  else if(view==="records")renderRecords();
  else renderSettings();
@@ -561,6 +566,37 @@ function insights(s){
  }
  return {bad:bad.slice(0,4),good:good.slice(0,4)};
 }
+
+function alignStats(){
+ if(!alignRows.length)return null;
+ const f3=n=>n.toFixed(3);
+ const revMag=alignRows.map(r=>Math.hypot(r.revx,r.revy));
+ const cams={};for(const r of alignRows)for(const c of r.cams){(cams[c.name]=cams[c.name]||[]).push(c)}
+ let worst=null;const allScores=[];
+ for(const [nm,cs] of Object.entries(cams)){const sc=cs.map(c=>c.score).filter(x=>x>0);allScores.push(...sc);
+  if(sc.length){const mn=Math.min(...sc);if(!worst||mn<worst.mn)worst={nm,mn,avg:avg(sc)}}}
+ let near=0,fail=0;for(const r of alignRows)for(const l of r.lens){
+  if(Math.abs(l.value-l.spec)>l.tor*0.8)near++;if(!/^true$/i.test(l.judge))fail++}
+ // join: DL Success of the worst-score MarkPos in Matching
+ let join="";
+ if(worst){const rs=filtered.filter(r=>r.markpos===worst.nm),x=stats(rs);
+  if(x.ng)join=`${esc(worst.nm)} score min ${worst.mn.toFixed(3)} ↔ DL Success <b style="color:${dlColor(x.rescueRate)}">${pct(x.rescueRate)}</b>`}
+ return {f3,revMag,worst,allScores,near,fail,join};
+}
+function alignStrip(){
+ const a=alignStats();
+ if(!a)return `<div class="panel alignstrip"><div class="ah">Log Align<small>chưa nạp</small></div><div class="astat"><div class="d">Chọn thư mục gốc chứa ProcessLog/Align để móc nối dữ liệu Align vào dashboard.</div></div></div>`;
+ const st=(l,v,d)=>`<div class="astat"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
+ return `<div class="panel alignstrip">
+  <div class="ah">Log Align<small>${fmt(alignRows.length)} cell · móc nối Matching</small></div>
+  ${st("Rev X / Y / T (TB)",`${a.f3(avg(alignRows.map(r=>r.revx)))} / ${a.f3(avg(alignRows.map(r=>r.revy)))} / ${a.f3(avg(alignRows.map(r=>r.revt)))}`,`σ ${a.f3(sd(alignRows.map(r=>r.revx)))} / ${a.f3(sd(alignRows.map(r=>r.revy)))} / ${a.f3(sd(alignRows.map(r=>r.revt)))}`)}
+  ${st("|Rev| trung vị / P95",`${a.f3(median(a.revMag))} / ${a.f3(quantile(a.revMag,.95))}`,`max ${a.f3(Math.max(...a.revMag))} · σ ${a.f3(sd(a.revMag))}`)}
+  ${st("VisionOffset X/Y/T",`${a.f3(avg(alignRows.map(r=>r.vox)))} / ${a.f3(avg(alignRows.map(r=>r.voy)))} / ${a.f3(avg(alignRows.map(r=>r.vot)))}`,"trung bình")}
+  ${st("ProcessTime",avg(alignRows.map(r=>r.ptime)).toFixed(2)+" s",`P95 ${quantile(alignRows.map(r=>r.ptime),.95).toFixed(2)} s`)}
+  ${st("Length check",a.fail?`<span style="color:#DC2626">${fmt(a.fail)} fail</span>`:"0 fail",`${fmt(a.near)} lượt gần biên dung sai`)}
+  ${st("Score CamPos",a.allScores.length?avg(a.allScores).toFixed(3):"—",a.join||(a.worst?`min ${a.worst.mn.toFixed(3)} ở ${esc(a.worst.nm)}`:""))}
+ </div>`;
+}
 function renderOverview(s){
  const el=$("#view-overview"),L=t();
  if(!records.length){el.innerHTML=emptyHtml();return}
@@ -585,6 +621,7 @@ function renderOverview(s){
   ${kpi(L.kpiManual,`${(s.manualRate*100).toFixed(1)}<small>%</small>`,`${fmt(s.manual)} ca · DL không KQ ${fmt(s.nores)}`)}
   ${kpi(L.kpiDev,`${median(s.devs).toFixed(1)}<small> px</small>`,`P95 ${quantile(s.devs,.95).toFixed(1)} · σ ${sd(s.devs).toFixed(1)} px`)}
  </div>
+ ${alignStrip()}
  <div class="row grow" style="grid-template-columns:1.9fr 1fr">
   <div class="panel"><h3>${L.trend}</h3><div class="note">Cột: tổng bản ghi/ngày · đỏ: Vision NG% · xanh lá: DL Success%</div><canvas class="chart" id="cTrend"></canvas></div>
   <div class="panel"><h3>${L.funnel} — sức mạnh DL</h3><div class="note">${t().coverage(s.withImg,s.n)}</div>
@@ -602,7 +639,7 @@ function renderOverview(s){
   <div class="panel"><h3>${L.donutOut}</h3><div class="note">Tỉ lệ trên tổng ${fmt(s.n)} bản ghi</div><div class="donutwrap"><canvas id="cDonut1" style="width:128px"></canvas>
    <div class="legend" style="line-height:1.9">${[["ok","#D6DEEB"],["rescued",dlColor(s.rescueRate)],["manual","#DC2626"],["noresult","#9CA3AF"]].map(([k,c])=>`<div><i style="background:${c}"></i>${L.outcomes[k]} <b>${s.n?pct(s[k==="ok"?"ok":k==="rescued"?"rescued":k==="manual"?"manual":"nores"]/s.n):""}</b></div>`).join("")}</div></div></div>
  </div>`;
- const midH=Math.max(120,el.clientHeight-330);
+ const midH=Math.max(100,el.clientHeight-430);
  barLineChart($("#cTrend"),dkeys.map(k=>k.slice(8,10)+"/"+k.slice(5,7)),dStats.map(x=>x.n),
   [{data:dStats.map(x=>x.ngRate),max:Math.max(...dStats.map(x=>x.ngRate),0.05)*1.15,color:"#DC2626"},
    {data:dStats.map(x=>x.rescueRate),max:1.15,color:dlColor(s.rescueRate)}],cssVar("--bar"),-1,Math.min(210,midH));
@@ -656,7 +693,7 @@ function renderAnalysis(s){
   ${groupTable("MarkPos","markpos")}
   ${groupTable(L.model,"model")}
  </div>
- <div class="row grow" style="grid-template-columns:1fr 1fr 1fr">
+ <div class="row grow" style="grid-template-columns:1fr 1fr 1fr 1fr">
   <div class="panel"><h3>Phân tán độ lệch Mark→DL (px)</h3>
    <div class="note">Trục X: độ lệch (px) · Trục Y: số ca · trung vị <b>${median(devs).toFixed(1)}</b> · P95 <b>${quantile(devs,.95).toFixed(1)}</b> · σ <b>${sd(devs).toFixed(1)}</b> · max <b>${devs.length?Math.max(...devs).toFixed(1):"0"}</b> px</div>
    <canvas class="chart" id="cHist"></canvas></div>
@@ -673,6 +710,11 @@ function renderAnalysis(s){
    <h3 style="margin-top:12px">${L.anomalies}</h3>
    ${anomalies.map(([nm,v])=>`<div class="insight"><span class="ic ${v?"bad":"good"}">${v?"!":"✓"}</span><span><b>${fmt(v)}</b> · ${nm}</span></div>`).join("")}
   </div>
+  <div class="panel"><h3>Phân tán Align: |Rev| & Score</h3>
+   <div class="note" id="alignNote"></div>
+   <canvas class="chart" id="cRev"></canvas>
+   <div class="note" style="margin-top:6px">Score CamPos (0–1) · Spec 0.85</div>
+   <canvas class="chart" id="cScore"></canvas></div>
  </div>`;
  histChart($("#cHist"),devs,12,"px","#2563EB");
  (()=>{const cv=$("#cScatter"),{ctx,w,h}=setupCanvas(cv,170),cx=w/2,cy=h/2;
@@ -686,54 +728,11 @@ function renderAnalysis(s){
   for(const p of pts){ctx.beginPath();ctx.arc(cx+p[0]*sc,cy+p[1]*sc,2.4,0,7);
    ctx.fillStyle=p[2]==="manual"?"rgba(220,38,38,.75)":"rgba(37,99,235,.55)";ctx.fill()}
  })();
-}
-function renderAlign(){
- const el=$("#view-align");
- if(!alignRows.length){el.innerHTML=`<div class="panel" style="padding:28px">Chưa có log Align. Chọn thư mục gốc chứa ProcessLog/Align để nạp.</div>`;return}
- const f3=n=>n.toFixed(3);
- const camNames=[...new Set(alignRows.flatMap(r=>r.cams.map(c=>c.name)))];
- const camRows=camNames.map(nm=>{
-  const cs=alignRows.flatMap(r=>r.cams.filter(c=>c.name===nm));
-  const dl=cs.filter(c=>c.find==="Deep_Learning").length;
-  const man=cs.filter(c=>c.find==="Manual_Align").length;
-  const scores=cs.map(c=>c.score).filter(x=>x>0);
-  return `<tr><td>${esc(nm)}</td><td class="num">${fmt(cs.length)}</td><td class="num">${fmt(dl)}</td><td class="num">${fmt(man)}</td>
-   <td class="num">${scores.length?avg(scores).toFixed(3):"—"}</td><td class="num">${scores.length?sd(scores).toFixed(3):"—"}</td>
-   <td class="num" style="${scores.length&&Math.min(...scores)<0.85?"color:#DC2626;font-weight:700":""}">${scores.length?Math.min(...scores).toFixed(3):"—"}</td></tr>`}).join("");
- const lenNames=[...new Set(alignRows.flatMap(r=>r.lens.map(l=>l.name)))];
- const lenRows=lenNames.map(nm=>{
-  const ls=alignRows.flatMap(r=>r.lens.filter(l=>l.name===nm));
-  const devs=ls.map(l=>l.value-l.spec);const fail=ls.filter(l=>!/^true$/i.test(l.judge)).length;
-  const near=ls.filter(l=>Math.abs(l.value-l.spec)>l.tor*0.8).length;
-  return `<tr><td>${esc(nm)}</td><td class="num">${ls[0]?ls[0].spec:"—"}</td><td class="num">${avg(devs)>=0?"+":""}${avg(devs).toFixed(3)}</td><td class="num">${sd(devs).toFixed(3)}</td><td class="num">${fmt(near)}</td><td class="num" style="${fail?"color:#DC2626;font-weight:700":""}">${fmt(fail)}</td></tr>`}).join("");
- const revMag=alignRows.map(r=>Math.hypot(r.revx,r.revy));
- const allScores=alignRows.flatMap(r=>r.cams.map(c=>c.score)).filter(x=>x>0);
- const kpi=(l,v,sub)=>`<div class="panel kpi"><div class="l">${l}</div><div class="n">${v}</div><div class="d">${sub}</div></div>`;
- el.innerHTML=`
- <div class="kpis" style="grid-template-columns:repeat(6,1fr)">
-  ${kpi("Bản ghi Align",fmt(alignRows.length),`${dstr(alignRows[0].dt)} → ${dstr(alignRows[alignRows.length-1].dt)}`)}
-  ${kpi("Rev X / Y TB",`${f3(avg(alignRows.map(r=>r.revx)))} / ${f3(avg(alignRows.map(r=>r.revy)))}`,`σ ${f3(sd(alignRows.map(r=>r.revx)))} / ${f3(sd(alignRows.map(r=>r.revy)))}`)}
-  ${kpi("Rev T TB",f3(avg(alignRows.map(r=>r.revt))),`σ ${f3(sd(alignRows.map(r=>r.revt)))}`)}
-  ${kpi("|Rev| trung vị / P95",`${f3(median(revMag))} / ${f3(quantile(revMag,.95))}`,`max ${f3(Math.max(...revMag))}`)}
-  ${kpi("VisionOffset X/Y/T",`${f3(avg(alignRows.map(r=>r.vox)))} / ${f3(avg(alignRows.map(r=>r.voy)))} / ${f3(avg(alignRows.map(r=>r.vot)))}`,"trung bình")}
-  ${kpi("ProcessTime TB",avg(alignRows.map(r=>r.ptime)).toFixed(2)+"<small> s</small>",`P95 ${quantile(alignRows.map(r=>r.ptime),.95).toFixed(2)} s · σ ${sd(alignRows.map(r=>r.ptime)).toFixed(2)} s`)}
- </div>
- <div class="row grow" style="grid-template-columns:1.25fr 1fr">
-  <div class="panel scrollbox"><h3>CamPos / MarkPos trong Align</h3>
-   <table><tr><th>MarkPos</th><th class="num">Số lần</th><th class="num">DL</th><th class="num">Manual</th><th class="num">Score TB</th><th class="num">Score σ</th><th class="num">Score min</th></tr>
-   ${camRows}</table></div>
-  <div class="panel scrollbox"><h3>Length check — lệch so với Spec</h3>
-   <table><tr><th>Hạng mục</th><th class="num">Spec</th><th class="num">Lệch TB</th><th class="num">σ</th><th class="num">Gần biên</th><th class="num">Fail</th></tr>
-   ${lenRows}</table></div>
- </div>
- <div class="row grow" style="grid-template-columns:1fr 1fr">
-  <div class="panel"><h3>Phân tán |Rev| (Align)</h3><div class="note">Trục X: |Rev| · Trục Y: số cell · trung vị <b>${f3(median(revMag))}</b> · P95 <b>${f3(quantile(revMag,.95))}</b> · σ <b>${f3(sd(revMag))}</b></div>
-   <canvas class="chart" id="cRev"></canvas></div>
-  <div class="panel"><h3>Phân tán Score CamPos</h3><div class="note">Trục X: Score (0–1) · Trục Y: số lượt · TB <b>${allScores.length?avg(allScores).toFixed(3):"—"}</b> · min <b>${allScores.length?Math.min(...allScores).toFixed(3):"—"}</b> · Spec 0.85</div>
-   <canvas class="chart" id="cScore"></canvas></div>
- </div>`;
- histChart($("#cRev"),revMag,12,"","#2563EB");
- histChart($("#cScore"),allScores,12,"","#16A34A");
+ const a=alignStats();
+ if(a){$("#alignNote").innerHTML=`|Rev| trung vị <b>${a.f3(median(a.revMag))}</b> · P95 <b>${a.f3(quantile(a.revMag,.95))}</b> · σ <b>${a.f3(sd(a.revMag))}</b> · ${fmt(alignRows.length)} cell`;
+  histChart($("#cRev"),a.revMag,12,"","#2563EB");
+  histChart($("#cScore"),a.allScores,12,"","#16A34A");}
+ else{$("#alignNote").textContent="Chưa nạp log Align."}
 }
 let ovZoom=1,ovPan={x:0,y:0};
 function renderOverlay(){
