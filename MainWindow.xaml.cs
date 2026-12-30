@@ -30,6 +30,11 @@ namespace VisionDoctor
         private double _zoom = 1.0;
         private string _language = "vi";
         private string _theme = "light";
+        private AppSettings _settings = AppSettings.Load();
+        private TextBox _setLogRoot;
+        private TextBox _setMatching;
+        private StackPanel _imageRootsPanel;
+        private readonly List<TextBox> _setImageRoots = new List<TextBox>();
         private readonly Dictionary<string, ThumbEntry> _thumbCache =
             new Dictionary<string, ThumbEntry>();
         private readonly List<WorstTile> _worstTiles = new List<WorstTile>();
@@ -59,7 +64,12 @@ namespace VisionDoctor
         public MainWindow()
         {
             InitializeComponent();
-            Palette.IsDark = false; // Concept C default: navy sidebar + light content
+            _language = _settings.Language;
+            _theme = _settings.Theme;
+            if (_language != "vi") App.SetLanguage("Strings." + _language + ".xaml");
+            Palette.IsDark = _theme == "dark"; // default light: navy sidebar + light content
+            if (Palette.IsDark) App.SetTheme("DarkNeon.xaml");
+            RootPathBox.Text = _settings.LogRoot;
             UpdateToggleStyles();
             UpdateNav();
             NoImageText.Text = S("EmptyHint");
@@ -78,13 +88,22 @@ namespace VisionDoctor
         /// <summary>Load (or reload) the root folder asynchronously; status line reports progress/result.</summary>
         private async void LoadRootAsync()
         {
-            string root = RootPathBox.Text.Trim();
+            SyncLogRootFromTopBar();
+            string root = _settings.LogRoot;
+            string matchingSubpath = _settings.MatchingSubpath;
+            List<string> imageRoots = new List<string>(_settings.ImageRoots);
             RefreshButton.IsEnabled = false;
             BrowseButton.IsEnabled = false;
             StatusText.Text = S("Loading") + " " + root;
             try
             {
-                LoadResult result = await Task.Run(() => LogLoader.Load(root, null));
+                LoadResult result = await Task.Run(() =>
+                {
+                    LoadResult loaded = LogLoader.Load(root, matchingSubpath, imageRoots, null);
+                    // Image index + per-record HasImage off the UI thread.
+                    ImageMatcher.ComputeImageState(loaded.Records, loaded.Images);
+                    return loaded;
+                });
                 if (result.Error == "RootNotFound")
                 {
                     _all = new List<MatchingRecord>();
@@ -108,6 +127,20 @@ namespace VisionDoctor
                 RefreshButton.IsEnabled = true;
                 BrowseButton.IsEnabled = true;
             }
+        }
+
+        /// <summary>Top-bar root wins; default-derived image roots follow it.</summary>
+        private void SyncLogRootFromTopBar()
+        {
+            string root = RootPathBox.Text.Trim();
+            if (root.Length == 0 || root == _settings.LogRoot) return;
+            List<string> oldDefaults = AppSettings.DefaultImageRoots(_settings.LogRoot);
+            bool imageRootsAreDefaults = _settings.ImageRoots.Count == oldDefaults.Count &&
+                !_settings.ImageRoots.Except(oldDefaults, StringComparer.OrdinalIgnoreCase).Any();
+            _settings.LogRoot = root;
+            if (imageRootsAreDefaults)
+                _settings.ImageRoots = AppSettings.DefaultImageRoots(root);
+            _settings.Save();
         }
 
         private void RefreshButton_Click(object sender, RoutedEventArgs e)
@@ -257,6 +290,7 @@ namespace VisionDoctor
 
         private void RefreshAll()
         {
+            UpdateCoverageNote();
             Summary sum = Statistics.Summarize(_filtered);
             List<DayStat> days = Statistics.ByDay(_filtered);
             UpdateSummaryCard(sum);
@@ -291,6 +325,21 @@ namespace VisionDoctor
             {
                 ShowInspector(_selected);
             }
+        }
+
+        /// <summary>Quantify missing images so they are expected, not surprising.</summary>
+        private void UpdateCoverageNote()
+        {
+            int total = _filtered.Count;
+            int withImage = _filtered.Count(r => r.HasImage);
+            string text = total == 0 ? "" : string.Format(S("ImageCoverage"),
+                withImage.ToString("N0"), total.ToString("N0"),
+                (100.0 * withImage / total).ToString("0"));
+            CoverageTextOverview.Text = text;
+            CoverageTextAnalysis.Text = text;
+            Visibility vis = total == 0 ? Visibility.Collapsed : Visibility.Visible;
+            CoverageTextOverview.Visibility = vis;
+            CoverageTextAnalysis.Visibility = vis;
         }
 
         private void BuildKpis(Summary sum, List<DayStat> days)
@@ -510,15 +559,14 @@ namespace VisionDoctor
                 WorstTile tile;
                 WorstCasesGrid.Children.Add(BuildWorstTile(r, out tile));
                 _worstTiles.Add(tile);
-                ImageMatch match = ImageMatcher.FindCandidates(r, _images, 1).FirstOrDefault();
-                if (match == null)
+                if (!r.HasImage || string.IsNullOrEmpty(r.ImagePath))
                 {
-                    tile.Placeholder.Text = S("NoImageShort");
+                    tile.Placeholder.Text = S("NoImageShort"); // Không thấy ảnh
                 }
                 else
                 {
                     tile.Placeholder.Text = "…";
-                    pending.Add(new KeyValuePair<WorstTile, string>(tile, match.Image.FullPath));
+                    pending.Add(new KeyValuePair<WorstTile, string>(tile, r.ImagePath));
                 }
             }
             if (pending.Count == 0) return;
@@ -998,6 +1046,24 @@ namespace VisionDoctor
                     Style = (Style)TryFindResource("MutedText"),
                     FontSize = 10.5
                 });
+                if (!r.HasImage)
+                {
+                    panel.Children.Add(new Border
+                    {
+                        Background = Palette.B(Palette.Muted, 30),
+                        CornerRadius = new CornerRadius(999),
+                        Padding = new Thickness(8, 1, 8, 2),
+                        HorizontalAlignment = HorizontalAlignment.Left,
+                        Margin = new Thickness(0, 4, 0, 0),
+                        Child = new TextBlock
+                        {
+                            Text = S("NoImageTag"),
+                            FontFamily = new FontFamily("Segoe UI, Malgun Gothic"),
+                            FontSize = 10.5,
+                            Foreground = Palette.B(Palette.Muted)
+                        }
+                    });
+                }
                 CaseList.Items.Add(new ListBoxItem { Content = panel, Tag = r });
             }
         }
@@ -1090,6 +1156,8 @@ namespace VisionDoctor
             AddKv(DetailPanel, S("Distance") + " Mark→DL", FormatDist(r.DeviationMarkDl));
             AddKv(DetailPanel, S("Distance") + " Mark→Manual", FormatDist(r.DeviationMarkManual));
             AddKv(DetailPanel, S("Distance") + " DL→Manual", FormatDist(r.DeviationDlManual));
+            AddKv(DetailPanel, S("ImageCol"),
+                r.HasImage ? r.ImagePath : S("NoImageShort"));
         }
 
         private static string FormatDist(double d)
@@ -1327,15 +1395,184 @@ namespace VisionDoctor
                 : value;
         }
 
+
+        // ---------------- Settings (Cài đặt) ----------------
+
+        private void BuildSettingsForm()
+        {
+            SettingsPanel.Children.Clear();
+            _setImageRoots.Clear();
+            _setLogRoot = AddPathRow(SettingsPanel, S("LogRootPath"),
+                _settings.LogRoot, false, null);
+            _setMatching = AddPathRow(SettingsPanel, S("MatchingSubpath"),
+                _settings.MatchingSubpath, false, null);
+
+            var rootsLabel = new TextBlock
+            {
+                Text = S("ImageRoots"),
+                Style = (Style)TryFindResource("FieldLabel"),
+                Margin = new Thickness(0, 14, 0, 0)
+            };
+            SettingsPanel.Children.Add(rootsLabel);
+            SettingsPanel.Children.Add(new TextBlock
+            {
+                Text = S("ImageRootsNote"),
+                Style = (Style)TryFindResource("MutedText"),
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 2, 0, 4)
+            });
+            _imageRootsPanel = new StackPanel();
+            SettingsPanel.Children.Add(_imageRootsPanel);
+            foreach (string root in _settings.ImageRoots)
+                AddImageRootRow(root);
+            var addButton = new Button
+            {
+                Content = S("AddImageRoot"),
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Padding = new Thickness(12, 5, 12, 5),
+                Margin = new Thickness(0, 8, 0, 0)
+            };
+            addButton.Click += delegate { AddImageRootRow(""); };
+            SettingsPanel.Children.Add(addButton);
+            ConfigPathText.Text = S("ConfigFile") + AppSettings.SettingsFilePath();
+        }
+
+        private void AddImageRootRow(string path)
+        {
+            var holder = new TextBox[1];
+            TextBox box = AddPathRow(_imageRootsPanel, null, path, true, delegate
+            {
+                // Remove row: rebuild from current field values minus this one.
+                List<string> current = _setImageRoots
+                    .Where(t => t != holder[0])
+                    .Select(t => t.Text.Trim()).ToList();
+                _settings.ImageRoots = current;
+                BuildSettingsForm();
+            });
+            holder[0] = box;
+            _setImageRoots.Add(box);
+        }
+
+        /// <summary>One path row: label + textbox + browse + existence + optional remove.</summary>
+        private TextBox AddPathRow(StackPanel parent, string label, string value,
+            bool removable, Action onRemove)
+        {
+            if (label != null)
+            {
+                parent.Children.Add(new TextBlock
+                {
+                    Text = label,
+                    Style = (Style)TryFindResource("FieldLabel"),
+                    Margin = new Thickness(0, 10, 0, 0)
+                });
+            }
+            var box = new TextBox
+            {
+                Text = value ?? "",
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            var existence = new TextBlock
+            {
+                FontFamily = new FontFamily("Segoe UI, Malgun Gothic"),
+                FontSize = 11.5,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(10, 0, 0, 0),
+                Width = 92
+            };
+            Action updateExistence = delegate
+            {
+                string path = box.Text.Trim();
+                string resolved = path;
+                if (path.Length > 0 && !Path.IsPathRooted(path) && _setLogRoot != null)
+                    resolved = Path.Combine(_setLogRoot.Text.Trim(), path);
+                bool exists = resolved.Length > 0 && Directory.Exists(resolved);
+                existence.Text = exists ? S("PathExists") : S("PathMissing");
+                existence.Foreground = Palette.B(
+                    exists ? Palette.Muted : Palette.Magenta);
+            };
+            box.TextChanged += delegate { updateExistence(); };
+            var browse = new Button
+            {
+                Content = S("Browse"),
+                Margin = new Thickness(8, 0, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            browse.Click += delegate
+            {
+                using (var dialog = new WinForms.FolderBrowserDialog())
+                {
+                    string current = box.Text.Trim();
+                    string resolved = current;
+                    if (current.Length > 0 && !Path.IsPathRooted(current) &&
+                        _setLogRoot != null)
+                        resolved = Path.Combine(_setLogRoot.Text.Trim(), current);
+                    if (Directory.Exists(resolved)) dialog.SelectedPath = resolved;
+                    if (dialog.ShowDialog() == WinForms.DialogResult.OK)
+                        box.Text = dialog.SelectedPath;
+                }
+            };
+            var row = new DockPanel { Margin = new Thickness(0, 4, 0, 0) };
+            DockPanel.SetDock(existence, Dock.Right);
+            row.Children.Add(existence);
+            if (removable)
+            {
+                var remove = new Button
+                {
+                    Content = S("Remove"),
+                    Margin = new Thickness(8, 0, 0, 0),
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                remove.Click += delegate { if (onRemove != null) onRemove(); };
+                DockPanel.SetDock(remove, Dock.Right);
+                row.Children.Add(remove);
+            }
+            DockPanel.SetDock(browse, Dock.Right);
+            row.Children.Add(browse);
+            row.Children.Add(box); // fills remaining width
+            parent.Children.Add(row);
+            updateExistence();
+            return box;
+        }
+
+        private void SaveSettings_Click(object sender, RoutedEventArgs e)
+        {
+            if (_setLogRoot == null) return;
+            _settings.LogRoot = _setLogRoot.Text.Trim();
+            _settings.MatchingSubpath = _setMatching.Text.Trim();
+            _settings.ImageRoots = _setImageRoots
+                .Select(t => t.Text.Trim())
+                .Where(t => t.Length > 0)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            _settings.Save();
+            RootPathBox.Text = _settings.LogRoot; // top bar stays in sync
+            SettingsStatusText.Text = S("SettingsSaved");
+            LoadRootAsync();
+        }
+
+        private void ResetSettings_Click(object sender, RoutedEventArgs e)
+        {
+            AppSettings defaults = AppSettings.Defaults();
+            defaults.Language = _settings.Language;
+            defaults.Theme = _settings.Theme;
+            _settings = defaults;
+            _settings.Save();
+            RootPathBox.Text = _settings.LogRoot;
+            BuildSettingsForm();
+            SettingsStatusText.Text = S("SettingsSaved");
+            LoadRootAsync();
+        }
+
         // ---------------- Sidebar navigation ----------------
 
         private static readonly string[] TabTitleKeys =
-            { "TabOverview", "TabAnalysis", "TabInspector", "TabRecords" };
+            { "TabOverview", "TabAnalysis", "TabInspector", "TabRecords", "TabSettings" };
 
         private void Nav_Click(object sender, RoutedEventArgs e)
         {
             int index = int.Parse((string)((Button)sender).Tag);
             MainTabs.SelectedIndex = index;
+            if (index == 4) BuildSettingsForm();
             UpdateNav();
         }
 
@@ -1344,7 +1581,7 @@ namespace VisionDoctor
         {
             Style on = (Style)TryFindResource("NavButtonSelected");
             Style off = (Style)TryFindResource("NavButton");
-            Button[] navs = { NavOverview, NavAnalysis, NavInspector, NavRecords };
+            Button[] navs = { NavOverview, NavAnalysis, NavInspector, NavRecords, NavSettings };
             for (int i = 0; i < navs.Length; i++)
                 navs[i].Style = i == MainTabs.SelectedIndex ? on : off;
             PageTitle.Text = S(TabTitleKeys[MainTabs.SelectedIndex]);
@@ -1368,17 +1605,22 @@ namespace VisionDoctor
         private void Lang_Click(object sender, RoutedEventArgs e)
         {
             _language = (string)((Button)sender).Tag;
+            _settings.Language = _language;
+            _settings.Save();
             App.SetLanguage("Strings." + _language + ".xaml");
             UpdateToggleStyles();
             UpdateNav();
             PopulateFilters();
             ApplyFilters();
+            if (MainTabs.SelectedIndex == 4) BuildSettingsForm();
             if (_selected == null) NoImageText.Text = S("EmptyHint");
         }
 
         private void Theme_Click(object sender, RoutedEventArgs e)
         {
             _theme = (string)((Button)sender).Tag;
+            _settings.Theme = _theme;
+            _settings.Save();
             Palette.IsDark = _theme == "dark";
             App.SetTheme(Palette.IsDark ? "DarkNeon.xaml" : "Light.xaml"); // DarkNeon.xaml holds the Concept C dark theme (legacy filename)
             UpdateToggleStyles();
@@ -1412,10 +1654,30 @@ namespace VisionDoctor
             NavLabel1.Visibility = labelVis;
             NavLabel2.Visibility = labelVis;
             NavLabel3.Visibility = labelVis;
+            NavLabel4.Visibility = labelVis;
             SummaryCard.Visibility = labelVis;
             // Charts redraw themselves on resize; inspector image refits.
             if (_selected != null && MainTabs.SelectedIndex == 2)
                 ShowInspector(_selected);
+        }
+    }
+
+    /// <summary>Records grid image dot: blue = has image, muted = no image.</summary>
+    public class ImageStatusBrushConverter : System.Windows.Data.IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter,
+            System.Globalization.CultureInfo culture)
+        {
+            bool hasImage = value is bool && (bool)value;
+            return new SolidColorBrush(hasImage
+                ? Color.FromRgb(0x25, 0x63, 0xEB)
+                : Color.FromRgb(0x9C, 0xA3, 0xAF));
+        }
+
+        public object ConvertBack(object value, Type targetType, object parameter,
+            System.Globalization.CultureInfo culture)
+        {
+            throw new NotSupportedException();
         }
     }
 }

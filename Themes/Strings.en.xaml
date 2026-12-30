@@ -70,8 +70,8 @@
   <sys:String x:Key="S.CaseQueue">Inspection queue</sys:String>
   <sys:String x:Key="S.CaseNote">Priority: Manual → DL no result → large deviation</sys:String>
   <sys:String x:Key="S.Inspector">Overlay image &amp; coordinates</sys:String>
-  <sys:String x:Key="S.NoImage">No matching overlay image found</sys:String>
-  <sys:String x:Key="S.NoImageHint">Check that day's ImageLog_Overlay folder (including _Done). File names should contain CellID / MarkPos / time.</sys:String>
+  <sys:String x:Key="S.NoImage">No image found for this case</sys:String>
+  <sys:String x:Key="S.NoImageHint">Only Deep Learning cases have images on this machine. If this case should have one, check the image paths in Settings.</sys:String>
   <sys:String x:Key="S.MatchedImage">Matched image</sys:String>
   <sys:String x:Key="S.MatchScore">Match score</sys:String>
   <sys:String x:Key="S.Candidates">Other candidates</sys:String>
@@ -102,5 +102,23 @@
   <sys:String x:Key="S.WorstCases">Cases to inspect</sys:String>
   <sys:String x:Key="S.WorstCasesNote">Manual and largest deviations — click to open Overlay</sys:String>
   <sys:String x:Key="S.ViewAll">View all →</sys:String>
-  <sys:String x:Key="S.NoImageShort">No image</sys:String>
+  <sys:String x:Key="S.NoImageShort">No image found</sys:String>
+  <sys:String x:Key="S.TabSettings">Settings</sys:String>
+  <sys:String x:Key="S.SettingsPaths">Data paths</sys:String>
+  <sys:String x:Key="S.SettingsPathsNote">The app looks for logs and images under the paths below. Only Deep Learning cases have images; cases without one are labelled “No image found”.</sys:String>
+  <sys:String x:Key="S.LogRootPath">Log root folder</sys:String>
+  <sys:String x:Key="S.MatchingSubpath">MatchingLog folder (relative to log root, or an absolute path)</sys:String>
+  <sys:String x:Key="S.ImageRoots">Image root folders</sys:String>
+  <sys:String x:Key="S.ImageRootsNote">Add as many as needed — images are searched in all of them, merging plain date and _Done folders.</sys:String>
+  <sys:String x:Key="S.AddImageRoot">+ Add image folder</sys:String>
+  <sys:String x:Key="S.Remove">Remove</sys:String>
+  <sys:String x:Key="S.PathExists">✓ exists</sys:String>
+  <sys:String x:Key="S.PathMissing">✗ not found</sys:String>
+  <sys:String x:Key="S.SaveSettings">Save settings</sys:String>
+  <sys:String x:Key="S.ResetDefaults">Reset to defaults</sys:String>
+  <sys:String x:Key="S.SettingsSaved">Settings saved — reloading data…</sys:String>
+  <sys:String x:Key="S.ConfigFile">Config file: </sys:String>
+  <sys:String x:Key="S.NoImageTag">No image</sys:String>
+  <sys:String x:Key="S.ImageCoverage">Images: {0}/{1} cases have an image ({2}%) — only Deep Learning cases have images</sys:String>
+  <sys:String x:Key="S.ImageCol">Image</sys:String>
 </ResourceDictionary>

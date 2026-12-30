@@ -67,6 +67,7 @@
     </Compile>
     <Compile Include="Models\MatchingRecord.cs" />
     <Compile Include="Services\LogLoader.cs" />
+    <Compile Include="Services\AppSettings.cs" />
     <Compile Include="Services\ImageMatcher.cs" />
     <Compile Include="Services\Statistics.cs" />
     <Compile Include="Controls\Charts.cs" />

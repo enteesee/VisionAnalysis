@@ -32,6 +32,13 @@ namespace VisionDoctor.Models
         public double ManualY { get; set; }
         public string SourceFile { get; set; }
 
+        // Image match state, filled in the background after loading.
+        // On the user's machine only Deep Learning cases have images, so
+        // HasImage == false is a normal, explicitly-labelled state.
+        public bool HasImage { get; set; }
+        public string ImagePath { get; set; }
+        public string ImageStatusText { get { return HasImage ? "●" : "—"; } }
+
         public MatchingRecord()
         {
             EqpId = ""; PcId = ""; ProcessName = ""; MarkPos = ""; CellId = "";
@@ -114,8 +121,10 @@ namespace VisionDoctor.Models
         public string FullPath { get; set; }
         public string FileName { get; set; }
         public string FolderDate { get; set; }   // yyMMdd of the date folder (without _Done)
-        public bool IsOverlay { get; set; }      // true = ImageLog_Overlay, false = Image
+        public bool IsOverlay { get; set; }      // true = overlay root, false = plain image root
         public bool IsDoneFolder { get; set; }
+        public string NormName { get; set; }     // cached normalized file name for matching
+        public string NormPath { get; set; }     // cached normalized full path for matching
     }
 
     public class LoadResult

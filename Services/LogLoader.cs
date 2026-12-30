@@ -22,6 +22,18 @@ namespace VisionDoctor.Services
 
         public static LoadResult Load(string root, Action<string> progress)
         {
+            return Load(root, @"ProcessLog\MatchingLog",
+                AppSettings.DefaultImageRoots(root ?? ""), progress);
+        }
+
+        /// <summary>
+        /// Loads CSVs from logRoot + matchingSubpath (or the subpath itself
+        /// when it is an absolute path) and indexes images from every
+        /// configured image root. Plain date and _Done folders are merged.
+        /// </summary>
+        public static LoadResult Load(string root, string matchingSubpath,
+            IList<string> imageRoots, Action<string> progress)
+        {
             var result = new LoadResult();
             if (string.IsNullOrWhiteSpace(root) || !Directory.Exists(root))
             {
@@ -29,10 +41,8 @@ namespace VisionDoctor.Services
                 return result;
             }
 
-            string matchingDir = Path.Combine(root, "ProcessLog", "MatchingLog");
-            if (!Directory.Exists(matchingDir))
-                matchingDir = Path.Combine(root, "MatchingLog"); // tolerate flatter layout
-            if (Directory.Exists(matchingDir))
+            string matchingDir = ResolveMatchingDir(root, matchingSubpath);
+            if (matchingDir != null)
             {
                 foreach (string csv in EnumerateFilesSafe(matchingDir, "*.csv"))
                 {
@@ -49,8 +59,17 @@ namespace VisionDoctor.Services
                 }
             }
 
-            ScanImages(Path.Combine(root, "ImageLog_Overlay"), true, result);
-            ScanImages(Path.Combine(root, "Image"), false, result);
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (imageRoots != null)
+            {
+                foreach (string imageRoot in imageRoots)
+                {
+                    if (string.IsNullOrWhiteSpace(imageRoot)) continue;
+                    bool isOverlay = imageRoot.IndexOf("overlay",
+                        StringComparison.OrdinalIgnoreCase) >= 0;
+                    ScanImages(imageRoot.Trim(), isOverlay, result, seen);
+                }
+            }
 
             result.Records.Sort(delegate(MatchingRecord a, MatchingRecord b)
             {
@@ -59,23 +78,43 @@ namespace VisionDoctor.Services
             return result;
         }
 
-        private static void ScanImages(string dir, bool isOverlay, LoadResult result)
+        private static string ResolveMatchingDir(string root, string matchingSubpath)
+        {
+            var candidates = new List<string>();
+            if (!string.IsNullOrWhiteSpace(matchingSubpath))
+            {
+                string sub = matchingSubpath.Trim();
+                candidates.Add(Path.IsPathRooted(sub) ? sub : Path.Combine(root, sub));
+            }
+            candidates.Add(Path.Combine(root, "ProcessLog", "MatchingLog"));
+            candidates.Add(Path.Combine(root, "MatchingLog")); // tolerate flatter layout
+            foreach (string candidate in candidates)
+                if (Directory.Exists(candidate)) return candidate;
+            return null;
+        }
+
+        private static void ScanImages(string dir, bool isOverlay, LoadResult result,
+            HashSet<string> seen)
         {
             if (!Directory.Exists(dir)) return;
             foreach (string file in EnumerateFilesSafe(dir, "*.*"))
             {
                 string ext = Path.GetExtension(file).ToLowerInvariant();
                 if (Array.IndexOf(ImageExtensions, ext) < 0) continue;
+                if (seen != null && !seen.Add(file)) continue; // roots may overlap
                 string parent = Path.GetFileName(Path.GetDirectoryName(file)) ?? "";
                 bool done = parent.EndsWith("_Done", StringComparison.OrdinalIgnoreCase);
                 string datePart = done ? parent.Substring(0, parent.Length - 5) : parent;
+                string fileName = Path.GetFileName(file);
                 result.Images.Add(new ImageEntry
                 {
                     FullPath = file,
-                    FileName = Path.GetFileName(file),
+                    FileName = fileName,
                     FolderDate = datePart,
                     IsOverlay = isOverlay,
-                    IsDoneFolder = done
+                    IsDoneFolder = done,
+                    NormName = ImageMatcher.Normalize(fileName),
+                    NormPath = ImageMatcher.Normalize(file)
                 });
             }
         }

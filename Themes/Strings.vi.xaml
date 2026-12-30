@@ -70,8 +70,8 @@
   <sys:String x:Key="S.CaseQueue">Hàng đợi ca cần soi</sys:String>
   <sys:String x:Key="S.CaseNote">Ưu tiên Manual → DL không kết quả → lệch lớn</sys:String>
   <sys:String x:Key="S.Inspector">Ảnh Overlay &amp; tọa độ</sys:String>
-  <sys:String x:Key="S.NoImage">Không tìm thấy ảnh Overlay khớp</sys:String>
-  <sys:String x:Key="S.NoImageHint">Kiểm tra thư mục ImageLog_Overlay của ngày đó (cả bản _Done). Tên ảnh cần chứa CellID / MarkPos / thời gian.</sys:String>
+  <sys:String x:Key="S.NoImage">Không thấy ảnh cho ca này</sys:String>
+  <sys:String x:Key="S.NoImageHint">Chỉ ca Deep Learning mới có ảnh trên máy này. Nếu ca này đáng lẽ phải có ảnh, kiểm tra đường dẫn ảnh trong Cài đặt.</sys:String>
   <sys:String x:Key="S.MatchedImage">Ảnh đã ghép</sys:String>
   <sys:String x:Key="S.MatchScore">Độ khớp</sys:String>
   <sys:String x:Key="S.Candidates">Ảnh ứng viên khác</sys:String>
@@ -102,5 +102,23 @@
   <sys:String x:Key="S.WorstCases">Ca cần xem ảnh</sys:String>
   <sys:String x:Key="S.WorstCasesNote">Manual và lệch lớn nhất — bấm để mở Ảnh Overlay</sys:String>
   <sys:String x:Key="S.ViewAll">Xem tất cả →</sys:String>
-  <sys:String x:Key="S.NoImageShort">Không có ảnh</sys:String>
+  <sys:String x:Key="S.NoImageShort">Không thấy ảnh</sys:String>
+  <sys:String x:Key="S.TabSettings">Cài đặt</sys:String>
+  <sys:String x:Key="S.SettingsPaths">Đường dẫn dữ liệu</sys:String>
+  <sys:String x:Key="S.SettingsPathsNote">Chương trình tìm log và ảnh theo các đường dẫn dưới đây. Chỉ ca Deep Learning mới có ảnh; ca không có ảnh sẽ được ghi rõ “Không thấy ảnh”.</sys:String>
+  <sys:String x:Key="S.LogRootPath">Thư mục gốc log</sys:String>
+  <sys:String x:Key="S.MatchingSubpath">Thư mục MatchingLog (tương đối theo thư mục gốc, hoặc đường dẫn tuyệt đối)</sys:String>
+  <sys:String x:Key="S.ImageRoots">Thư mục gốc chứa ảnh</sys:String>
+  <sys:String x:Key="S.ImageRootsNote">Thêm nhiều thư mục được — chương trình tìm ảnh trong tất cả, gộp cả thư mục ngày thường và _Done.</sys:String>
+  <sys:String x:Key="S.AddImageRoot">+ Thêm thư mục ảnh</sys:String>
+  <sys:String x:Key="S.Remove">Xóa</sys:String>
+  <sys:String x:Key="S.PathExists">✓ tồn tại</sys:String>
+  <sys:String x:Key="S.PathMissing">✗ không thấy</sys:String>
+  <sys:String x:Key="S.SaveSettings">Lưu cài đặt</sys:String>
+  <sys:String x:Key="S.ResetDefaults">Đặt lại mặc định</sys:String>
+  <sys:String x:Key="S.SettingsSaved">Đã lưu cài đặt — đang tải lại dữ liệu…</sys:String>
+  <sys:String x:Key="S.ConfigFile">File cấu hình: </sys:String>
+  <sys:String x:Key="S.NoImageTag">Không có ảnh</sys:String>
+  <sys:String x:Key="S.ImageCoverage">Ảnh: {0}/{1} ca có ảnh ({2}%) — chỉ ca Deep Learning mới có ảnh</sys:String>
+  <sys:String x:Key="S.ImageCol">Ảnh</sys:String>
 </ResourceDictionary>

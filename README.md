@@ -42,6 +42,31 @@ D:\Vision_Log
   kèm dòng hướng dẫn, không có số liệu giả.
 - Ảnh Overlay được ghép theo **DateTime + MarkPos + CellID** trong tên file,
   có điểm khớp và danh sách ứng viên để chọn lại nếu ghép sai.
+- **Chỉ ca Deep Learning mới có ảnh** trên máy hiện tại; ca không có ảnh là
+  trạng thái bình thường và được ghi rõ khắp nơi: thẻ ca ở Tổng quan hiện
+  "Không thấy ảnh", hàng đợi Ảnh Overlay có nhãn "Không có ảnh", cột **Ảnh**
+  trong Bản ghi hiện ● xanh (có ảnh) / — xám (không ảnh), màn soi ảnh hiện
+  panel "Không thấy ảnh cho ca này" kèm lý do, và Tổng quan/Phân tích có dòng
+  độ phủ "Ảnh: x/y ca có ảnh (z%)".
+
+## Cài đặt đường dẫn
+
+Mục **Cài đặt** ở sidebar cho tùy biến mọi đường dẫn, chương trình chỉ tìm
+trong các đường dẫn đã cấu hình:
+
+- **Thư mục gốc log** (mặc định `D:\Vision_Log`) — đồng bộ với ô đường dẫn
+  trên thanh trên cùng.
+- **Thư mục MatchingLog** (mặc định `ProcessLog\MatchingLog`, tương đối theo
+  thư mục gốc hoặc đường dẫn tuyệt đối).
+- **Thư mục gốc chứa ảnh** — thêm/xóa nhiều thư mục (mặc định
+  `D:\Vision_Log\ImageLog_Overlay` và `D:\Vision_Log\Image`); ảnh được tìm
+  trong tất cả, gộp cả thư mục ngày thường và `_Done`.
+
+Mỗi dòng có nút **Chọn thư mục…** và chỉ báo ✓ tồn tại / ✗ không thấy.
+**Lưu cài đặt** ghi cấu hình rồi tải lại dữ liệu/ảnh theo đường dẫn mới;
+**Đặt lại mặc định** khôi phục các đường dẫn gốc. Cấu hình (kèm ngôn ngữ và
+theme đã chọn) lưu tại `%AppData%\VisionDoctor\settings.json`
+(không ghi được AppData thì lưu cạnh file exe).
 
 Cột CSV: `DateTime, EQPID, ProcessName, MarkPos, CellID, Final_MarkFinder,
 PPID, DL_USE, DL_Model_Ver, DL_Request, Mark_X, Mark_Y, DL_X, DL_Y,
@@ -76,7 +101,10 @@ Trên ảnh Overlay: **đỏ** = Mark_X/Y (VISION NG), **xanh dương** = DL_X/Y
   scatter độ lệch ΔX/ΔY; histogram + thống kê lệch; 6 kiểm tra bất thường dữ liệu.
 - **Ảnh Overlay:** hàng đợi ưu tiên Manual → DL không kết quả → lệch lớn,
   soi ảnh + marker, vừa khung/phóng to 2×, chi tiết bản ghi.
-- **Bản ghi:** bảng sắp xếp được, double-click để soi ảnh, xuất CSV theo bộ lọc.
+- **Bản ghi:** bảng sắp xếp được (kể cả cột Ảnh ●/—), double-click để soi ảnh,
+  xuất CSV theo bộ lọc.
+- **Cài đặt:** tùy biến đường dẫn log/MatchingLog/ảnh (nhiều thư mục ảnh),
+  lưu vào `%AppData%\VisionDoctor\settings.json`.
 - Bộ lọc chung: khoảng ngày, EQPID, công đoạn, MarkPos, Final, kết quả,
   phiên bản model, tìm CellID/PPID.
 
@@ -85,7 +113,8 @@ Trên ảnh Overlay: **đỏ** = Mark_X/Y (VISION NG), **xanh dương** = DL_X/Y
 ```
 Models/MatchingRecord.cs     Model + quy tắc phân loại
 Services/LogLoader.cs        Quét thư mục + parser CSV
-Services/ImageMatcher.cs     Ghép ảnh theo DateTime/MarkPos/CellID
+Services/ImageMatcher.cs     Ghép ảnh theo DateTime/MarkPos/CellID + trạng thái có/không ảnh
+Services/AppSettings.cs      Cài đặt đường dẫn/ngôn ngữ/theme (settings.json)
 Services/Statistics.cs       KPI, nhóm, heatmap, kiểm tra chất lượng
 Controls/Charts.cs           Trend/Bar/Donut/Funnel/Scatter/Heatmap/Sparkline (DrawingContext)
 Themes/Light.xaml            Theme sáng Concept C (mặc định): sidebar navy + nội dung sáng
