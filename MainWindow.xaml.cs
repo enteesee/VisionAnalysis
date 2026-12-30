@@ -1483,8 +1483,8 @@ namespace VisionDoctor
             {
                 string path = box.Text.Trim();
                 string resolved = path;
-                if (path.Length > 0 && !Path.IsPathRooted(path) && _setLogRoot != null)
-                    resolved = Path.Combine(_setLogRoot.Text.Trim(), path);
+                if (path.Length > 0 && !System.IO.Path.IsPathRooted(path) && _setLogRoot != null)
+                    resolved = System.IO.Path.Combine(_setLogRoot.Text.Trim(), path);
                 bool exists = resolved.Length > 0 && Directory.Exists(resolved);
                 existence.Text = exists ? S("PathExists") : S("PathMissing");
                 existence.Foreground = Palette.B(
@@ -1503,9 +1503,9 @@ namespace VisionDoctor
                 {
                     string current = box.Text.Trim();
                     string resolved = current;
-                    if (current.Length > 0 && !Path.IsPathRooted(current) &&
+                    if (current.Length > 0 && !System.IO.Path.IsPathRooted(current) &&
                         _setLogRoot != null)
-                        resolved = Path.Combine(_setLogRoot.Text.Trim(), current);
+                        resolved = System.IO.Path.Combine(_setLogRoot.Text.Trim(), current);
                     if (Directory.Exists(resolved)) dialog.SelectedPath = resolved;
                     if (dialog.ShowDialog() == WinForms.DialogResult.OK)
                         box.Text = dialog.SelectedPath;
