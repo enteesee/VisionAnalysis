@@ -24,7 +24,7 @@ jobs:
         if: failure()
         shell: pwsh
         run: |
-          Select-String -Path build.log -Pattern "error" | Select-Object -First 40 | ForEach-Object { Write-Host "::error::$($_.Line.Trim())" }
+          Get-Content build.log -Tail 25 | ForEach-Object { Write-Host "::error::TAIL $($_.Trim())" }
 
       - name: Upload build log on failure
         if: failure()
