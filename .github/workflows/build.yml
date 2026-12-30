@@ -1,0 +1,33 @@
+name: Build Vision Doctor (net461, Win7+)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build Release
+        run: msbuild VisionDoctor.sln /p:Configuration=Release /p:Platform="Any CPU" /v:minimal
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item bin\Release\VisionDoctor.exe dist\
+          Copy-Item bin\Release\VisionDoctor.exe.config dist\ -ErrorAction SilentlyContinue
+          Copy-Item README.md dist\
+          Compress-Archive -Path dist\* -DestinationPath VisionDoctor-win7.zip
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VisionDoctor-win7
+          path: VisionDoctor-win7.zip
