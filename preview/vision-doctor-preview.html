@@ -178,6 +178,88 @@ td:first-child,th:first-child{max-width:150px;overflow:hidden;text-overflow:elli
 h3,.note{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 canvas.chart{cursor:pointer}
 #view-records td,#view-records th{padding:5px 10px;text-align:left}
+
+/* ===== v5 responsive / overflow ===== */
+*,*::before,*::after{min-width:0}
+.main{min-width:0}.view,.panel,.hero,.row,.row3,.kpis,.tiles,.wtiles,.grid3{min-width:0}
+.hero{grid-template-columns:1.35fr 1.35fr repeat(4,minmax(0,1fr))}
+.ov-row1{grid-template-columns:minmax(0,1.55fr) minmax(0,1.05fr) minmax(0,.95fr)}
+.ov-row2{grid-template-columns:minmax(0,1.55fr) minmax(0,1.35fr) minmax(0,1fr)}
+.an-row1{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);flex:.85}
+.an-row2{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}
+.tiles,.wtiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid3{grid-template-columns:minmax(0,280px) minmax(0,1fr) minmax(0,280px)}
+.panel{overflow:hidden}
+.panel.scrollbox{overflow-y:auto;overflow-x:hidden}
+.note{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.4}
+h3{white-space:normal;line-height:1.3}
+.kpi .l{white-space:normal;line-height:1.3}
+.kpi .d{line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.kpi .n{white-space:nowrap}
+.fl{gap:8px}.fl>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fl .v{white-space:nowrap;flex:0 0 auto}
+.insight>span:last-child{min-width:0;overflow-wrap:anywhere}
+.linkrow{grid-template-columns:74px minmax(24px,1fr) minmax(0,auto)}
+.linkrow .vl{font-size:11px}
+.wtile .meta div{white-space:nowrap}
+table{table-layout:auto}
+td,th{overflow:hidden;text-overflow:ellipsis}
+#view-records table{min-width:860px}
+.top{min-width:0}.ctl{flex-wrap:nowrap}
+.btn{white-space:nowrap}
+.filters{overflow-x:auto;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}
+.filters .f{flex:0 1 auto}.filters input,.filters select{max-width:100%}
+.scatlegend{gap:6px 10px}
+.sum .s{overflow-wrap:anywhere}
+.kv b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q .d{white-space:normal}
+.infobox{max-width:calc(100% - 90px)}
+@media(max-width:1500px){.side{width:198px;flex-basis:198px}}
+@media(max-width:1380px){
+ .an-row1{grid-template-columns:minmax(0,1fr)}
+ .hero{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .hero .big .n{font-size:32px}
+ .ov-row1{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.9fr)}
+ .an-row2{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:1180px){
+ .side{width:64px;flex-basis:64px;padding:16px 10px}
+ .brand span,.sec,.nav span,.sum{display:none}
+ .nav{justify-content:center;padding:9px 0}.brand{justify-content:center}
+ .ov-row1,.ov-row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .ov-row1>.panel:last-child,.ov-row2>.panel:last-child{grid-column:1/-1}
+ .grid3{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+ .grid3>.panel:last-child{grid-column:1/-1}
+ html,body{height:auto;overflow:auto}
+ .main{overflow:visible}
+ .view.on{overflow:visible;flex:none}
+ .grow{flex:none}.grow>.panel{overflow:hidden}
+ .stage{min-height:420px}
+}
+@media(max-width:900px){
+ .hero{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .an-row1{grid-template-columns:minmax(0,1fr)}
+ .top{flex-wrap:wrap}.ctl{margin-left:0;flex-wrap:wrap}
+ .wtiles,.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+ body{flex-direction:column}
+ .side{width:100%;flex:0 0 auto;flex-direction:row;align-items:center;padding:10px 12px;gap:10px}
+ .brand{margin:0}.brand span{display:block;font-size:14px}
+ #nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto}
+ .nav{width:auto;padding:8px 10px;margin:0}
+ .main{padding:10px}
+ .hero{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hero .big .n{font-size:28px}
+ .ov-row1,.ov-row2,.an-row2{grid-template-columns:minmax(0,1fr)}
+ .grid3{grid-template-columns:minmax(0,1fr)}
+ .stage{min-height:320px}
+ .filters{flex-wrap:wrap;overflow:visible}
+ h1{font-size:15px}
+}
+@media(max-width:900px){.dlsub{display:none}table{font-size:11px}td,th{padding:4px 3px}}
 </style></head>
 <body>
 <aside class="side">
@@ -255,7 +337,7 @@ const dlColor=r=>r<0.5?"#DC2626":`hsl(${Math.round((r-0.5)/0.5*142)} 72% 38%)`;
 const dlBg=r=>r<0.5?"rgba(220,38,38,.10)":`hsl(${Math.round((r-0.5)/0.5*142)} 72% 38% / .12)`;
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const sd=a=>{const m=avg(a);return Math.sqrt(avg(a.map(x=>(x-m)*(x-m))))};
-const dlCell=(rate,sub)=>`<span class="dlcell" style="color:${dlColor(rate)}">${pct(rate)}</span>${sub?` <span style="color:var(--muted)">${sub}</span>`:""}`;
+const dlCell=(rate,sub)=>`<span class="dlcell" style="color:${dlColor(rate)}">${pct(rate)}</span>${sub?` <span class="dlsub" style="color:var(--muted)">${sub}</span>`:""}`;
 
 let records=[], images=[], filtered=[], csvCount=0, view="overview", alignRows=[];
 let filters={from:"",to:"",eqp:"",proc:"",markpos:"",final:"",outcome:"",model:"",q:""};
@@ -404,7 +486,7 @@ let advOpen=false;
 function buildFilters(){
  const F=$("#filters"),L=t();
  const act=id=>filters[id]?" act":"";
- const sel=(id,label,vals)=>`<span class="f"><select id="f-${id}" class="${act(id)}" title="${label}"><option value="">${label}: ${L.all}</option>${vals.map(v=>`<option ${filters[id]===v?"selected":""}>${esc(shortMp(v))}</option>`).join("")}</select></span>`;
+ const sel=(id,label,vals)=>`<span class="f"><select id="f-${id}" class="${act(id)}" title="${label}"><option value="">${label}: ${L.all}</option>${vals.map(v=>`<option value="${esc(v)}" ${filters[id]===v?"selected":""}>${esc(shortMp(v))}</option>`).join("")}</select></span>`;
  const nAct=["from","to","eqp","proc","markpos","final","outcome","model","q"].filter(id=>filters[id]).length;
  F.innerHTML=
   `<span class="f"><input type="date" id="f-from" class="${act("from")}" title="${L.from}" value="${filters.from}"></span>
@@ -485,7 +567,7 @@ function barLineChart(cv,labels,bars,lines,barColor,peakIdx,ch){
   ctx.fillStyle=i===peakIdx?"#DC2626":barColor;rr(ctx,x,10+plotH-bh,bw,Math.max(bh,2),6);ctx.fill();
   if(lines.length){ctx.fillStyle=cssVar("--muted");ctx.textAlign="center";ctx.font="600 10px sans-serif";
    ctx.fillText(fmt(bars[i]),x+bw/2,10+plotH-8)}
-  if(labels.length<=16||i%2===0){ctx.fillStyle=cssVar("--muted");ctx.textAlign="center";ctx.font="10.5px sans-serif";ctx.fillText(lb,x+bw/2,h-8)}});
+  if(labels.length<=8||i%3===0){ctx.fillStyle=cssVar("--muted");ctx.textAlign="center";ctx.font="10.5px sans-serif";ctx.fillText(lb,x+bw/2,h-8)}});
  lines.forEach((ln,li)=>{
   const pts=ln.data.map((v,i)=>[padL+step*i+step/2,10+plotH*(1-Math.min(v,ln.max)/ln.max)]);
   smoothLine(ctx,pts,ln.color,2.5);
@@ -494,7 +576,7 @@ function barLineChart(cv,labels,bars,lines,barColor,peakIdx,ch){
    const dy=ln.labelDy||(li===0?14:-8);
    ctx.fillText((ln.data[i]*100).toFixed(1)+"%",Math.min(Math.max(p[0],padL+18),w-24),Math.min(Math.max(p[1]+dy,12),h-padB+2))});
   if(ln.name){ctx.fillStyle=ln.color;ctx.textAlign="left";ctx.font="700 10.5px sans-serif";
-   ctx.fillText("— "+ln.name,padL+8+li*132,14)}
+   ctx.fillText("— "+ln.name,padL+8+li*Math.min(150,(w-padL-20)/Math.max(lines.length,1)),14)}
  });
 }
 function donut(cv,parts){
@@ -629,7 +711,8 @@ function scatterChart(cv,pts,hgt){
  const sc=Math.min(cx,cy)/max*0.92;
  cv.title="Click to zoom scatter (auto-fit p90)";cv.onclick=()=>{scatZoom=scatZoom>=4?1:scatZoom*2;render()};
  ctx.strokeStyle=cssVar("--line");ctx.fillStyle=cssVar("--muted");ctx.font="10.5px sans-serif";ctx.lineWidth=1;
- for(const rad of [10,25,50,100,200]){if(rad>max)continue;ctx.beginPath();ctx.arc(cx,cy,rad*sc,0,7);ctx.stroke();ctx.fillText(rad+"px",cx+rad*sc+3,cy-3)}
+ for(const rad of [10,25,50,100,200]){if(rad>max)continue;ctx.beginPath();ctx.arc(cx,cy,rad*sc,0,7);ctx.stroke();
+  if(rad*sc>26){ctx.textAlign="left";ctx.fillText(rad+"px",cx+rad*sc*0.72+3,cy-rad*sc*0.72-3)}}
  ctx.beginPath();ctx.moveTo(6,cy);ctx.lineTo(w-6,cy);ctx.moveTo(cx,6);ctx.lineTo(cx,h-6);ctx.stroke();
  ctx.fillText("ΔX (px) →",w-62,cy-5);ctx.fillText("ΔY (px) ↓",cx+5,14);
  ctx.fillText("0",cx+4,cy+12);
@@ -689,7 +772,7 @@ function renderOverview(s){
   ${kpi(L.kpiManual,`${(s.manualRate*100).toFixed(1)}<small>%</small>`,`${fmt(s.manual)} cases · DL no result ${fmt(s.nores)}`)}
   ${kpi(L.kpiDev,`${median(s.devs).toFixed(1)}<small> px</small>`,`P95 ${quantile(s.devs,.95).toFixed(1)} · σ ${sd(s.devs).toFixed(1)} px`)}
  </div>
- <div class="row grow" style="grid-template-columns:1.55fr 1.05fr 0.95fr">
+ <div class="row grow ov-row1">
   <div class="panel"><h3>${L.trend}</h3><div class="note">Bars = records/day · lines labeled % per day</div><canvas class="chart" id="cTrend"></canvas></div>
   <div class="panel"><h3>Scatter ΔX/ΔY Mark→DL (px) — click to zoom</h3><div class="note">1 point = 1 DL-rescued case · color = MarkPos · click to zoom</div><canvas class="chart" id="cScatOv"></canvas><div class="scatlegend" id="scatLegend"></div></div>
   <div class="panel"><h3>${L.funnel} — DL power</h3><div class="note">Vision OK + DL Success = Final OK</div>
@@ -698,7 +781,7 @@ function renderOverview(s){
      <div class="track" style="height:8px"><div class="fill" style="height:8px;width:${s.n?Math.max(v/s.n*100,1.5):0}%;background:${c}"></div></div></div>`).join("")}
   </div>
  </div>
- <div class="row grow" style="grid-template-columns:1.55fr 1.35fr 1fr">
+ <div class="row grow ov-row2">
   <div class="panel"><h3>Largest DL ↔ Vision deviation — DL still OK</h3>
    <div class="note">Red = Vision NG · blue = DL · click to open Overlay</div>
    <div class="wtiles" id="wTiles"></div></div>
@@ -736,12 +819,20 @@ function renderOverview(s){
   if(i>=0)selQueue=i;view="overlay";ovZoom=1;ovPan={x:0,y:0};render()});
  $$("#wTiles .wthumb img").forEach(img=>{
   const place=()=>{const W=img.naturalWidth,H=img.naturalHeight;if(!W)return;
-   const dot=(x,y,c)=>{const fx=(x>=0&&x<=1&&y>=0&&y<=1)?x:x/W,fy=(x>=0&&x<=1&&y>=0&&y<=1)?y:y/H;
-    if(fx<0||fx>1||fy<0||fy>1)return;
-    const d=document.createElement("span");d.className="dot";
-    d.style.cssText=`left:${fx*100}%;top:${fy*100}%;background:${c};width:12px;height:12px;margin:-6px`;
-    img.parentElement.appendChild(d)};
-   dot(+img.dataset.mx,+img.dataset.my,"#DC2626");dot(+img.dataset.dx,+img.dataset.dy,"#2563EB")};
+   const th=img.parentElement,tw=th.clientWidth,thh=th.clientHeight;if(!tw)return;
+   const px=v=>v>=0&&v<=1?v*W:v, py=v=>v>=0&&v<=1?v*H:v;
+   const mx=px(+img.dataset.mx),my=py(+img.dataset.my),dx=px(+img.dataset.dx),dy=py(+img.dataset.dy);
+   const midX=(mx+dx)/2,midY=(my+dy)/2;
+   const cropW=Math.min(W,Math.max(Math.abs(dx-mx)*2.6,560));
+   const sc=tw/cropW,cropH=thh/sc;
+   let left=-(midX-cropW/2)*sc, top=-(midY-cropH/2)*sc;
+   left=Math.min(0,Math.max(tw-W*sc,left)); top=Math.min(0,Math.max(thh-H*sc,top));
+   if(H*sc<thh)top=(thh-H*sc)/2;
+   img.style.cssText=`position:absolute;width:${W*sc}px;height:${H*sc}px;left:${left}px;top:${top}px;max-width:none;filter:brightness(1.3) contrast(1.06)`;
+   const dot=(x,y,c)=>{const d=document.createElement("span");d.className="dot";
+    d.style.cssText=`left:${x*sc+left}px;top:${y*sc+top}px;background:${c};width:12px;height:12px;margin:-6px;z-index:2`;
+    th.appendChild(d)};
+   dot(mx,my,"#DC2626");dot(dx,dy,"#2563EB")};
   if(img.complete&&img.naturalWidth)place();else img.onload=place});
 }
 function tileHtml(r,i){
@@ -784,11 +875,11 @@ function renderAnalysis(s){
  const mpDisp=uniq(filtered,"markpos").map(v=>{const rs=filtered.filter(r=>r.markpos===v),x=stats(rs);
   return {v,x}}).sort((a,b)=>b.x.n-a.x.n);
  el.innerHTML=`
- <div class="row grow" style="grid-template-columns:1.3fr 1fr;flex:0.85">
+ <div class="row grow an-row1">
   ${groupTable("MarkPos","markpos")}
   ${groupTable(L.model,"model")}
  </div>
- <div class="row grow" style="grid-template-columns:1fr 1fr 1fr 1fr">
+ <div class="row grow an-row2">
   <div class="panel"><h3>Mark→DL deviation dispersion (px)</h3>
    <div class="note">X: deviation (px) · Y: cases · median <b>${median(devs).toFixed(1)}</b> · P95 <b>${quantile(devs,.95).toFixed(1)}</b> · σ <b>${sd(devs).toFixed(1)}</b> · max <b>${devs.length?Math.max(...devs).toFixed(1):"0"}</b> px</div>
    <canvas class="chart" id="cHist"></canvas></div>
@@ -819,7 +910,7 @@ function renderAnalysis(s){
   const sc=Math.min(cx,cy)/max*0.92;
   cv.title="Click to zoom scatter";cv.onclick=()=>{scatZoom=scatZoom>=4?1:scatZoom*2;render()};
   ctx.strokeStyle=cssVar("--line");ctx.fillStyle=cssVar("--muted");ctx.font="10.5px sans-serif";
-  for(const rad of [10,25,50]){ctx.beginPath();ctx.arc(cx,cy,rad*sc,0,7);ctx.stroke();ctx.fillText(rad+"px",cx+rad*sc+3,cy-3)}
+  for(const rad of [10,25,50]){if(rad>max)continue;ctx.beginPath();ctx.arc(cx,cy,rad*sc,0,7);ctx.stroke();if(rad*sc>26)ctx.fillText(rad+"px",cx+rad*sc*0.72+3,cy-rad*sc*0.72-3)}
   ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(w,cy);ctx.moveTo(cx,0);ctx.lineTo(cx,h);ctx.stroke();
   ctx.fillText("ΔX →",w-34,cy-5);ctx.fillText("ΔY ↓",cx+5,12);
   ctx.fillText("±"+max.toFixed(0)+" px",8,14);
