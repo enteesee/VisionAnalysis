@@ -483,18 +483,26 @@ namespace VisionDoctor
 
             if (pending.Count > 0)
             {
-                Task.Run(() =>
+                if (IsScreenshotMode)
                 {
-                    var loaded = new List<Tuple<LargestTileRef, ThumbEntry>>();
                     foreach (var item in pending)
-                        loaded.Add(Tuple.Create(item.Item1, LoadThumbEntry(item.Item2)));
-                    Dispatcher.BeginInvoke(new Action(() =>
+                        ApplyLargestTileThumb(item.Item1, LoadThumbEntry(item.Item2));
+                }
+                else
+                {
+                    Task.Run(() =>
                     {
-                        if (generation != _tileGeneration) return;
-                        foreach (var item in loaded)
-                            ApplyLargestTileThumb(item.Item1, item.Item2);
-                    }));
-                });
+                        var loaded = new List<Tuple<LargestTileRef, ThumbEntry>>();
+                        foreach (var item in pending)
+                            loaded.Add(Tuple.Create(item.Item1, LoadThumbEntry(item.Item2)));
+                        Dispatcher.BeginInvoke(new Action(() =>
+                        {
+                            if (generation != _tileGeneration) return;
+                            foreach (var item in loaded)
+                                ApplyLargestTileThumb(item.Item1, item.Item2);
+                        }));
+                    });
+                }
             }
 
             return MakePanel(sp, new Thickness(0, 0, 0, 14));
@@ -688,12 +696,15 @@ namespace VisionDoctor
             try
             {
                 int origW = 0, origH = 0;
-                BitmapDecoder decoder = BitmapDecoder.Create(new Uri(path, UriKind.Absolute),
-                    BitmapCreateOptions.DelayCreation, BitmapCacheOption.None);
-                if (decoder.Frames.Count > 0)
+                using (var fs = System.IO.File.OpenRead(path))
                 {
-                    origW = decoder.Frames[0].PixelWidth;
-                    origH = decoder.Frames[0].PixelHeight;
+                    BitmapDecoder decoder = BitmapDecoder.Create(fs,
+                        BitmapCreateOptions.DelayCreation, BitmapCacheOption.None);
+                    if (decoder.Frames.Count > 0)
+                    {
+                        origW = decoder.Frames[0].PixelWidth;
+                        origH = decoder.Frames[0].PixelHeight;
+                    }
                 }
                 var bmp = new BitmapImage();
                 bmp.BeginInit();
@@ -702,6 +713,8 @@ namespace VisionDoctor
                 bmp.CacheOption = BitmapCacheOption.OnLoad;
                 bmp.EndInit();
                 bmp.Freeze();
+                if (origW <= 0) origW = bmp.PixelWidth;
+                if (origH <= 0) origH = bmp.PixelHeight;
                 var entry = new ThumbEntry { Bitmap = bmp, OrigW = origW, OrigH = origH };
                 lock (_thumbCache) { _thumbCache[path] = entry; }
                 return entry;

@@ -42,13 +42,15 @@ namespace VisionDoctor
         private string _fModel = "";
 
         // App settings & theme/language (EN/KR only)
-        private AppSettings _settings = AppSettings.Load();
+        private AppSettings _settings;
         private string _language = "en";
         private string _theme = "light";
 
         // Auto-refresh timer
         private readonly DispatcherTimer _autoRefreshTimer = new DispatcherTimer();
         private bool _isLoading;
+        private bool _loadedOnce;
+        private string _lastLoadError;
         private DateTime? _lastLoadedAt;
 
         // Thumbnail cache for Overview Largest DL tiles
@@ -71,8 +73,7 @@ namespace VisionDoctor
             new Dictionary<string, FrameworkElement>(StringComparer.Ordinal);
 
         // Optional CLI overrides (--root <dir>, --screenshot <outDir>)
-        private string _cliRootOverride;
-        private string _cliScreenshotDir;
+        private bool IsScreenshotMode { get { return App.IsScreenshotMode; } }
 
         private class ThumbEntry
         {
@@ -90,30 +91,35 @@ namespace VisionDoctor
 
         public MainWindow()
         {
-            ParseCommandLineArgs();
-            if (!string.IsNullOrEmpty(_cliScreenshotDir))
-            {
-                RenderOptions.ProcessRenderMode = System.Windows.Interop.RenderMode.SoftwareOnly;
-            }
+            _settings = IsScreenshotMode ? AppSettings.Defaults() : AppSettings.Load();
 
             InitializeComponent();
 
-            if (!string.IsNullOrEmpty(_cliRootOverride))
+            if (!string.IsNullOrEmpty(App.CliRootOverride))
             {
-                _settings.LogRoot = _cliRootOverride;
+                _settings.LogRoot = App.CliRootOverride;
                 _settings.LoadScope = "all";
                 _settings.MergeDone = true;
             }
 
-            if (!string.IsNullOrEmpty(_cliScreenshotDir))
+            if (IsScreenshotMode)
             {
+                _settings.RefreshMinutes = 0;
+                _settings.Language = "en";
+                _settings.Theme = "light";
                 WindowStyle = WindowStyle.None;
                 ResizeMode = ResizeMode.NoResize;
                 WindowStartupLocation = WindowStartupLocation.Manual;
+                ShowActivated = false;
+                ShowInTaskbar = false;
                 Left = 0;
                 Top = 0;
                 Width = 1440;
                 Height = 900;
+                MinWidth = 1440;
+                MinHeight = 900;
+                MaxWidth = 1440;
+                MaxHeight = 900;
                 _language = "en";
                 _theme = "light";
             }
@@ -127,11 +133,16 @@ namespace VisionDoctor
             Palette.IsDark = _theme == "dark";
             if (Palette.IsDark) App.SetTheme("DarkNeon.xaml");
 
-            _autoRefreshTimer.Tick += AutoRefreshTimer_Tick;
-            if (string.IsNullOrEmpty(_cliScreenshotDir))
+            if (!IsScreenshotMode)
+            {
+                _autoRefreshTimer.Tick += AutoRefreshTimer_Tick;
                 ConfigureAutoRefreshTimer();
+            }
             else
+            {
+                _autoRefreshTimer.Stop();
                 UpdateRefreshTooltip();
+            }
 
             UpdateToggleStyles();
             UpdateNav();
@@ -139,29 +150,19 @@ namespace VisionDoctor
             Closed += delegate { _autoRefreshTimer.Stop(); };
         }
 
-        private void ParseCommandLineArgs()
-        {
-            string[] args = Environment.GetCommandLineArgs();
-            for (int i = 1; i < args.Length; i++)
-            {
-                string a = args[i] ?? "";
-                if (string.Equals(a, "--root", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
-                {
-                    _cliRootOverride = args[++i];
-                }
-                else if (string.Equals(a, "--screenshot", StringComparison.OrdinalIgnoreCase) && i + 1 < args.Length)
-                {
-                    _cliScreenshotDir = args[++i];
-                }
-            }
-        }
-
         private async void OnWindowLoaded(object sender, RoutedEventArgs e)
         {
-            await LoadRootAsync(false);
-            if (!string.IsNullOrEmpty(_cliScreenshotDir))
+            if (_loadedOnce) return;
+            _loadedOnce = true;
+
+            if (IsScreenshotMode)
             {
-                await RunScreenshotCaptureAsync(_cliScreenshotDir);
+                App.RecordScreenshotTrace("MainWindow.Loaded fired (" + ActualWidth + "x" + ActualHeight + ")");
+                await RunScreenshotCaptureAsync(App.CliScreenshotDir);
+            }
+            else
+            {
+                await LoadRootAsync(false);
             }
         }
 
@@ -170,102 +171,134 @@ namespace VisionDoctor
             int exitCode = 0;
             try
             {
+                _autoRefreshTimer.Stop();
                 Directory.CreateDirectory(outDir);
 
+                App.RecordScreenshotTrace("Loading synthetic root: " + _settings.LogRoot);
+                await LoadRootAsync(false);
+
+                if (!string.IsNullOrEmpty(_lastLoadError))
+                    throw new InvalidOperationException("Failed to load synthetic root: " + _lastLoadError);
+                if (_all.Count == 0)
+                    throw new InvalidOperationException("Loaded 0 Matching records from root: " + _settings.LogRoot);
+
+                App.RecordScreenshotTrace(string.Format("Loaded {0} Matching, {1} Align, {2} Images",
+                    _all.Count, _allAlign.Count, _images.Count));
+
                 // 1. Overview (top, mid analytics, bottom joined Align) in Light theme
+                App.RecordScreenshotTrace("Capturing 01_overview_top.png");
                 SwitchView(0);
-                await WaitForRenderAsync(900);
+                await WaitForRenderAsync(350);
                 CaptureWindowVisual(Path.Combine(outDir, "01_overview_top.png"));
 
                 double maxScroll = MainScroll.ScrollableHeight;
+                App.RecordScreenshotTrace("Overview ScrollableHeight=" + Math.Round(maxScroll));
                 if (maxScroll > 200)
                 {
+                    App.RecordScreenshotTrace("Capturing 02_overview_analytics.png");
                     MainScroll.ScrollToVerticalOffset(Math.Round(maxScroll * 0.45));
-                    await WaitForRenderAsync(450);
+                    await WaitForRenderAsync(250);
                     CaptureWindowVisual(Path.Combine(outDir, "02_overview_analytics.png"));
 
+                    App.RecordScreenshotTrace("Capturing 03_overview_align.png");
                     MainScroll.ScrollToVerticalOffset(maxScroll);
-                    await WaitForRenderAsync(450);
+                    await WaitForRenderAsync(250);
                     CaptureWindowVisual(Path.Combine(outDir, "03_overview_align.png"));
                 }
 
                 // 2. Overlay Image workstation
+                App.RecordScreenshotTrace("Capturing 04_overlay.png");
                 SwitchView(1);
-                await WaitForRenderAsync(600);
+                await WaitForRenderAsync(350);
                 CaptureWindowVisual(Path.Combine(outDir, "04_overlay.png"));
 
                 // 3. Records DataGrid
+                App.RecordScreenshotTrace("Capturing 05_records.png");
                 SwitchView(2);
-                await WaitForRenderAsync(500);
+                await WaitForRenderAsync(300);
                 CaptureWindowVisual(Path.Combine(outDir, "05_records.png"));
 
                 // 4. Settings view
+                App.RecordScreenshotTrace("Capturing 06_settings.png");
                 SwitchView(3);
-                await WaitForRenderAsync(500);
+                await WaitForRenderAsync(300);
                 CaptureWindowVisual(Path.Combine(outDir, "06_settings.png"));
 
                 // 5. Dark theme Overview (in-memory swap only, does not overwrite settings.json)
+                App.RecordScreenshotTrace("Capturing 07_overview_dark.png");
                 _theme = "dark";
                 Palette.IsDark = true;
                 App.SetTheme("DarkNeon.xaml");
                 UpdateToggleStyles();
                 UpdateSidebarSummary();
                 SwitchView(0);
-                await WaitForRenderAsync(700);
+                await WaitForRenderAsync(350);
                 CaptureWindowVisual(Path.Combine(outDir, "07_overview_dark.png"));
+
+                App.RecordScreenshotTrace("All screenshots captured successfully");
             }
             catch (Exception ex)
             {
                 exitCode = 1;
-                try
-                {
-                    Directory.CreateDirectory(outDir);
-                    File.WriteAllText(Path.Combine(outDir, "screenshot_error.txt"), ex.ToString());
-                }
-                catch { }
+                App.WriteScreenshotError("Screenshot capture failed", ex);
             }
             finally
             {
                 _autoRefreshTimer.Stop();
-                if (Application.Current != null)
-                    Application.Current.Shutdown(exitCode);
-                else
-                    Close();
+                App.ExitScreenshot(exitCode);
             }
         }
 
         private async Task WaitForRenderAsync(int delayMs)
         {
             UpdateLayout();
-            await Dispatcher.InvokeAsync(new Action(delegate { }), DispatcherPriority.Render).Task;
-            await Task.Delay(delayMs);
+            await YieldDispatcherAsync(DispatcherPriority.Loaded, 3000);
+            await YieldDispatcherAsync(DispatcherPriority.Render, 3000);
+            if (delayMs > 0)
+                await Task.Delay(delayMs);
             UpdateLayout();
-            await Dispatcher.InvokeAsync(new Action(delegate { }), DispatcherPriority.ContextIdle).Task;
+            await YieldDispatcherAsync(DispatcherPriority.Background, 3000);
+        }
+
+        private async Task YieldDispatcherAsync(DispatcherPriority priority, int timeoutMs)
+        {
+            Task yieldTask = Dispatcher.InvokeAsync(new Action(delegate { }), priority).Task;
+            await Task.WhenAny(yieldTask, Task.Delay(timeoutMs));
         }
 
         private void CaptureWindowVisual(string filePath)
         {
             var root = Content as FrameworkElement;
-            if (root == null) return;
-            int w = Math.Max(1, (int)Math.Round(root.ActualWidth));
-            int h = Math.Max(1, (int)Math.Round(root.ActualHeight));
+            if (root == null) throw new InvalidOperationException("MainWindow.Content is null");
 
-            var dv = new DrawingVisual();
-            using (DrawingContext dc = dv.RenderOpen())
+            int w = (int)Math.Round(root.ActualWidth);
+            int h = (int)Math.Round(root.ActualHeight);
+            if (w < 100 || h < 100)
+            {
+                w = 1440;
+                h = 900;
+                root.Measure(new Size(w, h));
+                root.Arrange(new Rect(0, 0, w, h));
+                root.UpdateLayout();
+            }
+
+            var bgVisual = new DrawingVisual();
+            using (DrawingContext dc = bgVisual.RenderOpen())
             {
                 Brush bg = Background ?? Palette.B(Palette.Bg);
                 dc.DrawRectangle(bg, null, new Rect(0, 0, w, h));
-                dc.DrawRectangle(new VisualBrush(root) { Stretch = Stretch.None }, null, new Rect(0, 0, w, h));
             }
 
             var rtb = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
-            rtb.Render(dv);
+            rtb.Render(bgVisual);
+            rtb.Render(root);
 
             var encoder = new PngBitmapEncoder();
             encoder.Frames.Add(BitmapFrame.Create(rtb));
             using (FileStream fs = File.Create(filePath))
             {
                 encoder.Save(fs);
+                fs.Flush();
             }
         }
 
@@ -286,6 +319,11 @@ namespace VisionDoctor
         private void ConfigureAutoRefreshTimer()
         {
             _autoRefreshTimer.Stop();
+            if (IsScreenshotMode)
+            {
+                UpdateRefreshTooltip();
+                return;
+            }
             int mins = _settings.RefreshMinutes;
             if (mins > 0)
             {
@@ -298,7 +336,7 @@ namespace VisionDoctor
         private void UpdateRefreshTooltip()
         {
             if (RefreshBtn == null) return;
-            if (_settings.RefreshMinutes > 0)
+            if (!IsScreenshotMode && _settings.RefreshMinutes > 0)
             {
                 RefreshBtn.ToolTip = Tr(
                     string.Format("Refresh now (Auto-refresh every {0} min)", _settings.RefreshMinutes),
@@ -312,7 +350,7 @@ namespace VisionDoctor
 
         private void AutoRefreshTimer_Tick(object sender, EventArgs e)
         {
-            if (_isLoading) return;
+            if (IsScreenshotMode || _isLoading) return;
             if (string.IsNullOrWhiteSpace(_settings.LogRoot)) return;
             LoadRootAsync(true);
         }
@@ -323,6 +361,7 @@ namespace VisionDoctor
         {
             if (_isLoading) return;
             _isLoading = true;
+            _lastLoadError = null;
             RefreshBtn.IsEnabled = false;
             PickFolderBtn.IsEnabled = false;
 
@@ -341,6 +380,7 @@ namespace VisionDoctor
 
                 if (result.Error == "RootNotFound")
                 {
+                    _lastLoadError = "RootNotFound: " + snapshot.LogRoot;
                     if (!isAutoRefresh)
                     {
                         _all = new List<MatchingRecord>();
@@ -374,7 +414,7 @@ namespace VisionDoctor
                 PopulateFilterCombos();
                 ApplyFilters();
 
-                string autoTag = _settings.RefreshMinutes > 0
+                string autoTag = (!IsScreenshotMode && _settings.RefreshMinutes > 0)
                     ? Tr(string.Format(" · Auto {0}m", _settings.RefreshMinutes),
                          string.Format(" · 자동 {0}분", _settings.RefreshMinutes))
                     : "";
@@ -388,6 +428,7 @@ namespace VisionDoctor
             }
             catch (Exception ex)
             {
+                _lastLoadError = ex.ToString();
                 StatusText.Text = ex.Message;
                 StatusText.Visibility = Visibility.Visible;
             }
@@ -919,7 +960,9 @@ namespace VisionDoctor
         protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
         {
             base.OnRenderSizeChanged(sizeInfo);
-            bool rail = ActualWidth < 1120;
+            if (SidebarColumn == null) return;
+            double w = IsScreenshotMode ? Math.Max(ActualWidth, 1440) : ActualWidth;
+            bool rail = w < 1120;
             SidebarColumn.Width = new GridLength(rail ? 64 : 212);
             Visibility vis = rail ? Visibility.Collapsed : Visibility.Visible;
             BrandText.Visibility = vis;
@@ -929,8 +972,8 @@ namespace VisionDoctor
             NavLabel2.Visibility = vis;
             NavLabel3.Visibility = vis;
             SummaryCard.Visibility = vis;
-            PageSubtitle.Visibility = ActualWidth < 1340 ? Visibility.Collapsed : Visibility.Visible;
-            FilterMetaPanel.Visibility = ActualWidth < 860 ? Visibility.Collapsed : Visibility.Visible;
+            PageSubtitle.Visibility = w < 1340 ? Visibility.Collapsed : Visibility.Visible;
+            FilterMetaPanel.Visibility = w < 860 ? Visibility.Collapsed : Visibility.Visible;
         }
 
         // ---------------- Shared UI Builders ----------------
@@ -942,6 +985,7 @@ namespace VisionDoctor
                 Style = (Style)TryFindResource("PanelBorder"),
                 Child = child
             };
+            if (IsScreenshotMode) b.Effect = null;
             if (margin.HasValue) b.Margin = margin.Value;
             return b;
         }

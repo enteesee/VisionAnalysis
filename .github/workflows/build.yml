@@ -56,28 +56,67 @@ jobs:
       - name: Capture UI screenshots (synthetic data)
         shell: powershell
         run: |
+          $ErrorActionPreference = "Stop"
           $outDir = Join-Path $env:RUNNER_TEMP "ui-screenshots"
           $dataDir = Join-Path $env:RUNNER_TEMP "synthetic_vision_log"
+          if (Test-Path $outDir) { Remove-Item -Recurse -Force $outDir }
           New-Item -ItemType Directory -Force -Path $outDir | Out-Null
           $exe = (Resolve-Path "bin\Release\VisionDoctor.exe").Path
-          $argStr = "--root `"$dataDir`" --screenshot `"$outDir`""
-          $proc = Start-Process -FilePath $exe -ArgumentList $argStr -PassThru
-          if (-not $proc.WaitForExit(90000)) {
+          $errFile = Join-Path $outDir "screenshot_error.txt"
+
+          $psi = New-Object System.Diagnostics.ProcessStartInfo
+          $psi.FileName = $exe
+          $psi.Arguments = "--root `"$dataDir`" --screenshot `"$outDir`""
+          $psi.UseShellExecute = $false
+          $psi.WorkingDirectory = (Split-Path -Parent $exe)
+
+          $sw = [System.Diagnostics.Stopwatch]::StartNew()
+          $proc = New-Object System.Diagnostics.Process
+          $proc.StartInfo = $psi
+          if (-not $proc.Start()) {
+            throw "Failed to start VisionDoctor.exe"
+          }
+          $null = $proc.Handle
+
+          $exited = $proc.WaitForExit(90000)
+          $sw.Stop()
+          if (-not $exited) {
             Write-Warning "Screenshot capture timed out after 90s; terminating process."
             try { $proc.Kill() } catch {}
+            if (Test-Path $errFile) {
+              Write-Host "=== screenshot_error.txt ==="
+              Get-Content $errFile | Write-Host
+            }
+            $partial = Get-ChildItem -Path $outDir -ErrorAction SilentlyContinue
+            if ($partial) {
+              Write-Host "Files present in ${outDir}:"
+              $partial | ForEach-Object { Write-Host ("  {0} ({1:N0} bytes)" -f $_.Name, $_.Length) }
+            }
             exit 1
           }
-          if ($proc.ExitCode -ne 0) {
-            $errFile = Join-Path $outDir "screenshot_error.txt"
-            if (Test-Path $errFile) { Get-Content $errFile | Write-Host }
-            throw "VisionDoctor.exe exited with code $($proc.ExitCode)"
+
+          $proc.WaitForExit()
+          $code = $proc.ExitCode
+          Write-Host ("VisionDoctor.exe exited with code {0} in {1:0.0}s" -f $code, $sw.Elapsed.TotalSeconds)
+
+          if ($code -ne 0) {
+            if (Test-Path $errFile) {
+              Write-Host "=== screenshot_error.txt ==="
+              Get-Content $errFile | Write-Host
+            }
+            throw "VisionDoctor.exe exited with code $code"
           }
-          $pngs = Get-ChildItem -Path $outDir -Filter "*.png" -ErrorAction SilentlyContinue
-          if (-not $pngs -or $pngs.Count -eq 0) {
-            throw "No PNG screenshots were produced in $outDir"
+
+          $pngs = @(Get-ChildItem -Path $outDir -Filter "*.png" -ErrorAction SilentlyContinue | Where-Object { $_.Length -gt 0 })
+          if ($pngs.Count -eq 0) {
+            if (Test-Path $errFile) {
+              Write-Host "=== screenshot_error.txt ==="
+              Get-Content $errFile | Write-Host
+            }
+            throw "No non-empty PNG screenshots were produced in $outDir"
           }
           Write-Host "Captured $($pngs.Count) UI screenshots:"
-          $pngs | ForEach-Object { Write-Host ("  {0} ({1:N0} bytes)" -f $_.Name, $_.Length) }
+          $pngs | Sort-Object Name | ForEach-Object { Write-Host ("  {0} ({1:N0} bytes)" -f $_.Name, $_.Length) }
 
       - name: Upload UI screenshots
         if: always()
