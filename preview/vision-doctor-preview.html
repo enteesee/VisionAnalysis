@@ -3,433 +3,409 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vision Doctor — Mac Preview</title>
 <style>
-:root{--bg:#F7F7F9;--panel:#fff;--ink:#17171C;--muted:#6E6E8A;--line:#E6E6EC;--accent:#2563EB;--red:#DC2626;--bar:#D6DEEB;--side:#17172E;--side2:#23234A;--stage:#ECECF2;--shadow:0 2px 10px rgba(23,23,46,.05)}
-body.dark{--bg:#131318;--panel:#1C1C22;--ink:#F2F2F5;--muted:#9A9AB0;--line:#2A2A33;--bar:#33415E;--side:#10101C;--side2:#23234A;--stage:#26262F;--shadow:none}
-*{box-sizing:border-box}html,body{margin:0;height:100%}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);display:flex;font-size:14px}
-button,input,select{font:inherit}
-.side{width:224px;flex:0 0 224px;background:var(--side);color:#C7C7E0;padding:22px 16px;position:relative;display:flex;flex-direction:column}
-.brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:650;font-size:15px;margin-bottom:30px;white-space:nowrap}
-.mark{width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:var(--accent);position:relative}
-.mark:before{content:'';position:absolute;left:50%;top:6px;bottom:6px;width:1.5px;background:#fff}
-.mark:after{content:'';position:absolute;top:50%;left:6px;right:6px;height:1.5px;background:#fff}
-.mark i{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-6.5px;border:1.5px solid #fff;border-radius:50%}
-.sec{font-size:11px;letter-spacing:1.6px;color:#7A7AA3;margin-bottom:10px}
-.nav{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:#C7C7E0;padding:10px 12px;font-size:13.5px;border-radius:9px;margin-bottom:4px;cursor:pointer;white-space:nowrap}
-.nav:hover{background:#1F1F38}.nav.on{background:var(--side2);color:#fff;font-weight:600}
-.nav svg{flex:0 0 18px}
-.sum{margin-top:auto;background:var(--side2);border-radius:12px;padding:14px}
-.sum .l{color:#fff;font-size:13px;font-weight:600}.sum .n{font-size:26px;color:#F87171;font-weight:700;margin:4px 0;font-variant-numeric:tabular-nums}
-.sum .s{font-size:12px;color:#9A9AC4;line-height:1.5}
-.main{flex:1;min-width:0;overflow-y:auto;padding:18px 20px 28px}
-.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-h1{font-size:18px;margin:0;font-weight:650}.sub{font-size:12.5px;color:var(--muted);margin-top:2px}
-.ctl{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.btn{background:var(--panel);border:1px solid var(--line);color:var(--ink);padding:8px 13px;border-radius:9px;font-size:12.5px;cursor:pointer;font-weight:550}
-.btn:hover{border-color:#C9C9D6}.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
-.seg{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:3px;gap:2px}
-.seg button{border:0;background:transparent;padding:5px 11px;border-radius:7px;color:var(--muted);cursor:pointer;font-size:12.5px}
-.seg button.on{background:var(--stage);color:var(--ink);font-weight:600}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:var(--shadow)}
-.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
-.f label{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:5px}
-.f input,.f select{background:var(--bg);border:1px solid var(--line);color:var(--ink);padding:8px 10px;border-radius:9px;font-size:12.5px;max-width:190px}
-.status{font-size:12.5px;color:var(--muted);margin:0 2px 12px}
-.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:12px}
-.kpi .l{font-size:12px;font-weight:600;color:var(--muted)}
-.kpi .n{font-size:28px;font-weight:650;letter-spacing:-.4px;margin:5px 0 3px;font-variant-numeric:tabular-nums}
-.kpi .n small{font-size:15px;color:var(--muted);font-weight:550}
-.kpi .d{font-size:11.5px;color:var(--muted)}
-.pill{display:inline-block;background:var(--stage);border-radius:999px;padding:2px 8px;font-size:11px;color:var(--muted)}
-.pill b.up{color:#178A50}.pill b.down{color:var(--red)}
-.row{display:grid;grid-template-columns:1.9fr 1fr;gap:12px;margin-bottom:12px}
-.row3{display:grid;grid-template-columns:1.9fr 1fr 1fr;gap:12px;margin-bottom:12px}
-h3{margin:0 0 3px;font-size:14.5px;font-weight:650}.note{font-size:12px;color:var(--muted);margin-bottom:10px}
-canvas.chart{width:100%;display:block}
-.fstep{margin:11px 0}.fl{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px}
-.fl .v{font-variant-numeric:tabular-nums}.fl .v span{color:var(--muted);font-size:11.5px}
-.track{height:10px;background:var(--stage);border-radius:999px}.fill{height:10px;border-radius:999px;background:var(--bar)}
-.legend{font-size:12.5px;line-height:2.05}.legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:8px}
-.donutwrap{display:flex;align-items:center;gap:14px}
-table{width:100%;border-collapse:collapse;font-size:12.5px}
-td,th{padding:7px 5px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-td:first-child,th:first-child{text-align:left}th{color:var(--muted);font-size:11px;font-weight:600;cursor:pointer;user-select:none}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
-.tile{border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;background:var(--panel);text-align:left;padding:0;color:var(--ink)}
-.tile:hover{border-color:var(--accent)}
-.thumb{height:92px;background:var(--stage);position:relative;overflow:hidden}
-.thumb img{width:100%;height:100%;object-fit:cover;display:block}
-.thumb .noimg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12.5px;font-weight:600}
-.dot{position:absolute;width:14px;height:14px;margin:-7px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4)}
-.tile .meta{padding:10px 12px}.tile .meta b{font-size:13px}.tile .meta div{font-size:12px;color:var(--muted);margin-top:2px}
-.grid3{display:grid;grid-template-columns:300px 1fr 300px;gap:14px;align-items:start}
-.q{padding:11px 12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer;width:100%;text-align:left;background:var(--panel);color:var(--ink)}
-.q.on{border-color:var(--accent);background:rgba(37,99,235,.07)}
-.q .t{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600}
-.q .d{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.55}
-.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--stage);color:var(--muted);white-space:nowrap}
-.tag.red{background:rgba(220,38,38,.1);color:var(--red)}.tag.blue{background:rgba(37,99,235,.1);color:var(--accent)}
-.stage{position:relative;border-radius:14px;overflow:hidden;background:#111;min-height:300px}
-.stage img{width:100%;display:block}
-.stage.zoom img{width:200%;max-width:none}
-.mk{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.45);z-index:2}
-.mk span{position:absolute;left:15px;top:-8px;background:rgba(17,17,20,.88);color:#fff;font-size:11px;font-weight:600;padding:3px 8px;border-radius:7px;white-space:nowrap}
-.noimage{min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--stage);border-radius:14px;color:var(--muted);text-align:center;padding:24px}
-.noimage b{color:var(--ink);font-size:15px}
-.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12.5px}
-.kv span{color:var(--muted)}.kv b{font-variant-numeric:tabular-nums;text-align:right;word-break:break-all}
-.dist{background:var(--bg);border-radius:12px;padding:12px;margin-top:12px;font-size:12.5px;line-height:1.95}
-.sdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
-.empty{border:1.5px dashed var(--line);border-radius:16px;padding:44px 24px;text-align:center;color:var(--muted);background:var(--panel)}
-.empty b{color:var(--ink);font-size:16px;display:block;margin-bottom:8px}
-.empty p{margin:6px auto;max-width:560px;line-height:1.65;font-size:13px}
-body.drag .empty,body.drag .main{outline:2px dashed var(--accent);outline-offset:-8px}
-.view{display:none}.view.on{display:block}
-.bars{margin-top:6px}.brow{display:grid;grid-template-columns:110px 1fr 118px;gap:10px;align-items:center;margin:8px 0;font-size:12.5px}
-.brow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.brow .vl{text-align:right;font-variant-numeric:tabular-nums}.brow .vl span{color:var(--muted)}
-.anom{font-size:12.5px;line-height:2}
-.pager{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:12.5px;color:var(--muted)}
-.scrollx{overflow-x:auto}
-@media(max-width:1250px){.kpis{grid-template-columns:repeat(3,1fr)}.tiles{grid-template-columns:repeat(2,1fr)}.grid3{grid-template-columns:260px 1fr}.grid3>.panel:last-child{grid-column:1/-1}}
-@media(max-width:1100px){.side{width:64px;flex-basis:64px;padding:22px 10px}.brand span,.sec,.nav span,.sum{display:none}.nav{justify-content:center;padding:11px 0}.brand{justify-content:center}}
-@media(max-width:820px){.kpis{grid-template-columns:repeat(2,1fr)}.row,.row3{grid-template-columns:1fr}.tiles{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}}
-.tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}.tbl .r{text-align:right;font-variant-numeric:tabular-nums}
+/* ===== Vision Doctor — Unified Design System (Light & Dark, Offline) ===== */
+:root{
+ --bg:#F2F4F8;--panel:#FFFFFF;--panel-sub:#F8FAFC;--ink:#111827;--ink-2:#334155;--muted:#64748B;
+ --line:#E2E8F0;--line-strong:#CBD5E1;--accent:#2563EB;--accent-soft:rgba(37,99,235,.09);
+ --red:#DC2626;--red-soft:rgba(220,38,38,.10);--green:#15803D;--green-bright:#16A34A;--green-soft:rgba(22,163,74,.10);
+ --amber:#D97706;--amber-soft:rgba(217,119,6,.11);--teal:#0891B2;
+ --bar:#CBD5E1;--side:#111528;--side2:#1D2340;--stage:#EEF2F7;
+ --shadow:0 1px 2px rgba(15,23,42,.04),0 4px 14px rgba(15,23,42,.03);
+ --shadow-hover:0 4px 16px rgba(15,23,42,.08);
+}
+body.dark{
+ --bg:#0D1017;--panel:#151923;--panel-sub:#1B2130;--ink:#F1F5F9;--ink-2:#CBD5E1;--muted:#8B95A8;
+ --line:#242C3D;--line-strong:#333E54;--accent:#3B82F6;--accent-soft:rgba(59,130,246,.16);
+ --red:#F87171;--red-soft:rgba(248,113,113,.14);--green:#22C55E;--green-bright:#34D399;--green-soft:rgba(34,197,94,.14);
+ --amber:#F59E0B;--amber-soft:rgba(245,158,11,.15);--teal:#22D3EE;
+ --bar:#33415C;--side:#0A0D15;--side2:#1A2038;--stage:#1E2536;
+ --shadow:0 1px 3px rgba(0,0,0,.32);--shadow-hover:0 6px 20px rgba(0,0,0,.44);
+}
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%;height:auto;overflow-x:hidden;overflow-y:auto}
+body{
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Apple SD Gothic Neo","Malgun Gothic",Arial,sans-serif;
+ background:var(--bg);color:var(--ink);display:flex;align-items:stretch;font-size:13.5px;
+ -webkit-font-smoothing:antialiased;line-height:1.45;
+}
+button,input,select{font:inherit;color:inherit}
 
-/* ===== redesign: viewport-fit compact ===== */
-html,body{height:100vh;overflow:hidden}
-.side{padding:16px 14px}.brand{margin-bottom:20px}.nav{padding:8px 11px}
-.main{display:flex;flex-direction:column;overflow:hidden;padding:10px 14px 12px;gap:8px}
-.top{margin:0;flex-wrap:nowrap}.top .sub{display:none}h1{font-size:16px}
-.btn{padding:6px 11px}.seg button{padding:4px 9px}
-.filters{margin:0;padding:6px 8px;border-radius:12px;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto}
+/* ===== Sidebar ===== */
+.side{
+ width:212px;flex:0 0 212px;position:sticky;top:0;height:100vh;
+ background:var(--side);color:#C7C7E0;padding:18px 14px;display:flex;flex-direction:column;
+ border-right:1px solid rgba(255,255,255,.05);z-index:20;
+}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:680;font-size:15px;letter-spacing:-.01em;margin-bottom:24px;white-space:nowrap}
+.mark{width:32px;height:32px;flex:0 0 32px;border-radius:9px;background:linear-gradient(135deg,#2563EB,#1D4ED8);position:relative;box-shadow:0 2px 8px rgba(37,99,235,.4)}
+.mark:before{content:'';position:absolute;left:50%;top:6px;bottom:6px;width:1.5px;margin-left:-.75px;background:#fff}
+.mark:after{content:'';position:absolute;top:50%;left:6px;right:6px;height:1.5px;margin-top:-.75px;background:#fff}
+.mark i{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border:1.5px solid #fff;border-radius:50%}
+.sec{font-size:10px;font-weight:700;letter-spacing:.14em;color:#6D7399;margin:0 0 8px 6px}
+.nav{
+ display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;
+ color:#B4B8D4;padding:9px 11px;font-size:13px;font-weight:500;border-radius:9px;margin-bottom:3px;
+ cursor:pointer;white-space:nowrap;transition:background .15s,color .15s;
+}
+.nav:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav.on{background:var(--side2);color:#fff;font-weight:620;box-shadow:inset 3px 0 0 #3B82F6}
+.nav svg{flex:0 0 17px;opacity:.85}.nav.on svg{opacity:1}
+.sum{
+ margin-top:auto;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));
+ border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:13px;
+}
+.sum .l{color:#CBD5E1;font-size:11px;font-weight:650;letter-spacing:.05em;text-transform:uppercase}
+.sum .n{font-size:24px;color:#F87171;font-weight:720;margin:3px 0 4px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.sum .s{font-size:11.5px;color:#94A3B8;line-height:1.55;overflow-wrap:anywhere}
+
+/* ===== Main Shell & Top Bar ===== */
+.main{flex:1;min-width:0;min-height:100vh;padding:14px 22px 44px;display:flex;flex-direction:column;gap:10px}
+.shell-inner{width:100%;max-width:1560px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:36px}
+.title-wrap{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+h1{font-size:18px;margin:0;font-weight:700;letter-spacing:-.02em}
+.sub{font-size:12px;color:var(--muted)}
+.ctl{margin-left:auto;display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.btn{
+ background:var(--panel);border:1px solid var(--line);color:var(--ink);
+ padding:6px 12px;border-radius:9px;font-size:12px;cursor:pointer;font-weight:580;
+ white-space:nowrap;transition:border-color .15s,background .15s,transform .1s;
+}
+.btn:hover{border-color:var(--line-strong);background:var(--panel-sub)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.pri:hover{filter:brightness(1.06);background:var(--accent)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--accent);padding:4px 8px}
+.btn.ghost:hover{background:var(--accent-soft);border-color:transparent}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:2px;gap:2px}
+.seg button{border:0;background:transparent;padding:4px 10px;border-radius:7px;color:var(--muted);cursor:pointer;font-size:12px;font-weight:550;transition:all .15s}
+.seg button.on{background:var(--stage);color:var(--ink);font-weight:650}
+
+/* ===== Compact Filter Strip ===== */
+.filters{
+ display:flex;gap:7px;align-items:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;
+ background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:6px 10px;box-shadow:var(--shadow);
+}
+.filters::-webkit-scrollbar{display:none}
+.filters .f{flex:0 1 auto}
 .filters .f label{display:none}
-.filters .f input,.filters .f select{padding:5px 8px;font-size:12px;border-radius:8px;max-width:150px;background:var(--panel)}
-.filters .f select.act,.filters .f input.act{border-color:var(--accent);color:var(--accent);font-weight:650;background:rgba(37,99,235,.07)}
-.fsep{width:1px;height:20px;background:var(--line);flex:0 0 1px}
-.fbadge{background:var(--accent);color:#fff;border-radius:999px;font-size:10.5px;font-weight:700;padding:1px 7px}
-.status{margin:0;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.view.on{display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;overflow:hidden}
-.panel{padding:12px 14px;border-radius:14px}
-.kpis{margin:0;gap:10px}
-.kpi .n{font-size:24px;margin:3px 0 2px}
-.hero{display:grid;grid-template-columns:1.35fr 1.35fr 1fr 1fr 1fr 1fr;gap:10px}
-.hero .big .n{font-size:38px;line-height:1.05}
-.hero .big{border-width:1.5px}
-.row,.row3{margin:0;gap:10px;min-height:0}
-.grow{flex:1;min-height:0}.grow>.panel{min-height:0;overflow:hidden}
-h3{font-size:13.5px}.note{font-size:11.5px;margin-bottom:6px}
-table{font-size:12px}td,th{padding:5px 6px}
+.filters input,.filters select{
+ background:var(--panel-sub);border:1px solid var(--line);color:var(--ink);
+ padding:5px 9px;border-radius:8px;font-size:12px;max-width:165px;outline:none;transition:border-color .15s;
+}
+.filters input:focus,.filters select:focus{border-color:var(--accent)}
+.filters input.act,.filters select.act{border-color:var(--accent);color:var(--accent);font-weight:620;background:var(--accent-soft)}
+.fsep{width:1px;height:18px;background:var(--line);flex:0 0 1px}
+.fbadge{background:var(--accent);color:#fff;border-radius:999px;font-size:10.5px;font-weight:700;padding:2px 7px;flex:0 0 auto}
+.fmeta{margin-left:auto;display:flex;align-items:center;gap:6px;flex:0 0 auto;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;background:var(--stage);color:var(--ink-2);white-space:nowrap}
+.chip.ok{background:var(--green-soft);color:var(--green)}
+.chip.blue{background:var(--accent-soft);color:var(--accent)}
+.chip.red{background:var(--red-soft);color:var(--red)}
+.chip i{width:6px;height:6px;border-radius:50%;display:inline-block}
+.status{margin:0;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== Panels & Typography ===== */
+.view{display:none}
+.view.on{display:flex;flex-direction:column;gap:14px;width:100%}
+.panel{
+ background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 17px;
+ box-shadow:var(--shadow);overflow:visible;min-width:0;
+}
+.phead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.phead-l{min-width:0}
+.phead-r{display:flex;align-items:center;gap:8px;flex:0 0 auto;flex-wrap:wrap}
+h3{margin:0;font-size:14px;font-weight:680;letter-spacing:-.015em;line-height:1.3;color:var(--ink)}
+.note{font-size:11.5px;color:var(--muted);margin:3px 0 0;line-height:1.4}
+.panel>.note{margin-bottom:10px}
+canvas.chart{width:100%;display:block;max-width:100%;cursor:pointer}
+
+/* ===== Section Dividers (Below-the-Fold Rhythm) ===== */
+.sec-bar{
+ display:flex;align-items:center;gap:12px;margin:8px 2px -2px;
+}
+.sec-bar .stitle{
+ font-size:11px;font-weight:750;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;
+}
+.sec-bar .ssub{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sec-bar .sline{flex:1;height:1px;background:var(--line)}
+
+/* ===== KPI Hero Row (Fits cleanly above fold) ===== */
+.hero{display:grid;grid-template-columns:1.38fr 1.38fr repeat(4,minmax(0,1fr));gap:10px}
+.hero .kpi{
+ padding:12px 14px;position:relative;display:flex;flex-direction:column;justify-content:space-between;
+ border-radius:13px;transition:transform .15s,box-shadow .15s;
+}
+.hero .kpi.big{border-width:1.5px;padding:12px 15px}
+.kpi .ktop{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.kpi .l{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);line-height:1.25}
+.kpi .n{font-size:25px;font-weight:730;letter-spacing:-.03em;margin:4px 0 3px;font-variant-numeric:tabular-nums;line-height:1.05;white-space:nowrap}
+.hero .big .n{font-size:32px;letter-spacing:-.035em}
+.kpi .n small{font-size:14px;color:var(--muted);font-weight:600;margin-left:1px}
+.hero .big .n small{font-size:17px}
+.kpi .d{font-size:11.5px;color:var(--muted);line-height:1.42}
+.kpi .d b{color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;background:var(--stage);border-radius:999px;padding:2px 7px;font-size:10.5px;font-weight:650;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill b.up{color:var(--green)}.pill b.down{color:var(--red)}
+.pill.good{background:var(--green-soft);color:var(--green)}
+.pill.bad{background:var(--red-soft);color:var(--red)}
+
+/* ===== Overview Grid Bands ===== */
+.ov-main{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.ov-main>.panel{display:flex;flex-direction:column}
+.ov-2col{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.ov-2col-rev{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.42fr);gap:14px;align-items:stretch}
+.ov-2col-eq{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.ov-2col-bal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.ov-2col>.panel,.ov-2col-rev>.panel,.ov-2col-eq>.panel,.ov-2col-bal>.panel{display:flex;flex-direction:column}
+
+/* ===== Mark Position Map ===== */
+.rectwrap{position:relative;flex:1;min-height:220px}
+.rectwrap canvas{width:100%;display:block}
+.rectbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.rectlegend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.rectlegend span{display:inline-flex;align-items:center;gap:5px}
+.rectlegend i{display:inline-block;width:8px;height:8px;border-radius:50%}
+.rectfoot{font-size:11px;color:var(--muted);line-height:1.4;text-align:right}
+.rectfoot b{color:var(--ink);font-weight:650}
+.recttip{
+ position:absolute;z-index:10;pointer-events:none;background:rgba(15,20,32,.95);color:#F8FAFC;
+ border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:8px 11px;font-size:11.5px;
+ line-height:1.55;font-variant-numeric:tabular-nums;display:none;max-width:250px;
+ box-shadow:0 8px 24px rgba(0,0,0,.3);
+}
+
+/* ===== Ranked Insights ===== */
+.ins-list{display:flex;flex-direction:column;flex:1;justify-content:space-between}
+.insight{
+ display:flex;align-items:flex-start;gap:9px;padding:8px 7px;border-bottom:1px solid var(--line);
+ font-size:12.5px;line-height:1.44;color:var(--ink-2);transition:background .15s;
+}
+.insight:last-child{border-bottom:0}
+.insight>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.insight b{color:var(--ink);font-weight:660;font-variant-numeric:tabular-nums}
+.insight .ic{
+ flex:0 0 20px;height:20px;margin-top:1px;border-radius:6px;display:flex;align-items:center;
+ justify-content:center;font-size:11px;font-weight:800;
+}
+.ic.bad{background:var(--red-soft);color:var(--red)}
+.ic.good{background:var(--green-soft);color:var(--green)}
+.ic.info{background:var(--accent-soft);color:var(--accent)}
+.insight .go{flex:0 0 auto;color:var(--muted);font-size:12px;opacity:.55;margin-top:1px;transition:transform .15s,opacity .15s}
+.insight.clickable{cursor:pointer;border-radius:9px}
+.insight.clickable:hover{background:var(--panel-sub)}
+.insight.clickable:hover .go{opacity:1;color:var(--accent);transform:translateX(2px)}
+
+/* ===== Largest DL Deviation Tiles ===== */
+.ov-largest{padding:13px 16px}
+.ov-largest .phead{margin-bottom:9px}
+.mklegend{display:inline-flex;align-items:center;gap:12px;font-size:11.5px;color:var(--muted)}
+.mklegend span{display:inline-flex;align-items:center;gap:5px}
+.mkdot{width:9px;height:9px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.22)}
+.wtiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.wtile{
+ border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;
+ background:var(--panel);text-align:left;padding:0;color:var(--ink);
+ display:flex;flex-direction:column;transition:border-color .15s,transform .15s,box-shadow .15s;
+}
+.wtile:hover{border-color:var(--accent);transform:translateY(-1px);box-shadow:var(--shadow-hover)}
+.wthumb{height:112px;background:#111520;position:relative;overflow:hidden}
+.wthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.wthumb .dev{
+ position:absolute;left:7px;top:7px;z-index:4;background:rgba(12,16,28,.86);backdrop-filter:blur(4px);
+ color:#fff;font-size:11px;font-weight:720;padding:2px 8px;border-radius:999px;
+ border:1px solid rgba(255,255,255,.16);font-variant-numeric:tabular-nums;
+}
+.wthumb .mpbadge{
+ position:absolute;right:7px;top:7px;z-index:4;background:rgba(12,16,28,.78);
+ color:#E2E8F0;font-size:10px;font-weight:620;padding:2px 7px;border-radius:6px;
+ border:1px solid rgba(255,255,255,.12);max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.wthumb .noimg-tag{
+ position:absolute;right:7px;bottom:6px;z-index:4;background:rgba(12,16,28,.75);
+ color:#94A3B8;font-size:10px;font-weight:600;padding:1px 6px;border-radius:5px;
+}
+.wthumb .noimg-grid{
+ position:absolute;inset:0;
+ background:radial-gradient(circle at 50% 50%,rgba(59,130,246,.08),transparent 70%),
+  linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+ background-size:100% 100%,18px 18px,18px 18px;
+}
+.dot{position:absolute;border-radius:50%;border:2.5px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.5);z-index:3}
+.dot-lbl{
+ position:absolute;z-index:4;font-size:9px;font-weight:800;letter-spacing:.03em;padding:1px 4px;border-radius:4px;
+ color:#fff;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.45);white-space:nowrap;
+}
+.wtile .meta{padding:8px 10px 9px;display:flex;flex-direction:column;gap:2px;background:var(--panel)}
+.wtile .meta-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.wtile .meta b{font-size:12px;font-weight:680;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wtile .meta .subline{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+
+/* ===== Pipeline Flow ===== */
+.flow{display:flex;flex-direction:column;gap:6px;flex:1;justify-content:space-between}
+.fnode{border:1px solid var(--line);border-radius:11px;padding:9px 12px;background:var(--panel-sub)}
+.fnode .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;white-space:nowrap}
+.fnode .t b{font-size:14.5px;font-weight:720;font-variant-numeric:tabular-nums}
+.fnode .s{font-size:11px;color:var(--muted);margin-top:2px}
+.fnode .mbar{height:4px;background:var(--stage);border-radius:99px;overflow:hidden;margin-top:6px}
+.fnode .mbar i{display:block;height:100%;border-radius:99px}
+.fsplit{display:grid;grid-template-columns:1.3fr 1fr;gap:8px}
+.farrow{text-align:center;color:var(--muted);font-size:11px;line-height:1.3;padding:1px 0}
+.farrow b{color:var(--ink)}
+.fnode.ok{border-color:var(--line-strong)}
+.fnode.ng{border-color:rgba(220,38,38,.32);background:linear-gradient(180deg,var(--red-soft),var(--panel-sub))}
+.fnode.dl{border-color:rgba(22,163,74,.35);background:linear-gradient(180deg,var(--green-soft),var(--panel-sub))}
+.fnode.final{border-width:1.5px;border-color:var(--green);background:linear-gradient(180deg,var(--green-soft),var(--panel))}
+
+/* ===== Joined Align Health Strip ===== */
+.alignstrip{display:grid;grid-template-columns:152px repeat(6,minmax(0,1fr));gap:0;padding:12px 16px;align-items:center}
+.alignstrip .ah{font-weight:700;font-size:13px;padding-right:12px;border-right:1px solid var(--line);margin-right:8px;line-height:1.35}
+.alignstrip .ah small{display:block;color:var(--muted);font-weight:500;font-size:11px;margin-top:2px}
+.astat{padding:2px 11px;border-right:1px solid var(--line)}
+.astat:last-child{border-right:0}
+.astat .l{font-size:10.5px;color:var(--muted);font-weight:680;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.astat .v{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;margin:3px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.astat .d{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+
+/* ===== Joined Quartile & Correlation Visuals ===== */
+.qcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.qcard{background:var(--panel-sub);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.qcard .ql{font-size:10.5px;color:var(--muted);font-weight:650;margin-bottom:3px}
+.qcard .qv{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.qcard .qd{font-size:10.5px;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.corrrow{display:grid;grid-template-columns:138px minmax(40px,1fr) 86px;gap:8px;align-items:center;font-size:11.5px;margin:5px 0;color:var(--ink-2)}
+.corrrow>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.corrrow .bar{height:8px;background:var(--stage);border-radius:99px;position:relative;overflow:hidden}
+.corrrow .bar::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line-strong)}
+.corrrow .bar i{position:absolute;top:0;height:100%;border-radius:99px}
+.corrrow b{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums;font-size:11px;white-space:nowrap}
+.corrrow b small{color:var(--muted);font-weight:500;margin-left:3px}
+
+/* ===== Align CamPos Link Rows ===== */
+.linkrow{display:grid;grid-template-columns:82px minmax(36px,1fr) auto;gap:8px;align-items:center;font-size:11.5px;margin:6px 0}
+.linkrow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:650;color:var(--ink)}
+.linkbar{height:7px;background:var(--stage);border-radius:999px;position:relative;overflow:hidden}
+.linkbar i{position:absolute;left:0;top:0;height:7px;border-radius:999px;background:var(--accent)}
+.linkrow .vl{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:11px;color:var(--muted)}
+.linkrow .vl b{color:var(--ink)}
+
+/* ===== Tables & Risk Meters ===== */
+.tblwrap{overflow-x:auto;width:100%}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{padding:7px 7px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td:first-child,th:first-child{text-align:left;max-width:165px;overflow:hidden;text-overflow:ellipsis}
+th{color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;cursor:pointer;user-select:none}
+tbody tr:last-child td{border-bottom:0}
+tr.clickable-row{cursor:pointer;transition:background .12s}
+tr.clickable-row:hover{background:var(--panel-sub)}
+tr.active-row{background:var(--accent-soft)}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .dlcell{font-weight:700}
-.insight{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12.5px;line-height:1.45}
-.insight:last-child{border-bottom:0}
-.insight .ic{flex:0 0 18px;height:18px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
-.ic.bad{background:rgba(220,38,38,.12);color:#DC2626}.ic.good{background:rgba(22,163,74,.13);color:#16A34A}
-.insight b{font-variant-numeric:tabular-nums}
-.scrollbox{overflow-y:auto;min-height:0}
-.grid3{flex:1;min-height:0;grid-template-columns:280px 1fr 280px;gap:10px;align-items:stretch;height:100%}
-.grid3>.panel{display:flex;flex-direction:column;min-height:0;overflow:hidden}
-.stage{flex:1;min-height:0;cursor:grab}
+.dlsub{font-size:11px}
+.riskpill{display:inline-flex;align-items:center;gap:6px;min-width:68px;justify-content:flex-end}
+.riskpill .rtrack{width:38px;height:6px;background:var(--stage);border-radius:99px;overflow:hidden;display:inline-block}
+.riskpill .rtrack i{display:block;height:100%;border-radius:99px}
+.stat-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+.stat-chips b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+/* ===== Legend & Shared Chart Helpers ===== */
+.trendlegend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-bottom:6px}
+.trendlegend span{display:inline-flex;align-items:center;gap:5px}
+.trendlegend i{display:inline-block;width:12px;height:3px;border-radius:2px}
+.mini{font-size:11.5px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+.mini b{color:var(--ink);font-variant-numeric:tabular-nums}
+.riskrow{display:grid;grid-template-columns:84px minmax(0,1fr) 36px;gap:8px;align-items:center;font-size:11.5px;margin:4px 0 2px}
+.riskrow .bar{height:7px;background:var(--stage);border-radius:99px;overflow:hidden}
+.riskrow .bar i{display:block;height:100%;border-radius:99px;background:var(--red)}
+.riskrow b{text-align:right;font-variant-numeric:tabular-nums}
+.risk-item{padding:5px 7px;border-radius:9px;cursor:pointer;transition:background .12s}
+.risk-item:hover{background:var(--panel-sub)}
+.risk-item.active-row{background:var(--accent-soft)}
+.risk-item .rmeta{font-size:11px;color:var(--muted);line-height:1.35;margin-top:1px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ===== Analysis / Overlay / Records / Settings Layouts ===== */
+.row{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:14px;align-items:start}
+.row3{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.an-row1{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.an-row2{grid-template-columns:repeat(4,minmax(0,1fr))}
+.an-row3{grid-template-columns:repeat(4,minmax(0,1fr))}
+.an-row4{grid-template-columns:repeat(3,minmax(0,1fr))}
+.an-flow{grid-template-columns:minmax(0,560px)}
+.grid3{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr) minmax(0,280px);gap:14px;align-items:start}
+.grid3>.panel{display:block}
+.grid3 .scrollbox{max-height:calc(100vh - 220px);overflow-y:auto;overflow-x:hidden;padding-right:4px}
+.q{padding:10px 11px;border:1px solid var(--line);border-radius:11px;margin-bottom:7px;cursor:pointer;width:100%;text-align:left;background:var(--panel);color:var(--ink);transition:border-color .15s,background .15s}
+.q:hover{border-color:var(--line-strong)}
+.q.on{border-color:var(--accent);background:var(--accent-soft)}
+.q .t{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:650}
+.q .t span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q .d{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+.tag{font-size:10.5px;font-weight:650;padding:2px 7px;border-radius:999px;background:var(--stage);color:var(--muted);white-space:nowrap}
+.tag.red{background:var(--red-soft);color:var(--red)}.tag.blue{background:var(--accent-soft);color:var(--accent)}
+.stage{position:relative;border-radius:12px;overflow:hidden;background:#0F1219;height:min(66vh,620px);min-height:380px;cursor:grab}
 .stage:active{cursor:grabbing}
 .stage .imgwrap{position:absolute;transform-origin:0 0}
 .stage .imgwrap img{width:100%;height:100%;display:block;pointer-events:none}
-.mk{width:16px;height:16px;margin:-8px;border-width:2px}
-.mk span{display:none}
-.infobox{position:absolute;left:10px;top:10px;z-index:5;background:rgba(15,15,22,.86);color:#fff;border-radius:10px;padding:9px 12px;font-size:12px;line-height:1.65;font-variant-numeric:tabular-nums;pointer-events:none}
+.mk{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5);z-index:2}
+.infobox{position:absolute;left:10px;top:10px;z-index:5;background:rgba(12,16,26,.88);color:#fff;border-radius:10px;padding:9px 12px;font-size:12px;line-height:1.65;font-variant-numeric:tabular-nums;pointer-events:none;max-width:calc(100% - 110px)}
 .infobox b{font-weight:650}
 .zoomctl{position:absolute;right:10px;top:10px;z-index:5;display:flex;gap:5px}
-.zoomctl button{width:30px;height:30px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(15,15,22,.8);color:#fff;font-size:15px;cursor:pointer}
+.zoomctl button{width:30px;height:30px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(12,16,26,.84);color:#fff;font-size:15px;cursor:pointer}
 .zoomctl button.wide{width:auto;padding:0 10px;font-size:12px}
-.tiles{grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
-.thumb{height:64px}.tile .meta{padding:7px 10px}
-@media(max-height:820px){.hero .big .n{font-size:30px}.kpi .n{font-size:20px}}
-.alignstrip{display:grid;grid-template-columns:auto repeat(6,1fr);gap:0;padding:10px 14px;margin-bottom:10px;align-items:center}
-.alignstrip .ah{font-weight:650;font-size:13px;padding-right:14px;border-right:1px solid var(--line);margin-right:14px;line-height:1.35}
-.alignstrip .ah small{display:block;color:var(--muted);font-weight:500;font-size:11px}
-.astat{padding:0 12px;border-right:1px solid var(--line)}.astat:last-child{border-right:0}
-.astat .l{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap}
-.astat .v{font-size:16px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
-.astat .d{font-size:11px;color:var(--muted);white-space:nowrap}
-
-.wtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.wtile{border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;background:var(--panel);text-align:left;padding:0;color:var(--ink)}
-.wtile:hover{border-color:var(--accent)}
-.wthumb{height:92px;background:#1a1a20;position:relative;overflow:hidden}
-.wthumb img{width:100%;height:100%;object-fit:cover;display:block}
-.wthumb .dev{position:absolute;left:6px;top:6px;background:rgba(15,15,22,.85);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px}
-.wthumb .noimg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9CA3AF;font-size:12px;font-weight:600;background:var(--stage)}
-.wtile .meta{padding:6px 9px;font-size:11.5px;line-height:1.45}.wtile .meta b{font-size:12px}
-.wtile .meta div{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.linkrow{display:grid;grid-template-columns:86px 1fr 168px;gap:8px;align-items:center;font-size:11.5px;margin:5px 0}
-.linkrow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
-.linkbar{height:8px;background:var(--stage);border-radius:999px;position:relative}
-.linkbar i{position:absolute;left:0;top:0;height:8px;border-radius:999px;background:#2563EB}
-.linkrow .vl{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.scatlegend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:4px}
-.scatlegend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
-.row>*,.hero>*,.grid3>*{min-width:0}.panel{min-width:0}
-.scatlegend span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:118px}
-td:first-child,th:first-child{max-width:150px;overflow:hidden;text-overflow:ellipsis}
-.wtile .meta b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.q .t span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.q .d{display:block;overflow:hidden;text-overflow:ellipsis}
-.linkrow{grid-template-columns:78px minmax(30px,1fr) 158px}
-h3,.note{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-canvas.chart{cursor:pointer}
-#view-records td,#view-records th{padding:5px 10px;text-align:left}
-
-/* ===== v5 responsive / overflow ===== */
-*,*::before,*::after{min-width:0}
-.main{min-width:0}.view,.panel,.hero,.row,.row3,.kpis,.tiles,.wtiles,.grid3{min-width:0}
-.hero{grid-template-columns:1.35fr 1.35fr repeat(4,minmax(0,1fr))}
-.ov-row1{grid-template-columns:minmax(0,1.55fr) minmax(0,1.05fr) minmax(0,.95fr)}
-.ov-row2{grid-template-columns:minmax(0,1.55fr) minmax(0,1.35fr) minmax(0,1fr)}
-.an-row1{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);flex:.85}
-.an-row2{grid-template-columns:repeat(4,minmax(0,1fr))}
-.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}
-.tiles,.wtiles{grid-template-columns:repeat(4,minmax(0,1fr))}
-.grid3{grid-template-columns:minmax(0,280px) minmax(0,1fr) minmax(0,280px)}
-.panel{overflow:hidden}
-.panel.scrollbox{overflow-y:auto;overflow-x:hidden}
-.note{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.4}
-h3{white-space:normal;line-height:1.3}
-.kpi .l{white-space:normal;line-height:1.3}
-.kpi .d{line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.kpi .n{white-space:nowrap}
-.fl{gap:8px}.fl>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fl .v{white-space:nowrap;flex:0 0 auto}
-.insight>span:last-child{min-width:0;overflow-wrap:anywhere}
-.linkrow{grid-template-columns:74px minmax(24px,1fr) minmax(0,auto)}
-.linkrow .vl{font-size:11px}
-.wtile .meta div{white-space:nowrap}
-table{table-layout:auto}
-td,th{overflow:hidden;text-overflow:ellipsis}
+.noimage{min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--stage);border-radius:12px;color:var(--muted);text-align:center;padding:24px}
+.noimage b{color:var(--ink);font-size:15px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.kv span{color:var(--muted)}.kv b{font-variant-numeric:tabular-nums;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+.empty{border:1.5px dashed var(--line-strong);border-radius:16px;padding:52px 24px;text-align:center;color:var(--muted);background:var(--panel)}
+.empty b{color:var(--ink);font-size:16px;display:block;margin-bottom:8px}
+.empty p{margin:6px auto;max-width:560px;line-height:1.65;font-size:13px}
+body.drag .empty,body.drag .main{outline:2px dashed var(--accent);outline-offset:-8px}
+.scrollx{overflow-x:auto}.scrollbox{overflow-y:auto}
+.pager{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:12.5px;color:var(--muted)}
 #view-records table{min-width:860px}
-.top{min-width:0}.ctl{flex-wrap:nowrap}
-.btn{white-space:nowrap}
-.filters{overflow-x:auto;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}
-.filters .f{flex:0 1 auto}.filters input,.filters select{max-width:100%}
-.scatlegend{gap:6px 10px}
-.sum .s{overflow-wrap:anywhere}
-.kv b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.q .d{white-space:normal}
-.infobox{max-width:calc(100% - 90px)}
-@media(max-width:1500px){.side{width:198px;flex-basis:198px}}
-@media(max-width:1380px){
- .an-row1{grid-template-columns:minmax(0,1fr)}
- .hero{grid-template-columns:repeat(3,minmax(0,1fr))}
- .hero .big .n{font-size:27px}
- .hero .kpi{padding:9px 12px}.hero .kpi .n{font-size:19px;margin:2px 0}
- .panel{padding:12px 14px}
- .ov-row1{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.9fr)}
- .an-row2{grid-template-columns:repeat(2,minmax(0,1fr))}
+#view-records td,#view-records th{padding:6px 10px;text-align:left}
+
+/* ===== Responsive Desktop & Compact Viewports ===== */
+@media(max-width:1440px){
+ .side{width:194px;flex-basis:194px}
+ .hero .big .n{font-size:29px}
+ .kpi .n{font-size:23px}
+ .alignstrip{grid-template-columns:144px repeat(6,minmax(0,1fr))}
+}
+@media(max-width:1360px){
+ .top .sub{display:none}
+ .hero{grid-template-columns:1.32fr 1.32fr repeat(4,minmax(0,1fr));gap:8px}
+ .hero .kpi{padding:10px 11px}
+ .hero .big .n{font-size:26px}
+ .kpi .n{font-size:20px}
+ .kpi .d{font-size:11px}
 }
 @media(max-width:1180px){
+ .hero{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .alignstrip{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .alignstrip .ah{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--line);padding:0 0 8px;margin:0}
+ .astat{border-right:0;padding:4px 0}
+ .an-row2,.an-row3,.an-row4{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:1120px){
  .side{width:64px;flex-basis:64px;padding:16px 10px}
  .brand span,.sec,.nav span,.sum{display:none}
  .nav{justify-content:center;padding:9px 0}.brand{justify-content:center}
- .ov-row1,.ov-row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
- .ov-row1>.panel:last-child,.ov-row2>.panel:last-child{grid-column:1/-1}
- .grid3{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+ .ov-main,.ov-2col,.ov-2col-rev,.ov-2col-eq,.ov-2col-bal,.an-row1{grid-template-columns:minmax(0,1fr)}
+ .wtiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid3{grid-template-columns:minmax(0,240px) minmax(0,1fr)}
  .grid3>.panel:last-child{grid-column:1/-1}
- html,body{height:auto;overflow:auto}
- .main{overflow:visible}
- .view.on{overflow:visible;flex:none}
- .grow{flex:none}.grow>.panel{overflow:hidden}
- .stage{min-height:420px}
 }
-@media(max-width:900px){
+@media(max-width:820px){
+ .main{padding:12px 14px 28px}
  .hero{grid-template-columns:repeat(2,minmax(0,1fr))}
- .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
- .an-row1{grid-template-columns:minmax(0,1fr)}
- .top{flex-wrap:wrap}.ctl{margin-left:0;flex-wrap:wrap}
- .wtiles,.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .qcards{grid-template-columns:minmax(0,1fr)}
+ .an-row2,.an-row3,.an-row4,.grid3{grid-template-columns:minmax(0,1fr)}
+ .wtiles{grid-template-columns:minmax(0,1fr)}
+ .top{flex-wrap:wrap}.ctl{margin-left:0}
+ .fmeta{display:none}
 }
-@media(max-width:640px){
- body{flex-direction:column}
- .side{width:100%;flex:0 0 auto;flex-direction:row;align-items:center;padding:10px 12px;gap:10px}
- .brand{margin:0}.brand span{display:block;font-size:14px}
- #nav{display:flex;gap:4px;overflow-x:auto;margin-left:auto}
- .nav{width:auto;padding:8px 10px;margin:0}
- .main{padding:10px}
- .hero{grid-template-columns:repeat(2,minmax(0,1fr))}
- .hero .big .n{font-size:28px}
- .ov-row1,.ov-row2,.an-row2{grid-template-columns:minmax(0,1fr)}
- .grid3{grid-template-columns:minmax(0,1fr)}
- .stage{min-height:320px}
- .filters{flex-wrap:wrap;overflow:visible}
- h1{font-size:15px}
-}
-@media(max-width:900px){.dlsub{display:none}table{font-size:11px}td,th{padding:4px 3px}}
-
-.rectwrap{position:relative}
-.rectwrap canvas{width:100%;display:block;cursor:pointer}
-.rectlegend{display:flex;gap:8px 12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:2px}
-.rectlegend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
-.rectfoot{font-size:11.5px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.devbuckets{margin-top:5px;display:grid;gap:3px}
-.devbucket{white-space:nowrap;display:grid;grid-template-columns:74px minmax(0,1fr) 74px;gap:7px;align-items:center;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
-.devbucket .bar{height:7px;background:var(--stage);border-radius:99px;overflow:hidden}
-.devbucket .bar i{display:block;height:100%;border-radius:99px;background:#2563EB}
-.devbucket.hot .bar i{background:#DC2626}
-.devbucket b{color:var(--ink);font-weight:600;text-align:right;white-space:nowrap}
-.recttip{position:absolute;z-index:6;pointer-events:none;background:rgba(15,15,22,.92);color:#fff;border-radius:9px;padding:7px 10px;font-size:11.5px;line-height:1.55;font-variant-numeric:tabular-nums;display:none;max-width:240px}
-
-/* ===== advanced analytics ===== */
-.an-row1{flex:.62}.an-row2{flex:1}.an-row3{grid-template-columns:repeat(4,minmax(0,1fr));flex:1.05}
-.corrrow{display:grid;grid-template-columns:104px minmax(0,1fr) 44px;gap:7px;align-items:center;font-size:11px;margin:4px 0;color:var(--muted)}
-.corrrow .bar{height:8px;background:var(--stage);border-radius:99px;position:relative;overflow:hidden}
-.corrrow .bar i{position:absolute;top:0;height:100%;border-radius:99px}
-.corrrow b{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
-.insight.clickable{cursor:pointer;border-radius:8px;padding-left:4px;padding-right:4px}
-.insight.clickable:hover{background:var(--stage)}
-.riskrow{display:grid;grid-template-columns:76px minmax(0,1fr) 40px;gap:7px;align-items:center;font-size:11px;margin:4px 0}
-.riskrow .bar{height:8px;background:var(--stage);border-radius:99px;overflow:hidden}
-.riskrow .bar i{display:block;height:100%;border-radius:99px;background:#DC2626}
-.riskrow b{text-align:right;font-variant-numeric:tabular-nums}
-.mini{font-size:11px;color:var(--muted);line-height:1.55}
-.mini b{color:var(--ink)}
-@media(max-width:1380px){.an-row3{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.an-row3{grid-template-columns:minmax(0,1fr)}}
-
-/* ===== premium polish ===== */
-:root{--bg:#F3F4F7;--panel:#FFFFFF;--ink:#14161D;--muted:#7A7F8F;--line:#E7E9EF;--bar:#DCE3F0;--stage:#EEF0F5;--shadow:0 1px 2px rgba(16,18,30,.04),0 4px 16px rgba(16,18,30,.03)}
-body{font-size:13.5px;-webkit-font-smoothing:antialiased}
-.main{padding:18px 22px 20px}
-.top{margin-bottom:12px}
-h1{font-size:19px;letter-spacing:-.02em}
-.sub{font-size:12px;margin-top:3px}
-.panel{border-radius:14px;padding:15px 17px;border-color:var(--line);box-shadow:var(--shadow)}
-.panel h3{font-size:13px;font-weight:650;letter-spacing:-.01em;margin-bottom:2px}
-.note{font-size:11.5px;color:var(--muted);margin-bottom:9px}
-.hero,.row,.row3{gap:14px}
-.hero{margin-bottom:14px}.row{margin-bottom:14px}
-.filters{background:transparent;border:0;box-shadow:none;padding:0;margin-bottom:12px}
-.filters input,.filters select{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:12.5px}
-.btn{border-radius:9px;padding:7px 12px;font-size:12.5px}
-.kpi .l{font-size:10.5px;font-weight:650;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
-.kpi .n{font-size:25px;font-weight:680;letter-spacing:-.03em;margin:6px 0 4px}
-.hero .big .n{font-size:34px}
-.kpi .d{font-size:11.5px;color:var(--muted);line-height:1.5}
-.fstep{margin:7px 0!important}
-.fl{font-size:12px;margin-bottom:4px}
-.track{height:6px!important;background:var(--stage)}
-.fill{height:6px!important}
-.devbucket{font-size:11px}
-.devbucket .bar{height:6px}
-.scatlegend{font-size:10.5px;gap:5px 9px;margin-top:7px}
-.wtile{border-radius:11px;border-color:var(--line)}
-.wthumb{height:96px}
-.wtile .meta{padding:8px 10px}
-.wtile .meta b{font-size:11.5px;letter-spacing:.01em}
-.insight{padding:9px 6px;border-bottom:1px solid var(--line);font-size:12.5px;line-height:1.55}
-.insight:last-child{border-bottom:0}
-.ic{width:20px;height:20px;border-radius:6px;font-size:11px}
-.rectlegend{font-size:10.5px;margin-top:6px}
-.rectfoot{font-size:11px;margin-top:5px}
-.side{padding:20px 14px}
-.nav{padding:9px 11px;font-size:13px;border-radius:8px}
-.sum{border-radius:12px;padding:13px}
-table{font-size:12px}
-th{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase}
-td,th{padding:6px 5px}
-
-/* ===== qcfix2: no clipping, cleaner clouds/tiles/scatter ===== */
-.funnelpanel{display:flex;flex-direction:column;min-height:0}
-.fsteps{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:2px}
-.fstep{margin:0!important}
-.fl{font-size:11.5px;margin-bottom:3px;line-height:1.25}
-.track{height:5px!important}.fill{height:5px!important}
-.rectfoot{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.4;min-height:15px}
-.devbuckets{gap:2px;margin-top:3px}
-.devbucket{font-size:10px;grid-template-columns:66px minmax(0,1fr) 66px}
-.devbucket .bar{height:5px}
-.scatlegend{margin-top:4px}
-.wthumb{height:100px}
-.kpi .d{line-clamp:2;-webkit-line-clamp:2}
-.ov-row1>.panel,.ov-row2>.panel{display:flex;flex-direction:column;min-height:0}
-@media(max-height:860px){.wthumb{height:84px}.hero .big .n{font-size:30px}}
-
-.ov-row1>.panel>h3,.ov-row1>.panel>.note,.ov-row2>.panel>h3,.ov-row2>.panel>.note,
-.rectlegend,.rectfoot,.scatlegend,.devbuckets,.wtiles{flex:0 0 auto}
-.ov-row1>.panel>canvas,.ov-row2>.panel>.rectwrap{flex:0 1 auto;min-height:0}
-@media(max-height:860px){
- .main{padding:10px 16px 12px}.top{margin-bottom:6px}.filters{margin-bottom:6px}
- .hero{margin-bottom:8px}.row{margin-bottom:8px}.hero,.row{gap:10px}
- .panel{padding:10px 13px}.hero .kpi{padding:8px 11px}
- .hero .big .n{font-size:26px}.kpi .n{font-size:19px;margin:2px 0}
- .note{margin-bottom:5px}
-}
-
-.ov-row1>.panel>canvas,.ov-row2>.panel>.rectwrap{flex:0 0 auto}
-@media(max-width:1380px) and (min-width:1181px){
- .hero{grid-template-columns:1.3fr 1.3fr repeat(4,minmax(0,1fr))}
- .hero .big .n{font-size:26px}.hero .kpi{padding:9px 11px}.hero .kpi .n{font-size:18px}
-}
-@media(max-width:1380px){.kpi .d{font-size:10.5px}}
-
-/* ===== chart redesign v6 ===== */
-.flow{display:flex;flex-direction:column;gap:0;flex:1;justify-content:space-between}
-.fnode{border:1px solid var(--line);border-radius:11px;padding:7px 11px;background:var(--panel)}
-.fnode .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px}
-.fnode .t b{font-size:15px;font-variant-numeric:tabular-nums}
-.fnode .s{font-size:10.5px;color:var(--muted)}
-.fsplit{display:grid;grid-template-columns:1.5fr 1fr;gap:8px}
-.farrow{text-align:center;color:var(--muted);font-size:10.5px;line-height:1.25;padding:2px 0}
-.farrow b{color:var(--ink)}
-.fnode.ok{border-color:#C7D2E4}.fnode.ng{border-color:#F3C2C2}.fnode.dl{border-color:#A7E8C3;background:linear-gradient(180deg,rgba(22,163,74,.08),var(--panel))}
-.fnode.final{border-width:1.5px}
-.trendlegend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-bottom:4px}
-.trendlegend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
-.wthumb .dev{z-index:3}
-.wthumb .dot{z-index:3!important;box-shadow:0 1px 6px rgba(0,0,0,.55)}
-.an-row4{grid-template-columns:repeat(3,minmax(0,1fr));flex:1}
-@media(max-width:1380px){.an-row4{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){.an-row4{grid-template-columns:minmax(0,1fr)}}
-.ov-row2 .wtiles{grid-template-columns:repeat(2,minmax(0,1fr))}.ov-row2 .wthumb{height:74px}
-
-/* ===== v7: page scroll allowed, no clipping, natural panel heights ===== */
-html,body{height:auto;overflow:auto}
-body{align-items:stretch}
-.side{position:sticky;top:0;height:100vh;flex:0 0 224px}
-.main{overflow:visible;min-height:100vh;padding:20px 24px 32px}
-.view.on{display:flex;flex-direction:column;gap:14px;overflow:visible;flex:none}
-.row,.row3{margin:0;align-items:start}
-.grow{flex:none}.grow>.panel{overflow:visible}
-.panel{overflow:visible;padding:16px 18px}
-.panel.scrollbox{overflow:visible}
-.hero{margin:0}
-.ov-row2{align-items:start}
-.ov-row1{align-items:start}
-.an-row1,.an-row2,.an-row3,.an-row4{align-items:start}
-.flow{gap:7px;justify-content:flex-start}
-.farrow{padding:1px 0}
-.fnode{padding:9px 12px}
-.insight{padding:10px 6px}
-.wthumb{height:112px}
-.ov-row2 .wthumb{height:104px}
-canvas.chart{max-width:100%}
-table{width:100%}
-td,th{white-space:nowrap}
-.groupwrap{overflow-x:auto}
-.mini{overflow-wrap:anywhere}
-.corrrow{grid-template-columns:118px minmax(0,1fr) 46px;margin:6px 0}
-.riskrow{margin:6px 0}
-@media(max-width:1500px){.side{flex-basis:198px}}
-@media(max-width:1180px){.side{flex-basis:64px}}
-@media(max-width:640px){.side{position:static;height:auto;flex-basis:auto}.main{padding:12px}}
-
-/* ===== v7b: overlay stage + small fixes ===== */
-.grid3{align-items:start;height:auto}
-.grid3>.panel{display:block;overflow:visible}
-.grid3 .scrollbox{max-height:calc(100vh - 230px);overflow-y:auto;overflow-x:hidden;padding-right:4px}
-.stage{height:min(66vh,620px);min-height:380px;flex:none}
-.kpi .d{line-clamp:3;-webkit-line-clamp:3}
-.fsplit{grid-template-columns:1.35fr 1fr}
-.fnode .t{white-space:nowrap}
-.fnode .t b{font-size:14px}
-@media(max-width:1180px){.stage{height:520px}.grid3 .scrollbox{max-height:420px}}
 </style></head>
 <body>
 <aside class="side">
@@ -439,23 +415,25 @@ td,th{white-space:nowrap}
  <div class="sum"><div class="l">Vision NG</div><div class="n" id="sumNg">—</div><div class="s" id="sumSub">—</div></div>
 </aside>
 <main class="main" id="main">
- <div class="top">
-  <div><h1 id="pageTitle">Overview</h1><div class="sub" data-i18n="subtitle">Matching analytics · Mark finder / Deep learning · data processed only on this machine</div></div>
-  <div class="ctl">
-   <button class="btn pri" id="pickBtn" data-i18n="pick">Select Vision_Log folder…</button>
-   <button class="btn" id="exportBtn" data-i18n="export">Export CSV</button>
-   <span class="seg" id="langSeg"><button data-lang="en">EN</button><button data-lang="ko">KR</button></span>
-   <span class="seg" id="themeSeg"><button data-theme="light" data-i18n="light">Light</button><button data-theme="dark" data-i18n="dark">Dark</button></span>
+ <div class="shell-inner">
+  <div class="top">
+   <div class="title-wrap"><h1 id="pageTitle">Overview</h1><span class="sub" data-i18n="subtitle">Matching + Align analytics · Mark finder / Deep learning · local only</span></div>
+   <div class="ctl">
+    <button class="btn pri" id="pickBtn" data-i18n="pick">Select Vision_Log folder…</button>
+    <button class="btn" id="exportBtn" data-i18n="export">Export CSV</button>
+    <span class="seg" id="langSeg"><button data-lang="en">EN</button><button data-lang="ko">KR</button></span>
+    <span class="seg" id="themeSeg"><button data-theme="light" data-i18n="light">Light</button><button data-theme="dark" data-i18n="dark">Dark</button></span>
+   </div>
   </div>
+  <input type="file" id="folderInput" webkitdirectory directory multiple hidden>
+  <div class="filters" id="filters"></div>
+  <p class="status" id="status" style="display:none"></p>
+  <section class="view" id="view-overview"></section>
+  <section class="view" id="view-analysis"></section>
+  <section class="view" id="view-overlay"></section>
+  <section class="view" id="view-records"></section>
+  <section class="view" id="view-settings"></section>
  </div>
- <input type="file" id="folderInput" webkitdirectory directory multiple hidden>
- <div class="panel filters" id="filters"></div>
- <p class="status" id="status" style="display:none"></p>
- <section class="view" id="view-overview"></section>
- <section class="view" id="view-analysis"></section>
- <section class="view" id="view-overlay"></section>
- <section class="view" id="view-records"></section>
- <section class="view" id="view-settings"></section>
 </main>
 <script>
 "use strict";
@@ -465,8 +443,8 @@ nav:["Overview","Analysis","Overlay Image","Records","Settings"],from:"From",to:
 emptyT:"No data yet",emptyP:"Click “Select Vision_Log folder…” or drag the Vision_Log folder here. Files are read and analyzed locally in your browser — nothing is uploaded, no network needed.",
 emptyP2:"Expected layout: ProcessLog/MatchingLog/<yyMMdd>[_Done]/*.csv and ImageLog_Overlay/<yyMMdd>[_Done]/ images. Plain and _Done date folders are merged.",
 loaded:(n,c,i)=>`Loaded ${n} records from ${c} CSV files · ${i} image files in tree.`,coverage:(x,y)=>`Images: ${x}/${y} cases have an image (${y?pct(x/y):"0.0"}%) — only Deep Learning cases have images`,
-kpiNg:"Vision NG → DL called",kpiTotal:"Total records",kpiRescue:"DL Success",kpiFinalOk:"Final OK (Vision + DL)",kpiManual:"Manual intervention",kpiFinal:"Final by Deep Learning",kpiDev:"Median Mark→DL deviation",
-trend:"Daily trend",trendN:"Bars: total · red: NG% · green: DL Success%",funnel:"Processing funnel",hourly:"By hour of day",hourlyN:"Bars: total · red: highest NG% hour",
+kpiNg:"Vision NG → DL",kpiTotal:"Total Records",kpiRescue:"DL Success",kpiFinalOk:"Final OK (Vision + DL)",kpiManual:"Manual & Fail",kpiFinal:"Final by Deep Learning",kpiDev:"Median Δ (Mark→DL)",
+trend:"Daily Trend",trendN:"Bars: total · red: NG% · green: DL Success%",funnel:"Processing Funnel",hourly:"By Hour of Day",hourlyN:"Bars: total · red: highest NG% hour",
 donutOut:"Outcome",donutFinal:"Final Mark Finder",byEqp:"NG by equipment",worst:"Cases to inspect",worstN:"Manual and largest deviation — click to open Overlay",viewAll:"View all →",
 noImg:"No image found",noImgCase:"No image for this case",noImgWhy:"Only Deep Learning cases have images on this machine. If this case should have one, check the image folders in the selected Vision_Log tree.",
 queue:"Priority queue",queueN:"Manual first, then DL no result, then largest deviation",noImageTag:"No image",detail:"Record detail",fit:"Fit",zoom:"Zoom 2×",prev:"← Prev",next:"Next →",
@@ -479,7 +457,7 @@ nav:["개요","분석","오버레이 이미지","기록","설정"],from:"시작�
 emptyT:"데이터 없음",emptyP:"“Vision_Log 폴더 선택…”을 누르거나 폴더를 여기에 끌어다 놓으세요. 파일은 브라우저에서 로컬로만 분석되며 업로드되지 않습니다.",
 emptyP2:"예상 구조: ProcessLog/MatchingLog/<yyMMdd>[_Done]/*.csv, ImageLog_Overlay/<yyMMdd>[_Done]/ 이미지. 일반/_Done 폴더는 자동 병합됩니다.",
 loaded:(n,c,i)=>`CSV ${c}개에서 ${n}건 로드 · 이미지 파일 ${i}개.`,coverage:(x,y)=>`이미지: ${x}/${y}건 (${y?pct(x/y):"0.0"}%) — Deep Learning 케이스만 이미지 있음`,
-kpiNg:"Vision NG → DL 호출",kpiTotal:"전체 기록",kpiRescue:"DL Success",kpiFinalOk:"Final OK (Vision + DL)",kpiManual:"Manual 개입",kpiFinal:"Deep Learning 확정",kpiDev:"Mark→DL 편차 중앙값",
+kpiNg:"Vision NG → DL",kpiTotal:"전체 기록",kpiRescue:"DL Success",kpiFinalOk:"Final OK (Vision + DL)",kpiManual:"Manual · 실패",kpiFinal:"Deep Learning 확정",kpiDev:"편차 중앙값 (Mark→DL)",
 trend:"일별 추세",trendN:"막대: 전체 · 빨강: NG% · 초록: DL Success%",funnel:"처리 퍼널",hourly:"시간대별",hourlyN:"막대: 전체 · 빨강: NG% 최고 시간",
 donutOut:"결과",donutFinal:"Final Mark Finder",byEqp:"장비별 NG",worst:"확인할 케이스",worstN:"Manual 및 편차 큰 순 — 클릭하면 오버레이 열림",viewAll:"전체 보기 →",
 noImg:"이미지 없음",noImgCase:"이 케이스는 이미지가 없습니다",noImgWhy:"이 컴퓨터에는 Deep Learning 케이스만 이미지가 있습니다. 있어야 한다면 선택한 Vision_Log의 이미지 폴더를 확인하세요.",
@@ -503,14 +481,17 @@ const dayKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const median=a=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y);return s[Math.floor(s.length/2)]};
 const quantile=(a,q)=>{if(!a.length)return 0;const s=[...a].sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(q*s.length))]};
 const dist=(x1,y1,x2,y2)=>Math.hypot(x1-x2,y1-y2);
-/* DL Success color scale: <50% red, gradient 50→100%, near 100% green */
-const dlColor=r=>r<0.5?"#DC2626":`hsl(${Math.round((r-0.5)/0.5*142)} 72% 38%)`;
-const dlBg=r=>r<0.5?"rgba(220,38,38,.10)":`hsl(${Math.round((r-0.5)/0.5*142)} 72% 38% / .12)`;
+/* DL Success color scale: <50% red, smooth gradient 50→100%, near 100% emerald green */
+const dlColor=r=>{const dk=theme==="dark";if(r<0.5)return dk?"#F87171":"#DC2626";return `hsl(${Math.round((r-0.5)/0.5*142)} ${dk?74:72}% ${dk?48:37}%)`};
+const dlBg=r=>{const dk=theme==="dark";if(r<0.5)return dk?"rgba(248,113,113,.13)":"rgba(220,38,38,.09)";return `hsl(${Math.round((r-0.5)/0.5*142)} ${dk?74:72}% ${dk?48:37}% / ${dk?.14:.10})`};
+/* Final OK quality green */
+const finalOkColor=()=>theme==="dark"?"#22C55E":"#15803D";
+const finalOkBg=()=>theme==="dark"?"rgba(34,197,94,.14)":"rgba(22,163,74,.10)";
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const sd=a=>{const m=avg(a);return Math.sqrt(avg(a.map(x=>(x-m)*(x-m))))};
 const dlCell=(rate,sub)=>`<span class="dlcell" style="color:${dlColor(rate)}">${pct(rate)}</span>${sub?` <span class="dlsub" style="color:var(--muted)">${sub}</span>`:""}`;
 
-let records=[], images=[], filtered=[], csvCount=0, view="overview", alignRows=[];
+let records=[], images=[], filtered=[], filteredAlign=[], csvCount=0, view="overview", alignRows=[];
 let filters={from:"",to:"",eqp:"",proc:"",markpos:"",final:"",outcome:"",model:"",q:""};
 let selQueue=0, zoom=false, scatZoom=1, recPage=0, recSort={key:"dt",dir:1};
 const PAGE=50;
@@ -659,6 +640,10 @@ function buildFilters(){
  const act=id=>filters[id]?" act":"";
  const sel=(id,label,vals)=>`<span class="f"><select id="f-${id}" class="${act(id)}" title="${label}"><option value="">${label}: ${L.all}</option>${vals.map(v=>`<option value="${esc(v)}" ${filters[id]===v?"selected":""}>${esc(shortMp(v))}</option>`).join("")}</select></span>`;
  const nAct=["from","to","eqp","proc","markpos","final","outcome","model","q"].filter(id=>filters[id]).length;
+ const meta=records.length?`<span class="fmeta">
+  <span class="chip">${fmt(filtered.length)}${filtered.length!==records.length?" / "+fmt(records.length):""} ${tr("rows","건")}</span>
+  ${alignRows.length?`<span class="chip blue"><i style="background:var(--accent)"></i>Align ${fmt(filteredAlign.length)}</span>`:""}
+ </span>`:"";
  F.innerHTML=
   `<span class="f"><input type="date" id="f-from" class="${act("from")}" title="${L.from}" value="${filters.from}"></span>
    <span style="color:var(--muted)">→</span>
@@ -668,14 +653,19 @@ function buildFilters(){
   (advOpen?`<span class="fsep"></span>`+
    `<span class="f"><select id="f-outcome" class="${act("outcome")}" title="${L.outcome}"><option value="">${L.outcome}: ${L.all}</option>${Object.keys(L.outcomes).map(k=>`<option value="${k}" ${filters.outcome===k?"selected":""}>${L.outcomes[k]}</option>`).join("")}</select></span>`+
    sel("model",L.model,uniq(records,"model"))+sel("eqp",L.eqp,uniq(records,"eqp"))+sel("proc",L.proc,uniq(records,"proc"))+sel("final",L.final,uniq(records,"final")):"")+
-  `<span class="f"><input id="f-q" class="${act("q")}" value="${esc(filters.q)}" placeholder="${L.search}" style="width:130px"></span>
-   <button class="btn" id="f-adv" title="More filters" style="padding:5px 9px">${advOpen?"▾":"⋯"}</button>`+
-  (nAct?`<span class="fbadge">${nAct}</span><button class="btn" id="f-reset">✕</button>`:"");
+  `<span class="f"><input id="f-q" class="${act("q")}" value="${esc(filters.q)}" placeholder="${L.search}" style="width:138px"></span>
+   <button class="btn" id="f-adv" title="${tr("More filters","추가 필터")}" style="padding:5px 9px">${advOpen?"▾":"⋯"}</button>`+
+  (nAct?`<span class="fbadge">${nAct}</span><button class="btn" id="f-reset" title="${L.reset}">✕</button>`:"")+
+  meta;
  for(const id of ["from","to","eqp","proc","markpos","final","outcome","model","q"]){
-  const el=$("#f-"+id);if(el)el.addEventListener("input",e=>{filters[id]=e.target.value;buildFilters();applyFilters()});
+  const el=$("#f-"+id);if(el)el.addEventListener("input",e=>{
+   const pos=e.target.selectionStart;
+   filters[id]=e.target.value;applyFilters();
+   if(id==="q"){const qel=$("#f-q");if(qel){qel.focus();if(pos!=null)qel.setSelectionRange(pos,pos)}}
+  });
  }
  $("#f-adv").onclick=()=>{advOpen=!advOpen;buildFilters();render()};
- const rs=$("#f-reset");if(rs)rs.onclick=()=>{filters={from:"",to:"",eqp:"",proc:"",markpos:"",final:"",outcome:"",model:"",q:""};buildFilters();applyFilters()};
+ const rs=$("#f-reset");if(rs)rs.onclick=()=>{filters={from:"",to:"",eqp:"",proc:"",markpos:"",final:"",outcome:"",model:"",q:""};applyFilters()};
 }
 function applyFilters(){
  const q=filters.q.toLowerCase();
@@ -687,7 +677,13 @@ function applyFilters(){
    (!filters.outcome||r.outcome===filters.outcome)&&(!filters.model||r.model===filters.model)&&
    (!q||r.cell.toLowerCase().includes(q)||r.ppid.toLowerCase().includes(q));
  });
- selQueue=0;recPage=0;render();
+ filteredAlign=alignRows.filter(a=>{
+  const dk=dayKey(a.dt);
+  return (!filters.from||dk>=filters.from)&&(!filters.to||dk<=filters.to)&&
+   (!filters.eqp||!a.eqp||a.eqp===filters.eqp)&&(!filters.proc||!a.proc||a.proc===filters.proc)&&
+   (!q||a.cell.toLowerCase().includes(q));
+ });
+ selQueue=0;recPage=0;buildFilters();render();
 }
 function stats(rs){
  const n=rs.length,ng=rs.filter(r=>r.dlReq).length,
@@ -713,9 +709,14 @@ function queue(rs){
 /* ---------- charts ---------- */
 const cssVar=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
 function setupCanvas(cv,h){
- const w=(cv.style.width?parseInt(cv.style.width):cv.parentElement.clientWidth-36),dpr=window.devicePixelRatio||1;
- cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+"px";
- const ctx=cv.getContext("2d");ctx.scale(dpr,dpr);return {ctx,w,h};
+ const pe=cv.parentElement;
+ const cs=pe?getComputedStyle(pe):null;
+ const padH=cs?(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0):0;
+ const rectW=cv.getBoundingClientRect().width;
+ const w=Math.max(180,Math.floor(cv.style.width?parseInt(cv.style.width):(rectW>40?rectW:(pe?pe.clientWidth-padH:400))));
+ const dpr=window.devicePixelRatio||1;
+ cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);cv.style.height=h+"px";
+ const ctx=cv.getContext("2d");ctx.setTransform(dpr,0,0,dpr,0,0);return {ctx,w,h};
 }
 function rr(ctx,x,y,w,h,r){r=Math.min(r,w/2,h);ctx.beginPath();ctx.moveTo(x,y+h);ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);ctx.lineTo(x+w,y+h);ctx.closePath()}
 function smoothLine(ctx,pts,color,width){
@@ -786,7 +787,7 @@ function render(){
  VIEWS.forEach(v=>$("#view-"+v).classList.toggle("on",v===view));
  const s=stats(filtered);
  $("#sumNg").textContent=filtered.length?pct2(s.ngRate):"—";
- $("#sumSub").innerHTML=filtered.length?`${fmt(s.ng)} NG · DL Success <b style="color:${dlColor(s.rescueRate)}">${pct(s.rescueRate)}</b><br>Final OK <b style="color:${dlColor(s.finalOkRate)}">${pct(s.finalOkRate)}</b>`:"—";
+ $("#sumSub").innerHTML=filtered.length?`${fmt(s.ng)} NG · DL Success <b style="color:${dlColor(s.rescueRate)}">${pct(s.rescueRate)}</b><br>Final OK <b style="color:${finalOkColor()}">${pct(s.finalOkRate)}</b>`:"—";
  if(view==="overview")renderOverview(s);
  else if(view==="analysis")renderAnalysis(s);
  else if(view==="overlay")renderOverlay();
@@ -801,14 +802,16 @@ function deltaPill(rs,fn,goodWhenDown){
  return `<span class="pill"><b class="${good?"up":"down"}">${d>0?"▲":"▼"} ${Math.abs(d).toFixed(1)}%</b></span>`;
 }
 
-/* ===== advanced analytics (real computations) ===== */
+/* ===== advanced analytics (real computations — Matching + Align joined) ===== */
 function wilson(k,n){if(!n)return[0,0];const z=1.96,p=k/n,d=1+z*z/n;
  const c=(p+z*z/(2*n))/d,m=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;
  return[Math.max(0,c-m),Math.min(1,c+m)]}
 function ranks(a){const s=a.map((v,i)=>[v,i]).sort((x,y)=>x[0]-y[0]);const r=new Array(a.length);
  s.forEach((x,i)=>r[x[1]]=i);return r}
 const spearman=(xs,ys)=>pearson(ranks(xs),ranks(ys));
+
 function advanced(s){
+ const aRows=filteredAlign.length?filteredAlign:alignRows;
  const visionOnly=s.n?s.ok/s.n:0;
  const uplift=s.finalOkRate-visionOnly;
  const ci=wilson(s.rescued,s.ng);
@@ -816,51 +819,75 @@ function advanced(s){
  const devTotal=rescuedDevs.reduce((a,b)=>a+b,0);
  // CellID join Align <-> Matching
  const cellAgg={};
- for(const r of filtered){const c=cellAgg[r.cell]=cellAgg[r.cell]||{n:0,ng:0,dev:0,devN:0};
-  c.n++;if(r.dlReq)c.ng++;if(r.devDL){c.dev+=r.devDL;c.devN++}}
- const joined=alignRows.filter(a=>cellAgg[a.cell]).map(a=>{
+ for(const r of filtered){
+  if(!r.cell)continue;
+  const c=cellAgg[r.cell]=cellAgg[r.cell]||{n:0,ng:0,dev:0,devN:0};
+  c.n++;if(r.dlReq)c.ng++;if(r.devDL){c.dev+=r.devDL;c.devN++}
+ }
+ const alignByCell=new Map();
+ for(const a of aRows){if(a.cell&&!alignByCell.has(a.cell))alignByCell.set(a.cell,a)}
+ const joined=aRows.filter(a=>a.cell&&cellAgg[a.cell]).map(a=>{
   const c=cellAgg[a.cell];
   const scores=a.cams.map(x=>x.score).filter(x=>x>0);
-  const near=a.lens.filter(l=>Math.abs(l.value-l.spec)>l.tor*0.8).length;
+  const near=a.lens.filter(l=>l.tor>0&&Math.abs(l.value-l.spec)>l.tor*0.8).length;
   return {cell:a.cell,ngAny:c.ng>0?1:0,ngRate:c.n?c.ng/c.n:0,
    dev:c.devN?c.dev/c.devN:0,score:scores.length?avg(scores):null,
    scoreMin:scores.length?Math.min(...scores):null,
-   revMag:Math.hypot(a.revx,a.revy),revT:Math.abs(a.revt),ptime:a.ptime,near}});
+   revMag:Math.hypot(a.revx,a.revy),revT:Math.abs(a.revt),
+   voxMag:Math.hypot(a.vox,a.voy),ptime:a.ptime,retry:a.retry,near};
+ });
  const corrFeat=(key,target)=>{
-  const rows=joined.filter(j=>j[key]!==null&&j[key]!==undefined);
+  const rows=joined.filter(j=>j[key]!==null&&j[key]!==undefined&&isFinite(j[key]));
   if(rows.length<10)return null;
   return {r:pearson(rows.map(j=>j[key]),rows.map(j=>j[target])),
-          rho:spearman(rows.map(j=>j[key]),rows.map(j=>j[target])),n:rows.length}};
+          rho:spearman(rows.map(j=>j[key]),rows.map(j=>j[target])),n:rows.length};
+ };
  const corrs=[
-  [tr("Align score","Align 점수"),corrFeat("score","ngAny")],
+  [tr("Align avg score","Align 평균 점수"),corrFeat("score","ngAny")],
   [tr("Min cam score","최소 캠 점수"),corrFeat("scoreMin","ngAny")],
-  ["|Rev|",corrFeat("revMag","ngAny")],
+  ["|Rev| (X,Y)",corrFeat("revMag","ngAny")],
   ["|Rev_T|",corrFeat("revT","ngAny")],
   ["ProcessTime",corrFeat("ptime","ngAny")],
-  [tr("Length near-boundary","길이 경계 근접"),corrFeat("near","ngAny")],
-  [tr("Align score → deviation","Align 점수 → 편차"),corrFeat("score","dev")],
-  ["|Rev| → deviation",corrFeat("revMag","dev")]];
+  [tr("Length near-tol","길이 공차 근접"),corrFeat("near","ngAny")],
+  [tr("Score → DL dev","점수 → DL 편차"),corrFeat("score","dev")],
+  [tr("|Rev| → DL dev","|Rev| → DL 편차"),corrFeat("revMag","dev")]
+ ];
  const quartile=(key)=>{
-  const rows=joined.filter(j=>j[key]!==null).sort((a,b)=>a[key]-b[key]);
+  const rows=joined.filter(j=>j[key]!==null&&isFinite(j[key])).sort((a,b)=>a[key]-b[key]);
   if(rows.length<20)return null;
-  const q1=rows.slice(0,rows.length/4),q4=rows.slice(rows.length*3/4);
-  return {q1:avg(q1.map(j=>j.ngAny)),q4:avg(q4.map(j=>j.ngAny))}};
- // composite risk per MarkPos
+  const k=Math.max(5,Math.floor(rows.length/4));
+  const q1=rows.slice(0,k),q4=rows.slice(rows.length-k);
+  return {q1:avg(q1.map(j=>j.ngAny)),q4:avg(q4.map(j=>j.ngAny)),n1:q1.length,n4:q4.length};
+ };
+ // per-MarkPos Align CamPos stats + Matching composite risk
  const mpNames=uniq(filtered,"markpos");
- const camScore={};
- for(const a of alignRows)for(const c of a.cams){if(c.score>0)(camScore[c.name]=camScore[c.name]||[]).push(c.score)}
+ const camMap={};
+ for(const a of aRows)for(const c of a.cams){
+  if(!c.name)continue;
+  const g=camMap[c.name]=camMap[c.name]||{scores:[],specs:[],cross:[]};
+  if(c.score>0)g.scores.push(c.score);
+  if(c.spec>0)g.specs.push(c.spec);
+  if(c.cross)g.cross.push(c.cross);
+ }
  const mpStats=mpNames.map(nm=>{
   const rs=filtered.filter(r=>r.markpos===nm),x=stats(rs);
   const out=rs.filter(r=>(r.devDL||0)>100).length;
-  const sc=camScore[nm]?avg(camScore[nm]):null;
-  return {nm,x,out,outRate:x.ng?out/x.ng:0,score:sc}});
+  const cm=camMap[nm];
+  const sc=cm&&cm.scores.length?avg(cm.scores):null;
+  const scMin=cm&&cm.scores.length?Math.min(...cm.scores):null;
+  const spec=cm&&cm.specs.length?avg(cm.specs):null;
+  return {nm,x,out,outRate:x.ng?out/x.ng:0,score:sc,scoreMin:scMin,spec};
+ });
  const norm01=(v,arr)=>{const mx=Math.max(...arr,1e-9);return v/mx};
  mpStats.forEach(m=>{
   m.risk=100*(0.4*norm01(m.x.ngRate,mpStats.map(z=>z.x.ngRate))
    +0.25*norm01(m.outRate,mpStats.map(z=>z.outRate))
    +0.2*(m.x.ng?1-m.x.rescueRate:0)
-   +0.15*(m.score!==null?Math.max(0,Math.min(1,(1-m.score)/0.15)):0));});
+   +0.15*(m.score!==null?Math.max(0,Math.min(1,(1-m.score)/0.15)):0));
+ });
  const risk=[...mpStats].sort((a,b)=>b.risk-a.risk);
+ const scoredMp=mpStats.filter(m=>m.score!==null&&m.x.n>0);
+ const scoreNgCorr=scoredMp.length>=3?pearson(scoredMp.map(m=>m.score),scoredMp.map(m=>m.x.ngRate)):null;
  // SPC p-chart daily
  const days={};for(const r of filtered){const k=dayKey(r.dt);(days[k]=days[k]||[]).push(r)}
  const dkeys=Object.keys(days).sort();
@@ -873,117 +900,137 @@ function advanced(s){
  const zOut=devs.filter(d=>ds&&Math.abs(d-dm)/ds>3).length;
  const q1d=quantile(devs,.25),q3d=quantile(devs,.75),iqr=q3d-q1d;
  const iqrOut=devs.filter(d=>d>q3d+1.5*iqr).length;
+ const gt100=devs.filter(d=>d>100).length;
  // shift first vs second half
  const half=Math.floor(filtered.length/2);
  const shift=filtered.length>100?stats(filtered.slice(half)).ngRate-stats(filtered.slice(0,half)).ngRate:0;
  // hour pattern
  const hours=Array.from({length:24},(_,hh)=>{
   const rs=filtered.filter(r=>r.dt.getHours()===hh);return {hh,x:stats(rs)}});
- const peakHour=[...hours].filter(o=>o.x.n>=30).sort((a,b)=>b.x.ngRate-a.x.ngRate)[0];
+ const peakHour=[...hours].filter(o=>o.x.n>=20).sort((a,b)=>b.x.ngRate-a.x.ngRate)[0]||[...hours].filter(o=>o.x.n>0).sort((a,b)=>b.x.ngRate-a.x.ngRate)[0];
  // score bins vs NG (joined cells)
  const bins=[[0,.9,"<0.90"],[.9,.95,"0.90–.95"],[.95,.99,"0.95–.99"],[.99,2,"≥0.99"]]
   .map(([a,b,lb])=>{const rows=joined.filter(j=>j.scoreMin!==null&&j.scoreMin>=a&&j.scoreMin<b);
    return {lb,n:rows.length,ngRate:rows.length?avg(rows.map(j=>j.ngAny)):null}});
- return {visionOnly,uplift,ci,devTotal,joined,corrs,
-  qRev:quartile("revMag"),qScore:quartile("scoreMin"),
-  risk,spc,zOut,iqrOut,shift,hours,peakHour,bins};
+ // model & equipment benchmarks
+ const modelBench=uniq(filtered,"model").map(v=>{const x=stats(filtered.filter(r=>r.model===v));return {v,x,ci:wilson(x.rescued,x.ng)}})
+  .sort((a,b)=>b.x.n-a.x.n);
+ const eqpBench=uniq(filtered,"eqp").map(v=>({v,x:stats(filtered.filter(r=>r.eqp===v))}))
+  .sort((a,b)=>b.x.n-a.x.n);
+ // unique matching cells
+ const matchCellCount=Object.keys(cellAgg).length;
+ return {visionOnly,uplift,ci,devTotal,joined,alignByCell,matchCellCount,corrs,scoreNgCorr,
+  qRev:quartile("revMag"),qScore:quartile("scoreMin"),qPtime:quartile("ptime"),
+  risk,spc,zOut,iqrOut,gt100,shift,hours,peakHour,bins,modelBench,eqpBench};
 }
+
 function rankedInsights(s,adv){
- const out=[];const push=(sev,bad,html,act)=>out.push({sev,bad,html,act:act||""});
- push(90,false,tr(`DL rescued <b>${fmt(s.rescued)}</b> NG cases — Final OK uplift <b>+${(adv.uplift*100).toFixed(2)} pp</b> vs Vision-only (${pct(adv.visionOnly)} → ${pct(s.finalOkRate)}), ≈<b>${fmt(s.rescued)}</b> manual interventions avoided`,
-  `DL이 NG <b>${fmt(s.rescued)}</b>건 구제 — Final OK <b>+${(adv.uplift*100).toFixed(2)} pp</b> (Vision만 ${pct(adv.visionOnly)} → ${pct(s.finalOkRate)}), Manual 약 <b>${fmt(s.rescued)}</b>건 회피`),"outcome=rescued");
- if(adv.risk.length&&adv.risk[0].x.n>=30){const m=adv.risk[0];
-  push(85,true,tr(`Weakest link <b>${esc(shortMp(m.nm))}</b> risk <b>${m.risk.toFixed(0)}/100</b> · NG ${pct2(m.x.ngRate)} · outliers ${fmt(m.out)} · DL Success ${m.x.ng?pct(m.x.rescueRate):"—"}`,
-   `최약 링크 <b>${esc(shortMp(m.nm))}</b> 위험도 <b>${m.risk.toFixed(0)}/100</b> · NG ${pct2(m.x.ngRate)} · 이상치 ${fmt(m.out)} · DL Success ${m.x.ng?pct(m.x.rescueRate):"—"}`),"markpos="+encodeURIComponent(m.nm));}
- const spcOut=adv.spc.filter(d=>d.out);
- if(spcOut.length)push(80,true,tr(`SPC: <b>${spcOut.length}</b> day(s) outside 3σ control limits (${spcOut.map(d=>d.k.slice(5)+" NG "+pct2(d.rate)).join(", ")}) — special-cause variation`,
-  `SPC: 3σ 관리한계 이탈 <b>${spcOut.length}</b>일 (${spcOut.map(d=>d.k.slice(5)+" NG "+pct2(d.rate)).join(", ")})`),"view=analysis");
- if(Math.abs(adv.shift)>0.002)push(75,adv.shift>0,tr(`NG rate ${adv.shift>0?"rose":"fell"} <b>${Math.abs(adv.shift*100).toFixed(2)} pp</b> second half vs first half`,
-  `NG율 후반부 ${adv.shift>0?"상승":"하락"} <b>${Math.abs(adv.shift*100).toFixed(2)} pp</b>`),"view=analysis");
- if(adv.peakHour)push(70,true,tr(`Peak NG hour <b>${pad(adv.peakHour.hh)}:00</b> NG <b>${pct2(adv.peakHour.x.ngRate)}</b> (n=${fmt(adv.peakHour.x.n)}) vs overall ${pct2(s.ngRate)}`,
-  `NG 피크 시간 <b>${pad(adv.peakHour.hh)}:00</b> NG <b>${pct2(adv.peakHour.x.ngRate)}</b> (n=${fmt(adv.peakHour.x.n)}), 전체 ${pct(s.ngRate)}`),"view=analysis");
- const strong=adv.corrs.filter(c=>c[1]&&c[1].r!==null&&Math.abs(c[1].r)>=0.1)
+ const out=[];const push=(sev,kind,html,act)=>out.push({sev,kind,html,act:act||""});
+ push(95,"good",tr(
+  `DL rescued <b>${fmt(s.rescued)}</b> NG cases — Final OK uplift <b style="color:${finalOkColor()}">+${(adv.uplift*100).toFixed(2)} pp</b> (${pct(adv.visionOnly)} → ${pct(s.finalOkRate)}), ≈<b>${fmt(s.rescued)}</b> manual stops avoided`,
+  `DL이 NG <b>${fmt(s.rescued)}</b>건 구제 — Final OK <b style="color:${finalOkColor()}">+${(adv.uplift*100).toFixed(2)} pp</b> (${pct(adv.visionOnly)} → ${pct(s.finalOkRate)}), Manual 약 <b>${fmt(s.rescued)}</b>건 회피`),
+  "outcome=rescued");
+ if(adv.risk.length&&adv.risk[0].x.n>=20){const m=adv.risk[0];
+  push(88,"bad",tr(
+   `Weakest position <b>${esc(shortMp(m.nm))}</b> (risk <b>${m.risk.toFixed(0)}/100</b>) · NG <b>${pct2(m.x.ngRate)}</b> · DL Success <b style="color:${dlColor(m.x.rescueRate)}">${m.x.ng?pct(m.x.rescueRate):"—"}</b>${m.score!==null?` · Align ${m.score.toFixed(3)}`:""}`,
+   `최약 위치 <b>${esc(shortMp(m.nm))}</b> (위험도 <b>${m.risk.toFixed(0)}/100</b>) · NG <b>${pct2(m.x.ngRate)}</b> · DL Success <b style="color:${dlColor(m.x.rescueRate)}">${m.x.ng?pct(m.x.rescueRate):"—"}</b>${m.score!==null?` · Align ${m.score.toFixed(3)}`:""}`),
+   "markpos="+encodeURIComponent(m.nm));}
+ if(s.manual||s.nores){
+  push(84,"bad",tr(
+   `<b>${fmt(s.manual)}</b> Manual & <b>${fmt(s.nores)}</b> DL no-result cases remain — review priority queue in Overlay`,
+   `Manual <b>${fmt(s.manual)}</b>건 · DL 결과 없음 <b>${fmt(s.nores)}</b>건 잔존 — 오버레이 우선순위 큐 확인 필요`),
+   s.manual?"outcome=manual":"outcome=noresult");}
+ const strong=adv.corrs.filter(c=>c[1]&&c[1].r!==null&&Math.abs(c[1].r)>=0.08)
   .sort((a,b)=>Math.abs(b[1].r)-Math.abs(a[1].r))[0];
- if(strong)push(72,strong[1].r>0,tr(`Joined CellID: <b>${strong[0]}</b> ↔ NG correlation r=<b>${strong[1].r.toFixed(2)}</b> (Spearman ρ=${strong[1].rho!==null?strong[1].rho.toFixed(2):"—"}, n=${fmt(strong[1].n)} cells)`,
-  `CellID 조인: <b>${strong[0]}</b> ↔ NG 상관 r=<b>${strong[1].r.toFixed(2)}</b> (ρ=${strong[1].rho!==null?strong[1].rho.toFixed(2):"—"}, n=${fmt(strong[1].n)})`),"view=analysis");
- if(adv.iqrOut)push(65,true,tr(`Deviation outliers: <b>${fmt(adv.iqrOut)}</b> IQR outliers, <b>${fmt(adv.zOut)}</b> beyond 3σ (σ=${sd(s.devs).toFixed(1)} px)`,
-  `편차 이상치: IQR <b>${fmt(adv.iqrOut)}</b>건, 3σ 초과 <b>${fmt(adv.zOut)}</b>건 (σ=${sd(s.devs).toFixed(1)} px)`),"outcome=rescued");
- const bestModel=uniq(filtered,"model").map(v=>({v,x:stats(filtered.filter(r=>r.model===v))}))
-  .filter(g=>g.x.ng>=10).sort((a,b)=>b.x.rescueRate-a.x.rescueRate)[0];
- if(bestModel)push(60,false,tr(`Best model <b>${esc(shortMp(bestModel.v))}</b> DL Success <b style="color:${dlColor(bestModel.x.rescueRate)}">${pct(bestModel.x.rescueRate)}</b> (Wilson 95% ${pct(wilson(bestModel.x.rescued,bestModel.x.ng)[0])}–${pct(wilson(bestModel.x.rescued,bestModel.x.ng)[1])})`,
-  `최고 모델 <b>${esc(shortMp(bestModel.v))}</b> DL Success <b style="color:${dlColor(bestModel.x.rescueRate)}">${pct(bestModel.x.rescueRate)}</b>`),"model="+encodeURIComponent(bestModel.v));
- if(s.manual)push(78,true,tr(`<b>${fmt(s.manual)}</b> Manual cases remain — DL could not finish these`,`Manual <b>${fmt(s.manual)}</b>건 잔존`),"outcome=manual");
- if(s.nores)push(78,true,tr(`<b>${fmt(s.nores)}</b> DL no-result cases`,`DL 결과 없음 <b>${fmt(s.nores)}</b>건`),"outcome=noresult");
- return out.sort((a,b)=>b.sev-a.sev).slice(0,7);
-}
-function insights(s){
- const L=t(),bad=[],good=[];
- const grp=(key,min)=>uniq(filtered,key).map(v=>({v,x:stats(filtered.filter(r=>r[key]===v))})).filter(g=>g.x.n>=min);
- const byMp=grp("markpos",30),byModel=grp("model",30).filter(g=>g.x.ng>=5);
- if(byMp.length){
-  const worst=[...byMp].sort((a,b)=>b.x.ngRate-a.x.ngRate)[0];
-  const best=[...byMp].sort((a,b)=>a.x.ngRate-b.x.ngRate)[0];
-  bad.push(`MarkPos <b>${esc(shortMp(worst.v))}</b> highest NG <b>${pct2(worst.x.ngRate)}</b> (${fmt(worst.x.ng)}/${fmt(worst.x.n)})`);
-  good.push(`MarkPos <b>${esc(shortMp(best.v))}</b> most stable, NG only <b>${pct2(best.x.ngRate)}</b>`);
-  const dlMp=byMp.filter(g=>g.x.ng>=5);
-  if(dlMp.length){const b=[...dlMp].sort((a,b)=>b.x.rescueRate-a.x.rescueRate)[0];
-   good.push(`Best DL Success at <b>${esc(shortMp(b.v))}</b>: <b style="color:${dlColor(b.x.rescueRate)}">${pct(b.x.rescueRate)}</b> (${fmt(b.x.rescued)}/${fmt(b.x.ng)} NG rescued)`);
-   const w=[...dlMp].sort((a,b)=>a.x.rescueRate-b.x.rescueRate)[0];
-   if(w.v!==b.v)bad.push(`Lowest DL Success at <b>${esc(shortMp(w.v))}</b>: <b style="color:${dlColor(w.x.rescueRate)}">${pct(w.x.rescueRate)}</b> — inspect this group`);}
- }
- if(byModel.length){const b=[...byModel].sort((a,b)=>b.x.rescueRate-a.x.rescueRate)[0];
-  good.push(`Model <b>${esc(shortMp(b.v))}</b> DL Success <b style="color:${dlColor(b.x.rescueRate)}">${pct(b.x.rescueRate)}</b> on ${fmt(b.x.ng)} NG cases`)}
- const bigDev=filtered.filter(r=>(r.devDL||0)>100).length;
- if(bigDev)bad.push(`<b>${fmt(bigDev)}</b> cases Mark→DL &gt; 100 px (P95 ${quantile(s.devs,.95).toFixed(1)} px, median ${median(s.devs).toFixed(1)} px)`);
- else if(s.devs.length)good.push(`Mark→DL deviation is tight: median <b>${median(s.devs).toFixed(1)} px</b>, P95 <b>${quantile(s.devs,.95).toFixed(1)} px</b>, no case &gt; 100 px`);
- if(s.manual)bad.push(`<b>${fmt(s.manual)}</b> cases needed Manual (${pct(s.manualRate)} total)`);
- if(s.nores)bad.push(`<b>${fmt(s.nores)}</b> DL no-result cases`);
- const noImg=filtered.filter(r=>r.dlReq&&!r.img).length;
- if(noImg)bad.push(`<b>${fmt(noImg)}</b> DL cases with no image to verify`);
- // Align join
- if(alignRows.length){
-  const rev=alignRows.map(r=>Math.hypot(r.revx,r.revy));
-  good.push(`Align: |Rev| median <b>${median(rev).toFixed(3)}</b>, P95 <b>${quantile(rev,.95).toFixed(3)}</b> on ${fmt(alignRows.length)} cells`);
-  const cams={};for(const r of alignRows)for(const c of r.cams){(cams[c.name]=cams[c.name]||[]).push(c)}
-  let worstScore=null;
-  for(const [nm,cs] of Object.entries(cams)){const sc=cs.map(c=>c.score).filter(x=>x>0);
-   if(sc.length){const mn=Math.min(...sc);if(!worstScore||mn<worstScore.mn)worstScore={nm,mn,avg:avg(sc)}}}
-  if(worstScore)bad.push(`Lowest Align score at <b>${esc(shortMp(worstScore.nm))}</b>: min <b>${worstScore.mn.toFixed(3)}</b> (avg ${worstScore.avg.toFixed(3)})`);
-  let near=0,fail=0;for(const r of alignRows)for(const l of r.lens){
-   if(Math.abs(l.value-l.spec)>l.tor*0.8)near++;if(!/^true$/i.test(l.judge))fail++}
-  if(fail)bad.push(`Length check fail <b>${fmt(fail)}</b> lượt`);else good.push(`Length check: <b>0</b> fail, <b>${fmt(near)}</b> near tolerance boundary (&gt;80% Tor)`);
- }
- return {bad:bad.slice(0,4),good:good.slice(0,4)};
+ if(strong){
+  push(82,strong[1].r>0?"bad":"info",tr(
+   `Joined Align↔Matching: <b>${strong[0]}</b> ↔ NG <b>r = ${strong[1].r.toFixed(2)}</b> (ρ = ${strong[1].rho!==null?strong[1].rho.toFixed(2):"—"}, ${fmt(strong[1].n)} cells)`,
+   `Align↔Matching 조인: <b>${strong[0]}</b> ↔ NG <b>r = ${strong[1].r.toFixed(2)}</b> (ρ = ${strong[1].rho!==null?strong[1].rho.toFixed(2):"—"}, ${fmt(strong[1].n)}셀)`),
+   "scroll=sec-align");}
+ else if(adv.qScore&&adv.qScore.q1>adv.qScore.q4*1.25){
+  push(80,"bad",tr(
+   `Joined Align: low-score cells (Q1) NG rate <b>${pct2(adv.qScore.q1)}</b> vs high-score Q4 <b>${pct2(adv.qScore.q4)}</b>`,
+   `Align 조인: 저점수 셀(Q1) NG율 <b>${pct2(adv.qScore.q1)}</b> vs 고점수 Q4 <b>${pct2(adv.qScore.q4)}</b>`),
+   "scroll=sec-align");}
+ const spcOut=adv.spc.filter(d=>d.out);
+ if(spcOut.length){
+  push(79,"bad",tr(
+   `SPC 3σ alert: <b>${spcOut.length}</b> day(s) out of control (${spcOut.slice(0,2).map(d=>d.k.slice(5)+" "+pct2(d.rate)).join(", ")})`,
+   `SPC 3σ 이탈: <b>${spcOut.length}</b>일 관리한계 초과 (${spcOut.slice(0,2).map(d=>d.k.slice(5)+" "+pct2(d.rate)).join(", ")})`),
+   "view=analysis");}
+ if(adv.peakHour){
+  push(73,"info",tr(
+   `Peak NG hour <b>${pad(adv.peakHour.hh)}:00</b> at <b>${pct2(adv.peakHour.x.ngRate)}</b> (n=${fmt(adv.peakHour.x.n)}) vs overall ${pct2(s.ngRate)}`,
+   `NG 피크 시간 <b>${pad(adv.peakHour.hh)}:00</b> · <b>${pct2(adv.peakHour.x.ngRate)}</b> (n=${fmt(adv.peakHour.x.n)}, 전체 ${pct2(s.ngRate)})`),
+   "scroll=sec-time");}
+ if(adv.gt100||adv.iqrOut){
+  push(70,"bad",tr(
+   `Large corrections: <b>${fmt(adv.gt100)}</b> cases &gt;100 px · IQR outliers <b>${fmt(adv.iqrOut)}</b> (P95 ${quantile(s.devs,.95).toFixed(1)} px)`,
+   `대형 편차 수정: &gt;100 px <b>${fmt(adv.gt100)}</b>건 · IQR 이상치 <b>${fmt(adv.iqrOut)}</b>건 (P95 ${quantile(s.devs,.95).toFixed(1)} px)`),
+   "outcome=rescued");}
+ const bestModel=adv.modelBench.filter(g=>g.x.ng>=10).sort((a,b)=>b.x.rescueRate-a.x.rescueRate)[0];
+ if(bestModel){
+  push(64,"good",tr(
+   `Top DL model <b>${esc(shortMp(bestModel.v))}</b>: <b style="color:${dlColor(bestModel.x.rescueRate)}">${pct(bestModel.x.rescueRate)}</b> DL Success (95% CI ${pct(bestModel.ci[0])}–${pct(bestModel.ci[1])})`,
+   `최고 DL 모델 <b>${esc(shortMp(bestModel.v))}</b>: DL Success <b style="color:${dlColor(bestModel.x.rescueRate)}">${pct(bestModel.x.rescueRate)}</b> (95% CI ${pct(bestModel.ci[0])}–${pct(bestModel.ci[1])})`),
+   "model="+encodeURIComponent(bestModel.v));}
+ if(Math.abs(adv.shift)>0.002){
+  push(62,adv.shift>0?"bad":"good",tr(
+   `Period drift: NG rate ${adv.shift>0?"rose":"fell"} <b>${Math.abs(adv.shift*100).toFixed(2)} pp</b> in second half vs first half`,
+   `기간 추세: 후반부 NG율 <b>${Math.abs(adv.shift*100).toFixed(2)} pp</b> ${adv.shift>0?"상승":"하락"}`),
+   "scroll=sec-trend");}
+ return out.sort((a,b)=>b.sev-a.sev).slice(0,6);
 }
 
 function alignStats(){
- if(!alignRows.length)return null;
+ const aRows=filteredAlign.length?filteredAlign:alignRows;
+ if(!aRows.length)return null;
  const f3=n=>n.toFixed(3);
- const revMag=alignRows.map(r=>Math.hypot(r.revx,r.revy));
- const cams={};for(const r of alignRows)for(const c of r.cams){(cams[c.name]=cams[c.name]||[]).push(c)}
+ const revMag=aRows.map(r=>Math.hypot(r.revx,r.revy));
+ const cams={};for(const r of aRows)for(const c of r.cams){(cams[c.name]=cams[c.name]||[]).push(c)}
  let worst=null;const allScores=[];
- for(const [nm,cs] of Object.entries(cams)){const sc=cs.map(c=>c.score).filter(x=>x>0);allScores.push(...sc);
-  if(sc.length){const mn=Math.min(...sc);if(!worst||mn<worst.mn)worst={nm,mn,avg:avg(sc)}}}
- let near=0,fail=0;for(const r of alignRows)for(const l of r.lens){
-  if(Math.abs(l.value-l.spec)>l.tor*0.8)near++;if(!/^true$/i.test(l.judge))fail++}
- // join: DL Success of the worst-score MarkPos in Matching
+ for(const [nm,cs] of Object.entries(cams)){
+  const sc=cs.map(c=>c.score).filter(x=>x>0);allScores.push(...sc);
+  if(sc.length){const mn=Math.min(...sc);if(!worst||mn<worst.mn)worst={nm,mn,avg:avg(sc)}}
+ }
+ let near=0,fail=0,lenTotal=0;
+ for(const r of aRows)for(const l of r.lens){
+  lenTotal++;
+  if(l.tor>0&&Math.abs(l.value-l.spec)>l.tor*0.8)near++;
+  if(l.judge&&!/^true$/i.test(l.judge))fail++;
+ }
+ const retries=aRows.reduce((acc,r)=>acc+(r.retry>0?1:0),0);
+ const retrySum=aRows.reduce((acc,r)=>acc+(r.retry||0),0);
+ const ptimes=aRows.map(r=>r.ptime).filter(v=>v>0);
  let join="";
- if(worst){const rs=filtered.filter(r=>r.markpos===worst.nm),x=stats(rs);
-  if(x.ng)join=`${esc(shortMp(worst.nm))} score min ${worst.mn.toFixed(3)} ↔ DL Success <b style="color:${dlColor(x.rescueRate)}">${pct(x.rescueRate)}</b>`}
- return {f3,revMag,worst,allScores,near,fail,join};
+ if(worst){
+  join=`min ${worst.mn.toFixed(3)} · ${esc(shortMp(worst.nm))}`;
+ }
+ return {rows:aRows,f3,revMag,worst,allScores,near,fail,lenTotal,retries,retrySum,ptimes,join};
 }
-function alignStrip(){
+
+function alignStrip(adv){
  const a=alignStats();
- if(!a)return `<div class="panel alignstrip"><div class="ah">Log Align<small>not loaded</small></div><div class="astat"><div class="d">Select the root folder containing ProcessLog/Align to link Align data.</div></div></div>`;
+ if(!a){
+  return `<div class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
+   <div><h3>${tr("Align Log Not Loaded","Align 로그 미로드")}</h3>
+   <div class="note">${tr("Select a Vision_Log root containing ProcessLog/Align CSVs to unlock CellID-joined Rev, VisionOffset, CamPos Score, ProcessTime & Length tolerance analytics.","ProcessLog/Align CSV가 포함된 Vision_Log 루트 폴더를 선택하면 CellID 조인 Rev, VisionOffset, CamPos 점수, 처리시간, 길이 공차 분석이 활성화됩니다.")}</div></div>
+   <button class="btn" onclick="document.getElementById('folderInput').click()">${t().pick}</button>
+  </div>`;
+ }
+ const rs=a.rows;
+ const cov=adv&&adv.matchCellCount?adv.joined.length/adv.matchCellCount:0;
  const st=(l,v,d)=>`<div class="astat"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`;
+ const maxRev=a.revMag.length?Math.max(...a.revMag):0;
  return `<div class="panel alignstrip">
-  <div class="ah">Log Align<small>${fmt(alignRows.length)} cells · linked to Matching</small></div>
-  ${st("Rev X / Y / T (avg)",`${a.f3(avg(alignRows.map(r=>r.revx)))} / ${a.f3(avg(alignRows.map(r=>r.revy)))} / ${a.f3(avg(alignRows.map(r=>r.revt)))}`,`σ ${a.f3(sd(alignRows.map(r=>r.revx)))} / ${a.f3(sd(alignRows.map(r=>r.revy)))} / ${a.f3(sd(alignRows.map(r=>r.revt)))}`)}
-  ${st("|Rev| median / P95",`${a.f3(median(a.revMag))} / ${a.f3(quantile(a.revMag,.95))}`,`max ${a.f3(Math.max(...a.revMag))} · σ ${a.f3(sd(a.revMag))}`)}
-  ${st("VisionOffset X/Y/T",`${a.f3(avg(alignRows.map(r=>r.vox)))} / ${a.f3(avg(alignRows.map(r=>r.voy)))} / ${a.f3(avg(alignRows.map(r=>r.vot)))}`,"average")}
-  ${st("ProcessTime",avg(alignRows.map(r=>r.ptime)).toFixed(2)+" s",`P95 ${quantile(alignRows.map(r=>r.ptime),.95).toFixed(2)} s`)}
-  ${st("Length check",a.fail?`<span style="color:#DC2626">${fmt(a.fail)} fail</span>`:"0 fail",`${fmt(a.near)} near tolerance boundary`)}
-  ${st("Score CamPos",a.allScores.length?avg(a.allScores).toFixed(3):"—",a.join||(a.worst?`min ${a.worst.mn.toFixed(3)} at ${esc(shortMp(a.worst.nm))}`:""))}
+  <div class="ah">${tr("Joined Align Health","Align 조인 헬스")}
+   <small>${fmt(adv?adv.joined.length:rs.length)} ${tr("joined","조인")}${adv&&adv.matchCellCount?` (${pct(cov)})`:""} · ${fmt(rs.length)} ${tr("Align cells","Align 셀")}</small></div>
+  ${st(tr("|Rev| Med / P95","|Rev| 중앙 / P95"),`${a.f3(median(a.revMag))} / ${a.f3(quantile(a.revMag,.95))}`,`max ${a.f3(maxRev)} · σ ${a.f3(sd(a.revMag))}`)}
+  ${st("Rev X / Y / T",`${a.f3(avg(rs.map(r=>r.revx)))} / ${a.f3(avg(rs.map(r=>r.revy)))} / ${a.f3(avg(rs.map(r=>r.revt)))}`,`σ ${a.f3(sd(rs.map(r=>r.revx)))} / ${a.f3(sd(rs.map(r=>r.revy)))}`)}
+  ${st("VisionOffset X/Y/T",`${a.f3(avg(rs.map(r=>r.vox)))} / ${a.f3(avg(rs.map(r=>r.voy)))} / ${a.f3(avg(rs.map(r=>r.vot)))}`,tr("mean offset","평균 오프셋"))}
+  ${st("ProcessTime",a.ptimes.length?avg(a.ptimes).toFixed(2)+" s":"—",`P95 ${a.ptimes.length?quantile(a.ptimes,.95).toFixed(2):"0.00"} s · ${tr("retry","재시도")} ${fmt(a.retries)}`)}
+  ${st(tr("Length Check","길이 검사"),a.fail?`<span style="color:var(--red)">${fmt(a.fail)} ${tr("fail","불합격")}</span>`:`<span style="color:${finalOkColor()}">0 ${tr("fail","불합격")}</span>`,`${fmt(a.near)} ${tr("near >80% Tor","공차 80% 근접")}`)}
+  ${st(tr("CamPos Score","캠 점수"),a.allScores.length?avg(a.allScores).toFixed(3):"—",a.join||(a.worst?`min ${a.worst.mn.toFixed(3)} · ${esc(shortMp(a.worst.nm))}`:"—"))}
  </div>`;
 }
 
@@ -1010,373 +1057,987 @@ function scatterChart(cv,pts,hgt){
  ctx.fillStyle=cssVar("--muted");ctx.textAlign="left";ctx.font="600 10.5px sans-serif";
  ctx.fillText("±"+max.toFixed(0)+" px"+(scatZoom>1?" · zoom "+scatZoom+"×":""),8,14);
 }
-function alignLinked(){
- if(!alignRows.length)return `<div class="panel"><h3>Align ↔ Matching</h3><div class="note">Align log not loaded — select root containing ProcessLog/Align to link by CellID / MarkPos.</div></div>`;
- const cams={};for(const r of alignRows)for(const c of r.cams){(cams[c.name]=cams[c.name]||[]).push(c)}
- const rows=Object.entries(cams).map(([nm,cs])=>{
-  const sc=cs.map(c=>c.score).filter(x=>x>0);
-  const x=stats(filtered.filter(r=>r.markpos===nm));
-  return {nm,score:sc.length?avg(sc):null,scoreMin:sc.length?Math.min(...sc):null,x};
- }).filter(r=>r.x.n>0).sort((a,b)=>(a.score??9)-(b.score??9));
- const corr=pearson(rows.filter(r=>r.score!==null).map(r=>r.score),rows.filter(r=>r.score!==null).map(r=>r.x.ngRate));
- // CellID join: |Rev| quartile vs DL occurrence
- const ngCells=new Set(filtered.filter(r=>r.dlReq).map(r=>r.cell));
- const sorted=[...alignRows].sort((a,b)=>Math.hypot(a.revx,a.revy)-Math.hypot(b.revx,b.revy));
- const q=n=>sorted.slice(Math.floor(sorted.length*n/4),Math.floor(sorted.length*(n+1)/4));
- const qRate=n=>{const g=q(n);return g.length?g.filter(r=>ngCells.has(r.cell)).length/g.length:0};
- let near=0,fail=0;for(const r of alignRows)for(const l of r.lens){
-  if(Math.abs(l.value-l.spec)>l.tor*0.8)near++;if(!/^true$/i.test(l.judge))fail++}
- const revMag=alignRows.map(r=>Math.hypot(r.revx,r.revy));
- return `<div class="panel scrollbox"><h3>Align ↔ Matching — linked by MarkPos & CellID</h3>
- <div class="note">${fmt(alignRows.length)} Align cells · |Rev| median ${median(revMag).toFixed(3)} · P95 ${quantile(revMag,.95).toFixed(3)} · Length ${fail?fail+" fail":"0 fail"}, ${fmt(near)} near boundary · ProcessTime avg ${avg(alignRows.map(r=>r.ptime)).toFixed(2)} s</div>
- ${rows.slice(0,8).map(r=>`<div class="linkrow"><span class="nm" title="${esc(r.nm)}">${esc(r.nm.replace(/^MAIN_CHAMBER\d+_/,""))}</span>
-  <span class="linkbar"><i style="width:${r.score!==null?Math.max(Math.min((r.score-0.8)/0.2*100,100),3):0}%;background:${r.score!==null&&r.score<0.9?"#DC2626":"#2563EB"}"></i></span>
-  <span class="vl">${r.score!==null?r.score.toFixed(3):"—"} · NG <b style="color:${r.x.ngRate>0.1?"#DC2626":"inherit"}">${pct(r.x.ngRate)}</b> · DL <b style="color:${dlColor(r.x.rescueRate)}">${r.x.ng?pct(r.x.rescueRate):"—"}</b></span></div>`).join("")}
- <div class="insight"><span class="ic ${corr!==null&&corr<-0.3?"bad":"good"}">${corr!==null&&corr<-0.3?"!":"✓"}</span><span>${corr===null?"Not enough MarkPos for Score ↔ NG% correlation":`Align Score ↔ NG% correlation by MarkPos: <b>r = ${corr.toFixed(2)}</b> ${corr<-0.3?"— lower score, higher NG: Align predicts Vision weakness":corr>0.3?"— high score yet high NG, look elsewhere":"— weak link, NG not mainly from Align score"}`}</span></div>
- <div class="insight"><span class="ic ${qRate(3)>qRate(0)*1.5&&qRate(3)>0?"bad":"good"}">${qRate(3)>qRate(0)*1.5&&qRate(3)>0?"!":"✓"}</span><span>Join CellID: highest |Rev| cells (Q4) DL/NG <b>${pct(qRate(3))}</b> vs Q1 <b>${pct(qRate(0))}</b>${qRate(3)>qRate(0)*1.5?" — large Rev comes with more NG":" — Rev does not clearly drive NG"}</span></div>
- </div>`;
-}
 
+/* ===== Mark Position Map (8 Positions) ===== */
 let rectNodes=[];
 function alignRect(){
  const title=tr("Mark Position Map — Vision vs DL","마크 위치 맵 — Vision vs DL");
- const note=tr("8 mark positions · grey = Vision OK · blue = DL Success · click node to filter","마크 위치 8곳 · 회색 = Vision OK · 파랑 = DL Success · 노드 클릭 시 필터");
- return `<div class="panel"><h3>${title}</h3><div class="note">${note}</div>
-  <div class="rectwrap"><canvas class="chart" id="cRect"></canvas><div class="recttip" id="rectTip"></div></div>
-  <div class="rectlegend">
-   <span><i style="background:#9CA3AF"></i>${tr("Vision OK","Vision OK")}</span>
-   <span><i style="background:#2563EB"></i>DL Success</span>
-   <span><i style="background:#DC2626"></i>${tr("Manual / DL fail","Manual / DL 실패")}</span>
+ const note=tr("8 mark positions · click any node to filter · hover for Align + Matching details","마크 위치 8곳 · 노드 클릭 시 필터 · 마우스 오버 시 Align + Matching 상세");
+ const clearBtn=filters.markpos?`<button class="btn ghost" id="clearMpBtn" style="font-size:11.5px">${esc(shortMp(filters.markpos))} ✕</button>`:"";
+ return `<div class="panel">
+  <div class="phead">
+   <div class="phead-l"><h3>${title}</h3><div class="note">${note}</div></div>
+   <div class="phead-r">${clearBtn}</div>
   </div>
-  <div class="rectfoot" id="rectFoot"></div></div>`;
+  <div class="rectwrap"><canvas class="chart" id="cRect"></canvas><div class="recttip" id="rectTip"></div></div>
+  <div class="rectbar">
+   <div class="rectlegend">
+    <span><i style="background:#94A3B8"></i>Vision OK</span>
+    <span><i style="background:#2563EB"></i>DL Success</span>
+    <span><i style="background:#DC2626"></i>${tr("Manual / DL fail","Manual / DL 실패")}</span>
+   </div>
+   <div class="rectfoot" id="rectFoot"></div>
+  </div>
+ </div>`;
 }
 function drawAlignRect(hgt){
  const cv=$("#cRect");if(!cv)return;
- const {ctx,w,h}=setupCanvas(cv,hgt||200);
+ const {ctx,w,h}=setupCanvas(cv,hgt||244);
+ const aRows=filteredAlign.length?filteredAlign:alignRows;
  const pos={};
- for(const r of alignRows)for(const c of r.cams){
-  if(c.px||c.py){(pos[c.name]=pos[c.name]||[]).push(c)}}
- // Schematic-but-correct-order layout: generous spacing, labels outside.
- // Top: TARGET_0 OBJECT_1 OBJECT_0 TARGET_1 · Bottom: TARGET_2 OBJECT_3 OBJECT_2 TARGET_3
- const schematic={TARGET_0:[.08,.20],OBJECT_1:[.37,.13],OBJECT_0:[.63,.13],TARGET_1:[.92,.20],
-  TARGET_2:[.08,.80],OBJECT_3:[.37,.87],OBJECT_2:[.63,.87],TARGET_3:[.92,.80]};
+ for(const r of aRows)for(const c of r.cams){
+  if(c.name)(pos[c.name]=pos[c.name]||[]).push(c);
+ }
+ // Canonical 8-position schematic order:
+ // Top: TARGET_0, OBJECT_1, OBJECT_0, TARGET_1 · Bottom: TARGET_2, OBJECT_3, OBJECT_2, TARGET_3
+ const schematic={
+  TARGET_0:[.10,.26],OBJECT_1:[.37,.22],OBJECT_0:[.63,.22],TARGET_1:[.90,.26],
+  TARGET_2:[.10,.74],OBJECT_3:[.37,.78],OBJECT_2:[.63,.78],TARGET_3:[.90,.74]
+ };
  const names=[...new Set([...Object.keys(pos),...uniq(filtered,"markpos")])];
- const padX=36,padTop=30,padBot=30;
- const plotW=Math.max(120,w-2*padX),plotH=Math.max(80,h-padTop-padBot);
+ const padX=42,padTop=38,padBot=38;
+ const plotW=Math.max(140,w-2*padX),plotH=Math.max(96,h-padTop-padBot);
  const X=v=>padX+plotW*v, Y=v=>padTop+plotH*v;
- let extra=0;
+ const unknown=names.filter(nm=>!schematic[shortMp(nm)]);
  rectNodes=names.map(nm=>{
-  const s=schematic[shortMp(nm)]||[.5,.5];
+  let s=schematic[shortMp(nm)];
+  if(!s){
+   const ui=unknown.indexOf(nm),cols=Math.max(1,Math.ceil(unknown.length/2));
+   const row=ui<cols?0:1,col=ui%cols;
+   s=[cols===1?.5:0.15+0.7*(col/(cols-1)),row===0?.24:.76];
+  }
   const fx=s[0],fy=s[1];
   const rs=filtered.filter(r=>r.markpos===nm),x=stats(rs);
   const outliers=rs.filter(r=>(r.devDL||0)>100).length;
   const sc=(pos[nm]||[]).map(c=>c.score).filter(v=>v>0);
   return {nm,x:X(fx),y:Y(fy),fx,fy,rs,st:x,outliers,score:sc.length?avg(sc):null};
  });
- // rectangle outline through the 8 nodes in order
+ // Subtle precision substrate panel
+ const subX=X(.06),subY=Y(.16),subW=plotW*.88,subH=plotH*.68;
+ ctx.save();
+ ctx.fillStyle=cssVar("--panel-sub");
+ ctx.beginPath();ctx.roundRect(subX,subY,subW,subH,10);ctx.fill();
+ ctx.strokeStyle=cssVar("--line");ctx.lineWidth=1.2;ctx.stroke();
+ // Subtle center crosshair lines
+ ctx.setLineDash([4,4]);ctx.strokeStyle=cssVar("--line");ctx.lineWidth=1;
+ ctx.beginPath();
+ ctx.moveTo(subX+subW/2,subY+8);ctx.lineTo(subX+subW/2,subY+subH-8);
+ ctx.moveTo(subX+8,subY+subH/2);ctx.lineTo(subX+subW-8,subY+subH/2);
+ ctx.stroke();ctx.setLineDash([]);
+ // Perimeter connecting the 8 nodes
  const order=["TARGET_0","OBJECT_1","OBJECT_0","TARGET_1","TARGET_3","OBJECT_2","OBJECT_3","TARGET_2"];
  const byShort={};rectNodes.forEach(n=>byShort[shortMp(n.nm)]=n);
- ctx.strokeStyle=cssVar("--line");ctx.lineWidth=1.5;ctx.beginPath();
+ ctx.strokeStyle=cssVar("--line-strong");ctx.lineWidth=1.25;ctx.globalAlpha=.65;ctx.beginPath();
  let started=false;
  for(const k of order){const n=byShort[k];if(!n)continue;
   if(!started){ctx.moveTo(n.x,n.y);started=true}else ctx.lineTo(n.x,n.y)}
- ctx.closePath();ctx.stroke();
- // faint inner frame
- ctx.globalAlpha=.35;ctx.lineWidth=1;
- ctx.strokeRect(X(.08),Y(.13),plotW*.84,plotH*.74);ctx.globalAlpha=1;
- // points: all DL/manual/fail + sampled Vision OK, cap ~4000, big clouds
+ if(started){ctx.closePath();ctx.stroke()}
+ ctx.restore();
+ // Point clouds: Vision OK (grey) + DL Success (blue) + Manual/DL fail (red)
  const hash=s=>{let v=2166136261;for(let i=0;i<s.length;i++){v^=s.charCodeAt(i);v=Math.imul(v,16777619)}return ((v>>>0)%10000)/10000};
- let budget=1500;
+ const dk=theme==="dark";
+ let budget=1600;
  const okTotal=rectNodes.reduce((s,n)=>s+n.st.ok,0);
- const okStep=Math.max(1,Math.ceil(okTotal/Math.max(1,budget-rectNodes.reduce((s,n)=>s+n.st.ng+n.st.manual,0))));
- const spreadX=Math.max(26,plotW*0.085),spreadY=Math.max(17,plotH*0.135);
+ const ngTotal=rectNodes.reduce((s,n)=>s+n.st.ng+n.st.manual,0);
+ const okStep=Math.max(1,Math.ceil(okTotal/Math.max(1,budget-ngTotal)));
+ const spreadX=Math.max(22,Math.min(44,plotW*0.075)),spreadY=Math.max(14,Math.min(26,plotH*0.14));
  for(const n of rectNodes){
   let okSeen=0;
   for(const pass of [0,1])for(const r of n.rs){
    const isOk=r.outcome==="ok";
-   if(pass===0&&!isOk)continue; if(pass===1&&isOk)continue;
-   if(isOk){if(okSeen++%okStep)continue}
+   if(pass===0&&!isOk)continue;if(pass===1&&isOk)continue;
+   if(isOk&&okSeen++%okStep)continue;
    if(budget--<=0)break;
    const a=hash(r.cell+r.dt.getTime())*Math.PI*2;
    const rad=Math.sqrt(hash(r.cell+"r"+r.dt.getTime()));
    let ox,oy;
    if(r.hasDL){
     const dx=r.dlx-r.markx,dy=r.dly-r.marky,d=Math.hypot(dx,dy)||1;
-    const m=Math.min(14+d*0.16,spreadX*1.15);ox=dx/d*m;oy=dy/d*m*0.7;
+    const m=Math.min(10+d*0.15,spreadX*1.08);ox=dx/d*m;oy=dy/d*m*0.66;
    }else{ox=Math.cos(a)*rad*spreadX;oy=Math.sin(a)*rad*spreadY}
-   const px=Math.max(5,Math.min(w-5,n.x+ox)),py=Math.max(5,Math.min(h-5,n.y+oy));
-   const outlier=(r.devDL||0)>100;
-   ctx.beginPath();ctx.arc(px,py,isOk?1.5:3.6,0,7);
-   ctx.fillStyle=isOk?"#9CA3AF":r.outcome==="rescued"?"#2563EB":"#DC2626";
-   ctx.globalAlpha=isOk?0.10:0.97;ctx.fill();ctx.globalAlpha=1;
+   const px=Math.max(8,Math.min(w-8,n.x+ox)),py=Math.max(8,Math.min(h-8,n.y+oy));
+   ctx.beginPath();ctx.arc(px,py,isOk?1.6:3.3,0,7);
+   ctx.fillStyle=isOk?"#94A3B8":r.outcome==="rescued"?(dk?"#3B82F6":"#2563EB"):(dk?"#F87171":"#DC2626");
+   ctx.globalAlpha=isOk?(dk?0.18:0.16):0.94;ctx.fill();ctx.globalAlpha=1;
   }
  }
- // nodes + single-line labels outside rectangle, no overlap
+ // Center anchor nodes + crisp outside pill labels (NG% to 2 decimals)
  const maxOut=Math.max(...rectNodes.map(n=>n.outliers),0);
+ const maxNgRate=Math.max(...rectNodes.map(n=>n.st.ngRate),0);
  for(const n of rectNodes){
   const sel=filters.markpos===n.nm;
-  if(sel){ctx.beginPath();ctx.arc(n.x,n.y,14,0,7);ctx.strokeStyle="#2563EB";ctx.lineWidth=2;ctx.stroke()}
+  const isHot=n.st.ngRate>0&&n.st.ngRate>=maxNgRate*0.95&&n.st.ngRate>0.01;
+  // node anchor circle
+  ctx.beginPath();ctx.arc(n.x,n.y,sel?7.5:5,0,7);
+  ctx.fillStyle=cssVar("--panel");ctx.fill();
+  ctx.strokeStyle=sel?cssVar("--accent"):(isHot?cssVar("--red"):cssVar("--line-strong"));
+  ctx.lineWidth=sel?2.5:1.8;ctx.stroke();
+  if(sel){
+   ctx.beginPath();ctx.arc(n.x,n.y,13,0,7);ctx.strokeStyle=cssVar("--accent");
+   ctx.lineWidth=1.5;ctx.globalAlpha=.45;ctx.stroke();ctx.globalAlpha=1;
+  }
   const above=n.fy<0.5;
   const l1=shortMp(n.nm),l2=n.st.n?`NG ${pct2(n.st.ngRate)}`:"—";
-  ctx.font="700 10px sans-serif";
-  const tw=Math.max(ctx.measureText(l1).width,ctx.measureText(l2).width);
-  const lx=Math.max(tw/2+6,Math.min(w-tw/2-6,n.x));
-  const ly=above?Math.max(24,n.y-30):Math.min(h-24,n.y+30);
-  ctx.fillStyle=cssVar("--panel");ctx.globalAlpha=.94;
-  rr(ctx,lx-tw/2-6,ly-12,tw+12,25,8);ctx.fill();ctx.globalAlpha=1;
-  ctx.strokeStyle=cssVar("--line");ctx.lineWidth=1;rr(ctx,lx-tw/2-6,ly-12,tw+12,25,8);ctx.stroke();
-  ctx.textAlign="center";ctx.fillStyle=cssVar("--ink");
-  ctx.fillText(l1,lx,ly-1);
-  ctx.font="600 9.5px sans-serif";ctx.fillStyle=n.st.ngRate>0.05?"#DC2626":cssVar("--muted");
-  ctx.fillText(l2,lx,ly+10);
+  ctx.font="700 10px -apple-system,BlinkMacSystemFont,sans-serif";
+  const tw1=ctx.measureText(l1).width;
+  ctx.font="600 9.5px -apple-system,BlinkMacSystemFont,sans-serif";
+  const tw2=ctx.measureText(l2).width;
+  const boxW=Math.max(tw1,tw2)+14,boxH=27;
+  const lx=Math.max(boxW/2+4,Math.min(w-boxW/2-4,n.x));
+  const ly=above?Math.max(boxH/2+3,n.y-33):Math.min(h-boxH/2-3,n.y+33);
+  // subtle connector tick from node to pill
+  ctx.strokeStyle=sel?cssVar("--accent"):cssVar("--line-strong");ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(n.x,above?n.y-6:n.y+6);ctx.lineTo(lx,above?ly+boxH/2:ly-boxH/2);ctx.stroke();
+  // pill background
+  ctx.fillStyle=cssVar("--panel");ctx.globalAlpha=.96;
+  ctx.beginPath();ctx.roundRect(lx-boxW/2,ly-boxH/2,boxW,boxH,7);ctx.fill();ctx.globalAlpha=1;
+  ctx.strokeStyle=sel?cssVar("--accent"):(isHot?"rgba(220,38,38,.45)":cssVar("--line"));
+  ctx.lineWidth=sel?1.6:1;ctx.stroke();
+  ctx.textAlign="center";
+  ctx.font="700 10px -apple-system,BlinkMacSystemFont,sans-serif";ctx.fillStyle=cssVar("--ink");
+  ctx.fillText(l1,lx,ly-2);
+  ctx.font="650 9.5px -apple-system,BlinkMacSystemFont,sans-serif";
+  const ngHot=n.st.ngRate>0&&(n.st.ngRate>=maxNgRate*0.85||n.st.ngRate>0.03);
+  ctx.fillStyle=ngHot?cssVar("--red"):cssVar("--muted");
+  ctx.fillText(l2,lx,ly+9.5);
  }
  const foot=$("#rectFoot");
- if(foot){const hot=rectNodes.find(n=>maxOut>0&&n.outliers===maxOut);
+ if(foot){
+  const hot=rectNodes.find(n=>maxOut>0&&n.outliers===maxOut);
   const weak=[...rectNodes].filter(n=>n.st.n).sort((a,b)=>b.st.ngRate-a.st.ngRate)[0];
-  foot.textContent=(weak?tr(`Weakest Vision: ${shortMp(weak.nm)} NG ${pct2(weak.st.ngRate)} · DL Success ${weak.st.ng?pct(weak.st.rescueRate):"—"}`,
-    `Vision 최약: ${shortMp(weak.nm)} NG ${pct2(weak.st.ngRate)} · DL Success ${weak.st.ng?pct(weak.st.rescueRate):"—"}`):"")
-   +(hot?tr(` · most outliers: ${shortMp(hot.nm)} (${fmt(hot.outliers)} Δ>100px)`,` · 이상치 최다: ${shortMp(hot.nm)} (${fmt(hot.outliers)} Δ>100px)`):"");
-  foot.title=foot.textContent;}
+  foot.innerHTML=(weak?tr(`Weakest: <b>${esc(shortMp(weak.nm))}</b> ${pct2(weak.st.ngRate)} (DL ${weak.st.ng?pct(weak.st.rescueRate):"—"})`,
+   `최약: <b>${esc(shortMp(weak.nm))}</b> ${pct2(weak.st.ngRate)} (DL ${weak.st.ng?pct(weak.st.rescueRate):"—"})`):"")
+   +(hot?tr(` · Outliers: <b>${esc(shortMp(hot.nm))}</b> (${fmt(hot.outliers)})`,` · 이상치: <b>${esc(shortMp(hot.nm))}</b> (${fmt(hot.outliers)})`):"");
+ }
  const tip=$("#rectTip");
  const nodeAt=e=>{const b=cv.getBoundingClientRect();
   const mx=e.clientX-b.left,my=e.clientY-b.top;
-  return rectNodes.find(n=>Math.hypot(n.x-mx,n.y-my)<18)};
+  return rectNodes.find(n=>Math.hypot(n.x-mx,n.y-my)<24||(Math.abs(n.x-mx)<40&&Math.abs((n.fy<.5?n.y-30:n.y+30)-my)<16))};
  cv.onmousemove=e=>{const n=nodeAt(e);
   if(!n||!tip){if(tip)tip.style.display="none";cv.style.cursor="default";return}
   cv.style.cursor="pointer";tip.style.display="block";
-  tip.innerHTML=`<b>${esc(shortMp(n.nm))}</b> · n=${fmt(n.st.n)}<br>NG ${pct2(n.st.ngRate)} (${fmt(n.st.ng)}) · DL Success ${n.st.ng?pct(n.st.rescueRate):"—"}<br>${tr("outliers Δ>100px","이상치 Δ>100px")}: <b>${fmt(n.outliers)}</b>${n.score!==null?` · Align score ${n.score.toFixed(3)}`:""}`;
+  tip.innerHTML=`<b>${esc(shortMp(n.nm))}</b> · n=${fmt(n.st.n)}<br>NG <b>${pct2(n.st.ngRate)}</b> (${fmt(n.st.ng)}) · DL Success <b style="color:${dlColor(n.st.rescueRate)}">${n.st.ng?pct(n.st.rescueRate):"—"}</b><br>${tr("Outliers Δ>100px","이상치 Δ>100px")}: <b>${fmt(n.outliers)}</b>${n.score!==null?` · Align <b>${n.score.toFixed(3)}</b>`:""}`;
   const b=cv.getBoundingClientRect();
-  tip.style.left=Math.min(e.clientX-b.left+14,w-190)+"px";
-  tip.style.top=Math.max(0,e.clientY-b.top-10)+"px";};
+  tip.style.left=Math.max(8,Math.min(e.clientX-b.left+14,w-210))+"px";
+  tip.style.top=Math.max(6,Math.min(e.clientY-b.top-12,h-76))+"px";
+ };
  cv.onmouseleave=()=>{if(tip)tip.style.display="none"};
  cv.onclick=e=>{const n=nodeAt(e);if(!n)return;
-  filters.markpos=filters.markpos===n.nm?"":n.nm;buildFilters();applyFilters()};
+  filters.markpos=filters.markpos===n.nm?"":n.nm;applyFilters()};
+ const clr=$("#clearMpBtn");if(clr)clr.onclick=()=>{filters.markpos="";applyFilters()};
 }
 
+/* ===== Daily Trend (Dual-Band Collision-Safe) ===== */
 function trendChart(cv,dkeys,dStats,hgt){
- if(!cv)return;const {ctx,w,h}=setupCanvas(cv,hgt||200);
- const padL=8,padR=8,split=Math.round(h*0.58);
+ if(!cv)return;const {ctx,w,h}=setupCanvas(cv,hgt||264);
+ const padL=10,padR=42,split=Math.round(h*0.54);
  const labels=dkeys.map(k=>k.slice(8,10)+"/"+k.slice(5,7));
  const step=(w-padL-padR)/Math.max(labels.length,1);
  const X=i=>padL+step*i+step/2;
- // upper: quality lines zoomed
+ const dk=theme==="dark";
+ // Upper band: Quality lines (DL Success % + Final OK %)
  const qVals=[...dStats.filter(x=>x.ng).map(x=>x.rescueRate),...dStats.map(x=>x.finalOkRate)].filter(v=>isFinite(v));
- let qMin=Math.min(...qVals,1),qMax=1; qMin=Math.max(0,Math.floor((qMin-0.02)*20)/20); if(qMax-qMin<0.05)qMin=qMax-0.05;
- const qTop=16,qBot=split-18;
- ctx.font="10px sans-serif";ctx.fillStyle=cssVar("--muted");ctx.textAlign="left";
- [qMax,(qMax+qMin)/2,qMin].forEach(v=>{const y=qTop+(qBot-qTop)*(1-(v-qMin)/(qMax-qMin));
-  ctx.strokeStyle=cssVar("--line");ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR,y);ctx.stroke();
-  ctx.fillStyle=cssVar("--muted");ctx.textAlign="right";ctx.fillText(pct(v),w-padR,y-3)});
- const line=(data,color,dy)=>{const pts=data.map((v,i)=>v===null?null:[X(i),qTop+(qBot-qTop)*(1-(Math.max(qMin,Math.min(qMax,v))-qMin)/(qMax-qMin))]);
-  smoothLine(ctx,pts.filter(Boolean),color,2.6);
-  pts.forEach((p,i)=>{if(!p)return;ctx.beginPath();ctx.arc(p[0],p[1],3.4,0,7);ctx.fillStyle=color;ctx.fill();
+ let qMin=Math.min(...qVals,1),qMax=1;
+ qMin=Math.max(0,Math.floor((qMin-0.02)*20)/20);if(qMax-qMin<0.05)qMin=Math.max(0,qMax-0.05);
+ const qTop=18,qBot=split-18;
+ ctx.font="10px -apple-system,sans-serif";
+ [qMax,(qMax+qMin)/2,qMin].forEach(v=>{
+  const y=qTop+(qBot-qTop)*(1-(v-qMin)/(qMax-qMin));
+  ctx.strokeStyle=cssVar("--line");ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR+4,y);ctx.stroke();
+  ctx.fillStyle=cssVar("--muted");ctx.textAlign="left";ctx.fillText(pct(v),w-padR+8,y+3);
+ });
+ const yQ=v=>qTop+(qBot-qTop)*(1-(Math.max(qMin,Math.min(qMax,v))-qMin)/(qMax-qMin));
+ const finPts=dStats.map((x,i)=>[X(i),yQ(x.finalOkRate)]);
+ const dlPts=dStats.map((x,i)=>x.ng?[X(i),yQ(x.rescueRate)]:null);
+ // subtle area under Final OK
+ if(finPts.length>1){
+  ctx.beginPath();finPts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+  ctx.lineTo(finPts[finPts.length-1][0],qBot);ctx.lineTo(finPts[0][0],qBot);ctx.closePath();
+  ctx.fillStyle=dk?"rgba(34,211,238,.08)":"rgba(8,145,178,.07)";ctx.fill();
+ }
+ const cFin=dk?"#22D3EE":"#0891B2",cDl=dk?"#22C55E":"#16A34A",cNg=dk?"#F87171":"#DC2626";
+ smoothLine(ctx,finPts,cFin,2.4);
+ smoothLine(ctx,dlPts.filter(Boolean),cDl,2.4);
+ const lblEvery=labels.length>9?Math.ceil(labels.length/7):1;
+ dStats.forEach((x,i)=>{
+  const fp=finPts[i],dp=dlPts[i];
+  if(fp){
+   ctx.beginPath();ctx.arc(fp[0],fp[1],3.4,0,7);ctx.fillStyle=cFin;ctx.fill();
    ctx.strokeStyle=cssVar("--panel");ctx.lineWidth=1.6;ctx.stroke();
-   ctx.fillStyle=color;ctx.font="700 10.5px sans-serif";ctx.textAlign="center";
-   ctx.fillText(pct(data[i]),Math.max(24,Math.min(w-24,p[0])),p[1]+dy)})};
- line(dStats.map(x=>x.finalOkRate),"#0891B2",-9);
- line(dStats.map(x=>x.ng?x.rescueRate:null),"#16A34A",16);
- // divider
- ctx.strokeStyle=cssVar("--line");ctx.beginPath();ctx.moveTo(padL,split-6);ctx.lineTo(w-padR,split-6);ctx.stroke();
- // lower: records bars + NG% line
- const maxB=Math.max(...dStats.map(x=>x.n),1),maxNg=Math.max(...dStats.map(x=>x.ngRate),0.01)*1.25;
- const bTop=split+12,bBot=h-30;
- ctx.fillStyle=cssVar("--muted");ctx.textAlign="left";ctx.font="10px sans-serif";
- const bw=Math.min(46,step*0.52);
- dStats.forEach((x,i)=>{const bh=(bBot-bTop)*x.n/maxB;
-  ctx.fillStyle=cssVar("--bar");rr(ctx,X(i)-bw/2,bBot-bh,bw,Math.max(bh,2),5);ctx.fill();
-  ctx.fillStyle=cssVar("--muted");ctx.font="600 10px sans-serif";ctx.textAlign="center";
-  ctx.fillText(fmt(x.n),X(i),Math.min(bBot-6,bBot-bh+15));
-  ctx.fillText(labels[i],X(i),h-16)});
+  }
+  if(dp){
+   ctx.beginPath();ctx.arc(dp[0],dp[1],3.4,0,7);ctx.fillStyle=cDl;ctx.fill();
+   ctx.strokeStyle=cssVar("--panel");ctx.lineWidth=1.6;ctx.stroke();
+  }
+  if(i%lblEvery===0||i===dStats.length-1){
+   const close=fp&&dp&&Math.abs(fp[1]-dp[1])<16;
+   if(fp){
+    ctx.fillStyle=cFin;ctx.font="700 10px -apple-system,sans-serif";ctx.textAlign="center";
+    const fy=close?Math.min(fp[1],dp[1])-8:Math.max(11,fp[1]-9);
+    ctx.fillText(pct(x.finalOkRate),Math.max(24,Math.min(w-padR-14,fp[0])),fy);
+   }
+   if(dp){
+    ctx.fillStyle=cDl;ctx.font="700 10px -apple-system,sans-serif";ctx.textAlign="center";
+    const dy=close?Math.max(fp[1],dp[1])+14:Math.min(qBot+11,dp[1]+14);
+    ctx.fillText(pct(x.rescueRate),Math.max(24,Math.min(w-padR-14,dp[0])),dy);
+   }
+  }
+ });
+ // Divider
+ ctx.strokeStyle=cssVar("--line");ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(padL,split);ctx.lineTo(w-padR+4,split);ctx.stroke();
+ // Lower band: Volume bars + Vision NG% (2 decimals)
+ const maxB=Math.max(...dStats.map(x=>x.n),1),maxNg=Math.max(...dStats.map(x=>x.ngRate),0.005)*1.3;
+ const bTop=split+16,bBot=h-24,bw=Math.min(44,step*0.54);
+ dStats.forEach((x,i)=>{
+  const bh=(bBot-bTop)*x.n/maxB;
+  ctx.fillStyle=cssVar("--bar");ctx.globalAlpha=dk?.65:.75;
+  rr(ctx,X(i)-bw/2,bBot-bh,bw,Math.max(bh,3),5);ctx.fill();ctx.globalAlpha=1;
+  if(i%lblEvery===0||i===dStats.length-1){
+   ctx.fillStyle=cssVar("--muted");ctx.font="600 9.5px -apple-system,sans-serif";ctx.textAlign="center";
+   ctx.fillText(labels[i],X(i),h-8);
+   if(bh>18)ctx.fillText(fmt(x.n),X(i),bBot-5);
+  }
+ });
  const ngPts=dStats.map((x,i)=>[X(i),bTop+(bBot-bTop)*(1-x.ngRate/maxNg)]);
- smoothLine(ctx,ngPts,"#DC2626",2.4);
- ngPts.forEach((p,i)=>{ctx.beginPath();ctx.arc(p[0],p[1],3.2,0,7);ctx.fillStyle="#DC2626";ctx.fill();
-  ctx.font="700 10.5px sans-serif";ctx.textAlign="center";ctx.fillText(pct2(dStats[i].ngRate),p[0],Math.max(bTop+2,p[1]-12))});
+ smoothLine(ctx,ngPts,cNg,2.4);
+ ngPts.forEach((p,i)=>{
+  ctx.beginPath();ctx.arc(p[0],p[1],3.2,0,7);ctx.fillStyle=cNg;ctx.fill();
+  ctx.strokeStyle=cssVar("--panel");ctx.lineWidth=1.5;ctx.stroke();
+  if(i%lblEvery===0||i===dStats.length-1){
+   ctx.fillStyle=cNg;ctx.font="700 10px -apple-system,sans-serif";ctx.textAlign="center";
+   ctx.fillText(pct2(dStats[i].ngRate),Math.max(24,Math.min(w-padR-14,p[0])),Math.max(split+12,p[1]-9));
+  }
+ });
+ ctx.fillStyle=cssVar("--muted");ctx.textAlign="left";ctx.font="10px -apple-system,sans-serif";
+ ctx.fillText(pct2(maxNg),w-padR+8,bTop+4);
+ ctx.fillText("0.00%",w-padR+8,bBot+2);
 }
+
+/* ===== Vision Error DL Corrected Histogram ===== */
 function devHistChart(cv,devs,hgt){
- if(!cv)return;const {ctx,w,h}=setupCanvas(cv,hgt||170);
+ if(!cv)return;const {ctx,w,h}=setupCanvas(cv,hgt||212);
  const edges=[0,2,5,10,25,50,100,150,200,1e9],labs=["0–2","2–5","5–10","10–25","25–50","50–100","100–150","150–200",">200"];
  const counts=edges.slice(0,-1).map((a,i)=>devs.filter(d=>d>=a&&d<edges[i+1]).length);
- const mx=Math.max(...counts,1),padB=34,top=22,plotH=h-padB-top,step=(w-16)/counts.length,bw=Math.min(38,step*0.68);
- ctx.font="10px sans-serif";
- counts.forEach((c,i)=>{const x=8+step*i+(step-bw)/2,bh=plotH*c/mx;
-  ctx.fillStyle=edges[i]>=100?"#DC2626":edges[i]>=50?"#F59E0B":"#2563EB";
+ const mx=Math.max(...counts,1),padL=10,padR=10,padB=32,top=22,plotH=h-padB-top;
+ const step=(w-padL-padR)/counts.length,bw=Math.min(36,step*0.66);
+ const dk=theme==="dark";
+ ctx.strokeStyle=cssVar("--line");ctx.lineWidth=1;
+ for(let g=0;g<=3;g++){const y=top+plotH*g/3;ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR,y);ctx.stroke()}
+ counts.forEach((c,i)=>{
+  const x=padL+step*i+(step-bw)/2,bh=plotH*c/mx;
+  ctx.fillStyle=edges[i]>=100?(dk?"#F87171":"#DC2626"):edges[i]>=50?"#F59E0B":(dk?"#3B82F6":"#2563EB");
   rr(ctx,x,top+plotH-bh,bw,Math.max(bh,c?3:0),5);ctx.fill();
-  ctx.fillStyle=cssVar("--ink");ctx.font="700 10.5px sans-serif";ctx.textAlign="center";
+  ctx.fillStyle=cssVar("--ink");ctx.font="700 10px -apple-system,sans-serif";ctx.textAlign="center";
   if(c)ctx.fillText(fmt(c),x+bw/2,top+plotH-bh-5);
-  ctx.fillStyle=cssVar("--muted");ctx.font="9.5px sans-serif";
-  ctx.fillText(labs[i],x+bw/2,h-20)});
- ctx.fillStyle=cssVar("--muted");ctx.textAlign="center";ctx.font="10px sans-serif";
- ctx.fillText(tr("correction distance Δ (px) →","수정 거리 Δ (px) →"),w/2,h-6);
- const med=median(devs),p95=quantile(devs,.95);
+  ctx.fillStyle=cssVar("--muted");ctx.font="9.5px -apple-system,sans-serif";
+  ctx.fillText(labs[i],x+bw/2,h-17);
+ });
+ ctx.fillStyle=cssVar("--muted");ctx.textAlign="center";ctx.font="10px -apple-system,sans-serif";
+ ctx.fillText(tr("Correction distance Δ (px) →","수정 거리 Δ (px) →"),w/2,h-4);
+ const med=median(devs),p95=quantile(devs,.95),gt=devs.filter(d=>d>100).length;
  const note=$("#devHistNote");
- if(note)note.innerHTML=devs.length?`${tr("Median","중앙값")} <b>${med.toFixed(1)} px</b> · P95 <b>${p95.toFixed(1)} px</b> · <b style="color:#DC2626">${fmt(devs.filter(d=>d>100).length)}</b> ${tr("cases corrected >100 px","건 100px 초과 수정")} (${pct(devs.filter(d=>d>100).length/devs.length)})`:"—";
+ if(note)note.innerHTML=devs.length
+  ?`<span>${tr("Median","중앙값")} <b>${med.toFixed(1)} px</b></span>
+    <span>P95 <b>${p95.toFixed(1)} px</b></span>
+    <span>&gt;100 px <b style="color:var(--red)">${fmt(gt)}</b> (${pct(gt/devs.length)})</span>
+    <span>ΣΔ <b>${fmt(devs.reduce((a,b)=>a+b,0))} px</b></span>`
+  :"—";
 }
+
+/* ===== Align Score Threshold -> NG-Cell Rate Bar Chart ===== */
+function scoreBinChart(cv,bins,hgt){
+ if(!cv)return;const {ctx,w,h}=setupCanvas(cv,hgt||148);
+ const anyData=bins.some(b=>b.ngRate!==null);
+ if(!anyData){ctx.fillStyle=cssVar("--muted");ctx.font="12px sans-serif";ctx.fillText(tr("No joined Align score data","조인된 Align 점수 없음"),14,h/2);return}
+ const mx=Math.max(...bins.map(b=>b.ngRate||0),0.01)*1.28;
+ const padL=12,padR=12,padB=32,top=20,plotH=h-padB-top,step=(w-padL-padR)/bins.length,bw=Math.min(54,step*0.56);
+ const dk=theme==="dark";
+ ctx.strokeStyle=cssVar("--line");ctx.lineWidth=1;
+ [0,0.5,1].forEach(f=>{const y=top+plotH*f;ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR,y);ctx.stroke()});
+ bins.forEach((b,i)=>{
+  const x=padL+step*i+(step-bw)/2;
+  if(b.ngRate!==null){
+   const bh=plotH*b.ngRate/mx;
+   ctx.fillStyle=b.lb==="<0.90"?(dk?"#F87171":"#DC2626"):b.lb==="0.90–.95"?"#F59E0B":(dk?"#3B82F6":"#2563EB");
+   rr(ctx,x,top+plotH-bh,bw,Math.max(bh,3),6);ctx.fill();
+   ctx.fillStyle=cssVar("--ink");ctx.font="700 10.5px -apple-system,sans-serif";ctx.textAlign="center";
+   ctx.fillText(pct2(b.ngRate),x+bw/2,top+plotH-bh-5);
+  }else{
+   ctx.fillStyle=cssVar("--muted");ctx.font="600 10px -apple-system,sans-serif";ctx.textAlign="center";
+   ctx.fillText("—",x+bw/2,top+plotH-6);
+  }
+  ctx.fillStyle=cssVar("--ink-2");ctx.font="600 10px -apple-system,sans-serif";ctx.textAlign="center";
+  ctx.fillText(b.lb,x+bw/2,h-17);
+  ctx.fillStyle=cssVar("--muted");ctx.font="9.5px -apple-system,sans-serif";
+  ctx.fillText("n="+fmt(b.n),x+bw/2,h-5);
+ });
+}
+
+/* ===== Hourly NG% & Volume Chart (24h) ===== */
+function hourlyChart(cv,hours,peakHour,hgt){
+ if(!cv)return;const {ctx,w,h}=setupCanvas(cv,hgt||198);
+ const padL=36,padR=42,padB=24,top=22,plotH=h-padB-top;
+ const maxN=Math.max(...hours.map(o=>o.x.n),1);
+ const maxNg=Math.max(...hours.map(o=>o.x.ngRate),0.005)*1.28;
+ const step=(w-padL-padR)/24,bw=Math.max(4,step*0.66);
+ const dk=theme==="dark",cNg=dk?"#F87171":"#DC2626";
+ ctx.strokeStyle=cssVar("--line");ctx.lineWidth=1;ctx.font="9.5px -apple-system,sans-serif";
+ [0,0.5,1].forEach(f=>{
+  const y=top+plotH*f;ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR,y);ctx.stroke();
+  ctx.fillStyle=cssVar("--muted");ctx.textAlign="right";ctx.fillText(fmt(maxN*(1-f)),padL-5,y+3);
+  ctx.textAlign="left";ctx.fillText(pct2(maxNg*(1-f)),w-padR+5,y+3);
+ });
+ hours.forEach((o,i)=>{
+  const x=padL+i*step+(step-bw)/2,bh=plotH*o.x.n/maxN;
+  const isPeak=peakHour&&o.hh===peakHour.hh;
+  ctx.fillStyle=isPeak?cNg:cssVar("--bar");ctx.globalAlpha=isPeak?0.88:(dk?0.55:0.75);
+  rr(ctx,x,top+plotH-bh,bw,Math.max(bh,o.x.n?2:0),3);ctx.fill();ctx.globalAlpha=1;
+  if(i%3===0||i===23){
+   ctx.fillStyle=cssVar("--muted");ctx.textAlign="center";ctx.fillText(pad(o.hh),x+bw/2,h-7);
+  }
+ });
+ const pts=hours.map((o,i)=>o.x.n?[padL+i*step+step/2,top+plotH*(1-o.x.ngRate/maxNg)]:null).filter(Boolean);
+ smoothLine(ctx,pts,cNg,2.1);
+ if(peakHour){
+  const px=padL+peakHour.hh*step+step/2,py=top+plotH*(1-peakHour.x.ngRate/maxNg);
+  ctx.beginPath();ctx.arc(px,py,4.2,0,7);ctx.fillStyle=cNg;ctx.fill();
+  ctx.strokeStyle=cssVar("--panel");ctx.lineWidth=1.8;ctx.stroke();
+  ctx.fillStyle=cNg;ctx.font="700 10px -apple-system,sans-serif";ctx.textAlign="center";
+  ctx.fillText(`${pad(peakHour.hh)}h · ${pct2(peakHour.x.ngRate)}`,Math.max(padL+36,Math.min(w-padR-36,px)),Math.max(12,py-8));
+ }
+}
+
 function paretoChart(cv,groups,hgt){
- if(!cv)return;const {ctx,w,h}=setupCanvas(cv,hgt||150);
- const total=groups.reduce((s,g)=>s+g.x.ng,0)||1;let cum=0;
- const padL=34,padB=30,top=24,plotH=h-padB-top,step=(w-padL-10)/Math.max(groups.length,1),bw=Math.min(40,step*0.6);
- ctx.font="10px sans-serif";
- groups.forEach((g,i)=>{const bh=plotH*g.x.ng/Math.max(...groups.map(x=>x.x.ng),1);
-  ctx.fillStyle=i===0?"#DC2626":"#2563EB";rr(ctx,padL+step*i+(step-bw)/2,top+plotH-bh,bw,Math.max(bh,g.x.ng?3:0),5);ctx.fill();
-  ctx.fillStyle=cssVar("--ink");ctx.font="700 10px sans-serif";ctx.textAlign="center";
-  if(g.x.ng)ctx.fillText(fmt(g.x.ng),padL+step*i+step/2,top+plotH-bh-4);
-  ctx.fillStyle=cssVar("--muted");ctx.font="9.5px sans-serif";ctx.fillText(shortMp(g.v),padL+step*i+step/2,h-16)});
- const pts=groups.map((g,i)=>{cum+=g.x.ng;return[padL+step*i+step/2,top+plotH*(1-cum/total)]});
- smoothLine(ctx,pts,"#16A34A",2.4);
- pts.forEach((p,i)=>{ctx.beginPath();ctx.arc(p[0],p[1],3,0,7);ctx.fillStyle="#16A34A";ctx.fill();
-  if(i===pts.length-1||groups.length<=4){ctx.font="700 10px sans-serif";ctx.textAlign="center";
-   ctx.fillText(Math.round(groups.slice(0,i+1).reduce((s,g)=>s+g.x.ng,0)/total*100)+"%",p[0],p[1]-8)}});
- ctx.fillStyle=cssVar("--muted");ctx.textAlign="left";ctx.fillText(tr("bars: NG cases · line: cumulative %","막대: NG · 선: 누적 %"),padL,11);
+ if(!cv)return;const {ctx,w,h}=setupCanvas(cv,hgt||212);
+ const total=groups.reduce((s,g)=>s+g.x.ng,0)||1;
+ const maxNg=Math.max(...groups.map(x=>x.x.ng),1);
+ const padL=34,padR=36,padB=30,top=22,plotH=h-padB-top;
+ const step=(w-padL-padR)/Math.max(groups.length,1),bw=Math.min(38,step*0.58);
+ const dk=theme==="dark",cRed=dk?"#F87171":"#DC2626",cBlue=dk?"#3B82F6":"#2563EB",cGrn=dk?"#22C55E":"#16A34A";
+ ctx.strokeStyle=cssVar("--line");ctx.lineWidth=1;ctx.font="9.5px -apple-system,sans-serif";
+ [0,0.5,1].forEach(f=>{
+  const y=top+plotH*(1-f);ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR,y);ctx.stroke();
+  ctx.fillStyle=cssVar("--muted");ctx.textAlign="right";ctx.fillText(fmt(maxNg*f),padL-5,y+3);
+  ctx.textAlign="left";ctx.fillText(Math.round(f*100)+"%",w-padR+5,y+3);
+ });
+ let cum=0;
+ groups.forEach((g,i)=>{
+  const cx=padL+step*i+step/2,bh=plotH*g.x.ng/maxNg;
+  ctx.fillStyle=i===0?cRed:cBlue;
+  rr(ctx,cx-bw/2,top+plotH-bh,bw,Math.max(bh,g.x.ng?3:0),5);ctx.fill();
+  ctx.fillStyle=cssVar("--ink");ctx.font="700 10px -apple-system,sans-serif";ctx.textAlign="center";
+  if(g.x.ng)ctx.fillText(fmt(g.x.ng),cx,top+plotH-bh-5);
+  ctx.fillStyle=cssVar("--muted");ctx.font="9.5px -apple-system,sans-serif";
+  ctx.fillText(shortMp(g.v),cx,h-12);
+ });
+ const pts=groups.map((g,i)=>{cum+=g.x.ng;return[padL+step*i+step/2,top+plotH*(1-cum/total),cum/total]});
+ smoothLine(ctx,pts.map(p=>[p[0],p[1]]),cGrn,2.4);
+ pts.forEach((p,i)=>{
+  ctx.beginPath();ctx.arc(p[0],p[1],3.2,0,7);ctx.fillStyle=cGrn;ctx.fill();
+  ctx.strokeStyle=cssVar("--panel");ctx.lineWidth=1.5;ctx.stroke();
+  if(i===0||i===pts.length-1||(groups.length<=5)||(i>0&&pts[i-1][2]<0.8&&p[2]>=0.8)){
+   const lb=Math.round(p[2]*100)+"%";
+   ctx.font="700 9.5px -apple-system,sans-serif";
+   const tw=ctx.measureText(lb).width+8,lx=Math.max(padL+tw/2,Math.min(w-padR-tw/2,p[0])),ly=Math.max(12,p[1]-11);
+   ctx.fillStyle=cssVar("--panel");ctx.globalAlpha=.9;
+   ctx.beginPath();ctx.roundRect(lx-tw/2,ly-9,tw,13,4);ctx.fill();ctx.globalAlpha=1;
+   ctx.fillStyle=cGrn;ctx.textAlign="center";ctx.fillText(lb,lx,ly+1);
+  }
+ });
 }
 function boxChart(cv,groups,hgt){
- if(!cv)return;const {ctx,w,h}=setupCanvas(cv,hgt||150);
+ if(!cv)return;const {ctx,w,h}=setupCanvas(cv,hgt||212);
+ if(!groups.length){ctx.fillStyle=cssVar("--muted");ctx.font="12px sans-serif";ctx.fillText("—",14,h/2);return}
  const all=groups.flatMap(g=>g.x.devs);const cap=Math.max(50,quantile(all,.98)||50);
- const padL=76,padB=24,top=12,step=(h-padB-top)/Math.max(groups.length,1);
- ctx.font="10px sans-serif";
- [0,cap/2,cap].forEach(v=>{const x=padL+(w-padL-12)*v/cap;
-  ctx.strokeStyle=cssVar("--line");ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,h-padB);ctx.stroke();
-  ctx.fillStyle=cssVar("--muted");ctx.textAlign="center";ctx.fillText(v.toFixed(0)+"px",x,h-8)});
- groups.forEach((g,i)=>{const y=top+step*i+step/2,d=g.x.devs;
-  ctx.fillStyle=cssVar("--muted");ctx.textAlign="right";ctx.fillText(shortMp(g.v),padL-6,y+3);
+ const padL=74,padR=54,padB=24,top=10,step=(h-padB-top)/Math.max(groups.length,1);
+ const dk=theme==="dark",cBlue=dk?"#3B82F6":"#2563EB",cRed=dk?"#F87171":"#DC2626";
+ ctx.font="9.5px -apple-system,sans-serif";
+ [0,cap*0.25,cap*0.5,cap*0.75,cap].forEach((v,idx)=>{
+  const x=padL+(w-padL-padR)*v/cap;
+  ctx.strokeStyle=cssVar("--line");ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,h-padB);ctx.stroke();
+  if(idx%2===0){ctx.fillStyle=cssVar("--muted");ctx.textAlign="center";ctx.fillText(v.toFixed(0)+" px",x,h-7)}
+ });
+ groups.forEach((g,i)=>{
+  const y=top+step*i+step/2,d=g.x.devs;
+  ctx.fillStyle=cssVar("--ink-2");ctx.font="600 10px -apple-system,sans-serif";ctx.textAlign="right";
+  ctx.fillText(shortMp(g.v),padL-8,y+3.5);
   if(!d.length)return;
-  const X=v=>padL+(w-padL-12)*Math.min(v,cap)/cap;
+  const X=v=>padL+(w-padL-padR)*Math.min(v,cap)/cap;
   const q1=quantile(d,.25),md=median(d),q3=quantile(d,.75),p95=quantile(d,.95);
-  ctx.strokeStyle="#2563EB";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X(q1),y);ctx.lineTo(X(p95),y);ctx.stroke();
-  ctx.fillStyle="rgba(37,99,235,.25)";rr(ctx,X(q1),y-7,Math.max(X(q3)-X(q1),3),14,4);ctx.fill();
-  ctx.strokeStyle="#2563EB";ctx.strokeRect(X(q1),y-7,Math.max(X(q3)-X(q1),3),14);
-  ctx.fillStyle="#DC2626";ctx.fillRect(X(md)-1.5,y-8,3,16);
-  ctx.fillStyle=cssVar("--ink");ctx.font="700 9.5px sans-serif";ctx.textAlign="left";
-  ctx.fillText("med "+md.toFixed(1),Math.min(Math.max(X(md)+6,padL),w-58),y-10);ctx.font="10px sans-serif"});
+  // whisker Q1 -> P95
+  ctx.strokeStyle=cBlue;ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(X(q1),y);ctx.lineTo(X(p95),y);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(X(p95),y-4);ctx.lineTo(X(p95),y+4);ctx.stroke();
+  // IQR box
+  const bh=Math.min(13,Math.max(8,step*0.48));
+  ctx.fillStyle=dk?"rgba(59,130,246,.28)":"rgba(37,99,235,.20)";
+  ctx.beginPath();ctx.roundRect(X(q1),y-bh/2,Math.max(X(q3)-X(q1),4),bh,3);ctx.fill();
+  ctx.strokeStyle=cBlue;ctx.lineWidth=1.4;ctx.stroke();
+  // median tick
+  ctx.fillStyle=cRed;ctx.fillRect(X(md)-1.5,y-bh/2-2,3,bh+4);
+  // clean right-margin median readout (zero overlap!)
+  ctx.fillStyle=cssVar("--muted");ctx.font="650 9.5px -apple-system,sans-serif";ctx.textAlign="right";
+  ctx.fillText(md.toFixed(1)+" px",w-4,y+3.5);
+ });
 }
 function cumRescuedChart(cv,hgt){
- if(!cv)return;const {ctx,w,h}=setupCanvas(cv,hgt||150);
+ if(!cv)return;const {ctx,w,h}=setupCanvas(cv,hgt||204);
  const rs=filtered.filter(r=>r.outcome==="rescued").sort((a,b)=>a.dt-b.dt);
- const padL=40,padB=26,top=16,plotH=h-padB-top;
- if(!rs.length){ctx.fillStyle=cssVar("--muted");ctx.fillText("—",padL,top+20);return}
+ const padL=40,padR=14,padB=24,top=18,plotH=h-padB-top;
+ if(!rs.length){ctx.fillStyle=cssVar("--muted");ctx.font="12px sans-serif";ctx.fillText("—",padL,top+20);return}
+ const dk=theme==="dark",cGrn=dk?"#22C55E":"#16A34A";
  const t0=rs[0].dt.getTime(),t1=rs[rs.length-1].dt.getTime()||t0+1;
- const X=t=>padL+(w-padL-14)*(t1===t0?0.5:(t-t0)/(t1-t0)),Y=v=>top+plotH*(1-v/rs.length);
- ctx.strokeStyle=cssVar("--line");ctx.font="10px sans-serif";
- [0,0.5,1].forEach(f=>{ctx.beginPath();ctx.moveTo(padL,Y(rs.length*f));ctx.lineTo(w-8,Y(rs.length*f));ctx.stroke();
-  ctx.fillStyle=cssVar("--muted");ctx.textAlign="right";ctx.fillText(fmt(rs.length*f),padL-4,Y(rs.length*f)+3)});
- const pts=rs.filter((_,i)=>i%Math.max(1,Math.floor(rs.length/120))===0||i===rs.length-1)
-  .map(r=>[X(r.dt.getTime()),Y(rs.indexOf(r)+1)]);
- ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
- ctx.lineTo(pts[pts.length-1][0],Y(0));ctx.lineTo(pts[0][0],Y(0));ctx.closePath();
- ctx.fillStyle="rgba(22,163,74,.14)";ctx.fill();
- smoothLine(ctx,pts,"#16A34A",2.6);
- ctx.fillStyle="#16A34A";ctx.font="700 11px sans-serif";ctx.textAlign="right";
- ctx.fillText(fmt(rs.length)+" rescued",w-10,top+2);
- ctx.fillStyle=cssVar("--muted");ctx.font="10px sans-serif";
- ctx.textAlign="left";ctx.fillText(dayKey(rs[0].dt).slice(5),padL,h-8);
- ctx.textAlign="right";ctx.fillText(dayKey(rs[rs.length-1].dt).slice(5),w-8,h-8);
+ const X=t=>padL+(w-padL-padR)*(t1===t0?0.5:(t-t0)/(t1-t0)),Y=v=>top+plotH*(1-v/rs.length);
+ ctx.strokeStyle=cssVar("--line");ctx.lineWidth=1;ctx.font="9.5px -apple-system,sans-serif";
+ [0,0.5,1].forEach(f=>{
+  const y=Y(rs.length*f);ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-padR,y);ctx.stroke();
+  ctx.fillStyle=cssVar("--muted");ctx.textAlign="right";ctx.fillText(fmt(rs.length*f),padL-6,y+3);
+ });
+ const stride=Math.max(1,Math.floor(rs.length/120));
+ const pts=[];
+ rs.forEach((r,idx)=>{if(idx%stride===0||idx===rs.length-1)pts.push([X(r.dt.getTime()),Y(idx+1)])});
+ if(pts.length>1){
+  ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+  ctx.lineTo(pts[pts.length-1][0],Y(0));ctx.lineTo(pts[0][0],Y(0));ctx.closePath();
+  ctx.fillStyle=dk?"rgba(34,197,94,.16)":"rgba(22,163,74,.12)";ctx.fill();
+  smoothLine(ctx,pts,cGrn,2.5);
+ }
+ const last=pts[pts.length-1];
+ if(last){
+  ctx.beginPath();ctx.arc(last[0],last[1],3.8,0,7);ctx.fillStyle=cGrn;ctx.fill();
+  ctx.strokeStyle=cssVar("--panel");ctx.lineWidth=1.6;ctx.stroke();
+ }
+ ctx.fillStyle=cGrn;ctx.font="700 11px -apple-system,sans-serif";ctx.textAlign="right";
+ ctx.fillText(`+${fmt(rs.length)} ${tr("rescued","구제")}`,w-padR,12);
+ ctx.fillStyle=cssVar("--muted");ctx.font="9.5px -apple-system,sans-serif";
+ ctx.textAlign="left";ctx.fillText(dayKey(rs[0].dt).slice(5),padL,h-7);
+ ctx.textAlign="right";ctx.fillText(dayKey(rs[rs.length-1].dt).slice(5),w-padR,h-7);
 }
+function spcChart(cv,s,adv,hgt){
+ if(!cv||!adv.spc.length)return;
+ const {ctx,w,h}=setupCanvas(cv,hgt||204);
+ const padL=46,padR=16,padB=24,top=18,plotH=h-padB-top;
+ const dk=theme==="dark",cRed=dk?"#F87171":"#DC2626",cBlue=dk?"#3B82F6":"#2563EB",cGrn=dk?"#22C55E":"#16A34A";
+ const mx=Math.max(...adv.spc.map(d=>Math.max(d.rate,d.ucl)),0.005)*1.2;
+ const X=i=>padL+(w-padL-padR)*(adv.spc.length<2?0.5:i/(adv.spc.length-1));
+ const Y=v=>top+plotH*(1-Math.max(0,v)/mx);
+ ctx.strokeStyle=cssVar("--line");ctx.lineWidth=1;ctx.font="9.5px -apple-system,sans-serif";
+ [0,mx/2,mx].forEach(v=>{
+  ctx.beginPath();ctx.moveTo(padL,Y(v));ctx.lineTo(w-padR,Y(v));ctx.stroke();
+  ctx.fillStyle=cssVar("--muted");ctx.textAlign="right";ctx.fillText(pct2(v),padL-6,Y(v)+3);
+ });
+ // Shaded 3σ control envelope
+ if(adv.spc.length>1){
+  ctx.beginPath();
+  adv.spc.forEach((d,i)=>i?ctx.lineTo(X(i),Y(d.ucl)):ctx.moveTo(X(i),Y(d.ucl)));
+  for(let i=adv.spc.length-1;i>=0;i--)ctx.lineTo(X(i),Y(adv.spc[i].lcl));
+  ctx.closePath();ctx.fillStyle=dk?"rgba(59,130,246,.08)":"rgba(37,99,235,.06)";ctx.fill();
+ }
+ const line=(get,color,dash,lw)=>{
+  ctx.beginPath();ctx.setLineDash(dash||[]);
+  adv.spc.forEach((d,i)=>i?ctx.lineTo(X(i),Y(get(d))):ctx.moveTo(X(i),Y(get(d))));
+  ctx.strokeStyle=color;ctx.lineWidth=lw||1.7;ctx.stroke();ctx.setLineDash([]);
+ };
+ line(d=>d.ucl,cRed,[5,4],1.5);line(d=>d.lcl,cRed,[5,4],1.5);
+ line(()=>s.ngRate,cGrn,[3,3],1.5);line(d=>d.rate,cBlue,[],2.3);
+ const every=adv.spc.length>8?Math.ceil(adv.spc.length/7):1;
+ adv.spc.forEach((d,i)=>{
+  const px=X(i),py=Y(d.rate);
+  ctx.beginPath();ctx.arc(px,py,d.out?4.8:3.4,0,7);
+  ctx.fillStyle=d.out?cRed:cBlue;ctx.fill();
+  ctx.strokeStyle=cssVar("--panel");ctx.lineWidth=1.5;ctx.stroke();
+  if(i%every===0||i===adv.spc.length-1){
+   ctx.fillStyle=cssVar("--muted");ctx.textAlign="center";ctx.font="9.5px -apple-system,sans-serif";
+   ctx.fillText(d.k.slice(8,10)+"/"+d.k.slice(5,7),px,h-7);
+  }
+  if(d.out){
+   ctx.fillStyle=cRed;ctx.font="700 10px -apple-system,sans-serif";ctx.textAlign="center";
+   ctx.fillText(pct2(d.rate),Math.max(padL+20,Math.min(w-padR-20,px)),Math.max(12,py-8));
+  }
+ });
+ ctx.fillStyle=cRed;ctx.textAlign="left";ctx.font="650 9.5px -apple-system,sans-serif";
+ ctx.fillText("UCL / LCL (3σ)",padL+4,12);
+ ctx.fillStyle=cGrn;ctx.textAlign="right";
+ ctx.fillText(`p̄ ${pct2(s.ngRate)}`,w-padR,12);
+}
+function heatmapChart(cv,hgt){
+ if(!cv)return;
+ const {ctx,w,h}=setupCanvas(cv,hgt||212);
+ const mps=uniq(filtered,"markpos").slice(0,8);
+ if(!mps.length){ctx.fillStyle=cssVar("--muted");ctx.font="12px sans-serif";ctx.fillText("—",14,h/2);return}
+ const padL=74,padR=10,padT=8,padB=24;
+ const cellW=(w-padL-padR)/24,cellH=Math.max(12,(h-padT-padB)/Math.max(mps.length,1));
+ let mx=0.005;
+ const grid=mps.map(nm=>Array.from({length:24},(_,hh)=>{
+  const rs=filtered.filter(r=>r.markpos===nm&&r.dt.getHours()===hh);
+  const v=rs.length?rs.filter(r=>r.dlReq).length/rs.length:0;mx=Math.max(mx,v);return v;
+ }));
+ const dk=theme==="dark";
+ mps.forEach((nm,i)=>{
+  const y=padT+i*cellH;
+  ctx.fillStyle=cssVar("--ink-2");ctx.font="600 10px -apple-system,sans-serif";ctx.textAlign="right";
+  ctx.fillText(shortMp(nm),padL-7,y+cellH*0.66);
+  grid[i].forEach((v,hh)=>{
+   const ratio=v/mx;
+   ctx.fillStyle=ratio<0.04?cssVar("--stage"):(dk?`rgba(248,113,113,${(0.16+ratio*0.80).toFixed(2)})`:`rgba(220,38,38,${(0.14+ratio*0.84).toFixed(2)})`);
+   ctx.beginPath();ctx.roundRect(padL+hh*cellW+1,y+1,Math.max(2,cellW-2),Math.max(4,cellH-2),3);ctx.fill();
+  });
+ });
+ ctx.fillStyle=cssVar("--muted");ctx.font="9.5px -apple-system,sans-serif";ctx.textAlign="center";
+ [0,3,6,9,12,15,18,21,23].forEach(hh=>ctx.fillText(pad(hh),padL+hh*cellW+cellW/2,h-7));
+}
+
+function flowPanel(s,adv,L){
+ const okPct=s.n?(s.ok/s.n*100):0,ngPct=s.n?(s.ng/s.n*100):0,dlPct=s.ng?(s.rescued/s.ng*100):0,finPct=s.finalOkRate*100;
+ return `
+  <div class="panel funnelpanel">
+   <div class="phead"><div class="phead-l"><h3>${tr("DL Recovery Pipeline","DL 복구 파이프라인")}</h3><div class="note">${tr("How Deep Learning converts Vision NG into Final OK","딥러닝이 Vision NG를 Final OK로 복구하는 흐름")}</div></div></div>
+   <div class="flow">
+    <div class="fnode">
+     <div class="t"><span>${L.kpiTotal}</span><b>${fmt(s.n)}</b></div>
+     <div class="s">100.0% · ${tr("every mark checked by Vision","전체 마크 Vision 검사")}</div>
+     <div class="mbar"><i style="width:100%;background:var(--line-strong)"></i></div>
+    </div>
+    <div class="fsplit">
+     <div class="fnode ok">
+      <div class="t"><span>Vision OK</span><b>${fmt(s.ok)}</b></div>
+      <div class="s">${s.n?pct(s.ok/s.n):"—"} · ${tr("direct pass","즉시 통과")}</div>
+      <div class="mbar"><i style="width:${okPct.toFixed(1)}%;background:#94A3B8"></i></div>
+     </div>
+     <div class="fnode ng">
+      <div class="t"><span style="color:var(--red)">Vision NG</span><b style="color:var(--red)">${fmt(s.ng)}</b></div>
+      <div class="s">${s.n?pct2(s.ng/s.n):"—"} → DL</div>
+      <div class="mbar"><i style="width:${Math.min(100,Math.max(ngPct*4,s.ng?6:0)).toFixed(1)}%;background:var(--red)"></i></div>
+     </div>
+    </div>
+    <div class="farrow">↓ DL ${tr("rescues","구제")} <b style="color:${dlColor(s.rescueRate)}">${pct(s.rescueRate)}</b> ${tr("of Vision NG","(Vision NG 대비)")}${s.manual||s.nores?` · Manual <b style="color:var(--red)">${fmt(s.manual)}</b> · ${tr("no result","결과 없음")} <b>${fmt(s.nores)}</b>`:""}</div>
+    <div class="fnode dl">
+     <div class="t"><span>DL Success</span><b style="color:${dlColor(s.rescueRate)}">+${fmt(s.rescued)}</b></div>
+     <div class="s">${tr("Recovered by Deep Learning","딥러닝 복구")} · CI ${pct(adv.ci[0])}–${pct(adv.ci[1])}</div>
+     <div class="mbar"><i style="width:${dlPct.toFixed(1)}%;background:${dlColor(s.rescueRate)}"></i></div>
+    </div>
+    <div class="fnode final">
+     <div class="t"><span>Final OK</span><b style="color:${finalOkColor()}">${fmt(s.finalOk)} · ${pct(s.finalOkRate)}</b></div>
+     <div class="s">${tr("Uplift","향상")} <b style="color:${finalOkColor()}">+${(adv.uplift*100).toFixed(2)} pp</b> ${tr("vs Vision-only","(Vision 단독 대비")} ${pct(adv.visionOnly)}${tr("",")")}</div>
+     <div class="mbar"><i style="width:${finPct.toFixed(1)}%;background:${finalOkColor()}"></i></div>
+    </div>
+   </div>
+  </div>`;
+}
+
 function renderOverview(s){
  const el=$("#view-overview"),L=t();
  if(!records.length){el.innerHTML=emptyHtml();return}
+ if(!filtered.length){
+  el.innerHTML=`<div class="empty"><b>${tr("No matching records for active filters","현재 필터에 일치하는 기록이 없습니다")}</b>
+   <p>${tr("Adjust or reset the filter bar above to view Overview analytics.","상단 필터를 조정하거나 초기화해 개요 분석을 확인하세요.")}</p>
+   <p><button class="btn pri" id="emptyResetBtn">${L.reset}</button></p></div>`;
+  const rb=$("#emptyResetBtn");if(rb)rb.onclick=()=>{filters={from:"",to:"",eqp:"",proc:"",markpos:"",final:"",outcome:"",model:"",q:""};applyFilters()};
+  return;
+ }
  const days={};for(const r of filtered){const k=dayKey(r.dt);(days[k]=days[k]||[]).push(r)}
  const dkeys=Object.keys(days).sort();
  const dStats=dkeys.map(k=>stats(days[k]));
- const adv=advanced(s);const ins=rankedInsights(s,adv);
- const kpi=(label,val,sub,color)=>`<div class="panel kpi"><div class="l">${label}</div>
-  <div class="n" ${color?`style="color:${color}"`:""}>${val}</div><div class="d">${sub}</div></div>`;
- el.innerHTML=`
- <div class="hero">
-  <div class="panel kpi big" style="border-color:${dlColor(s.rescueRate)};background:linear-gradient(180deg,${dlBg(s.rescueRate)},var(--panel) 72%)">
-   <div class="l">DL Success — NG → OK</div>
-   <div class="n" style="color:${dlColor(s.rescueRate)}">${(s.rescueRate*100).toFixed(1)}<small>%</small></div>
-   <div class="d"><b>${fmt(s.rescued)}/${fmt(s.ng)}</b> rescued · CI ${pct(adv.ci[0])}–${pct(adv.ci[1])}<br>≈${fmt(s.rescued)} manual avoided · ΣΔ ${fmt(adv.devTotal)}px</div></div>
-  <div class="panel kpi big" style="border-color:${dlColor(s.finalOkRate)};background:linear-gradient(180deg,${dlBg(s.finalOkRate)},var(--panel) 72%)">
-   <div class="l">${L.kpiFinalOk}</div>
-   <div class="n" style="color:${dlColor(s.finalOkRate)}">${(s.finalOkRate*100).toFixed(1)}<small>%</small></div>
-   <div class="d">Vision OK ${fmt(s.ok)} + DL ${fmt(s.rescued)}<br>uplift <b style="color:#16A34A">+${(adv.uplift*100).toFixed(2)} pp</b> vs Vision-only</div></div>
-  ${kpi(L.kpiNg,`${(s.ngRate*100).toFixed(2)}<small>%</small>`,`${fmt(s.ng)} DL calls`,"#DC2626")}
-  ${kpi(L.kpiTotal,fmt(s.n),`${dkeys.length} days`)}
-  ${kpi(L.kpiManual,`${(s.manualRate*100).toFixed(1)}<small>%</small>`,`${fmt(s.manual)} cases · DL no result ${fmt(s.nores)}`)}
-  ${kpi(L.kpiDev,`${median(s.devs).toFixed(1)}<small> px</small>`,`P95 ${quantile(s.devs,.95).toFixed(1)} · σ ${sd(s.devs).toFixed(1)} px`)}
- </div>
- <div class="row grow ov-row2">
-  ${alignRect()}
-  <div class="panel"><h3>${tr("Ranked findings — anomalies & DL power","순위별 발견 — 이상 & DL 위력")}</h3><div class="note">${tr("Joined Matching+Align · click to filter","Matching+Align 조인 · 클릭 시 필터")}</div>
-   ${ins.map(x=>`<div class="insight clickable" data-act="${esc(x.act)}"><span class="ic ${x.bad?"bad":"good"}">${x.bad?"!":"✓"}</span><span>${x.html}</span></div>`).join("")}
-  </div>
-  <div class="panel"><h3>Largest DL ↔ Vision deviation — DL still OK</h3>
-   <div class="note">Red = Vision NG · blue = DL · click to open Overlay</div>
-   <div class="wtiles" id="wTiles"></div></div>
- </div>
- <div class="row grow ov-row1">
-  <div class="panel"><h3>${L.trend}</h3>
-   <div class="trendlegend"><span><i style="background:#16A34A"></i>DL Success %</span><span><i style="background:#0891B2"></i>Final OK %</span><span><i style="background:#DC2626"></i>Vision NG %</span><span><i style="background:var(--bar);height:8px"></i>${tr("Records / day","일별 기록")}</span></div>
-   <canvas class="chart" id="cTrend"></canvas></div>
-  <div class="panel"><h3>${tr("Vision error DL corrected (px)","DL이 수정한 Vision 오차 (px)")}</h3>
-   <div class="note">${tr("Each bar = DL-rescued cases by correction distance · right tail = Vision far wrong, DL still fixed it","막대 = 수정 거리별 DL 구제 건수 · 오른쪽 꼬리 = Vision 크게 틀렸지만 DL이 수정")}</div>
-   <canvas class="chart" id="cDevHist"></canvas><div class="mini" id="devHistNote" style="margin-top:5px"></div></div>
-  <div class="panel funnelpanel"><h3>${tr("How DL turns NG into Final OK","DL이 NG를 Final OK로 바꾸는 과정")}</h3><div class="note">${tr("Flow of every record · % of total","전체 기록 흐름 · 전체 대비 %")}</div>
-   <div class="flow">
-    <div class="fnode"><div class="t"><span>${L.kpiTotal}</span><b>${fmt(s.n)}</b></div><div class="s">100%</div></div>
-    <div class="farrow">↓ ${tr("Vision checks every mark","Vision이 모든 마크 검사")}</div>
-    <div class="fsplit">
-     <div class="fnode ok"><div class="t"><span>Vision OK</span><b>${fmt(s.ok)}</b></div><div class="s">${s.n?pct(s.ok/s.n):"—"} · ${tr("no DL needed","DL 불필요")}</div></div>
-     <div class="fnode ng"><div class="t"><span style="color:#DC2626">Vision NG</span><b style="color:#DC2626">${fmt(s.ng)}</b></div><div class="s">${s.n?pct2(s.ng/s.n):"—"} · → DL</div></div>
+ const adv=advanced(s);
+ const ins=rankedInsights(s,adv);
+ const hasAlign=filteredAlign.length>0||alignRows.length>0;
+ const finCol=finalOkColor(),finBg=finalOkBg();
+ const dlCol=dlColor(s.rescueRate),dlB=dlBg(s.rescueRate);
+ const manFail=s.manual+s.nores;
+
+ const kpi=(label,val,sub,color,badge)=>`<div class="panel kpi">
+  <div class="ktop"><span class="l">${label}</span>${badge||""}</div>
+  <div class="n" ${color?`style="color:${color}"`:""}>${val}</div>
+  <div class="d">${sub}</div></div>`;
+
+ // Quartile contrast helper for Joined Matching + Align
+ const qCard=(label,q,hiLabel,loLabel)=>{
+  if(!q)return `<div class="qcard"><div class="ql">${label}</div><div class="qv">—</div><div class="qd">${tr("Need ≥20 joined cells","조인 셀 20개 이상 필요")}</div></div>`;
+  const ratio=q.lo>0?(q.hi/q.lo):0;
+  const hot=q.hi>q.lo*1.35&&q.hi>0;
+  return `<div class="qcard">
+   <div class="ql">${label}</div>
+   <div class="qv" style="color:${hot?"var(--red)":"var(--ink)"}">${pct2(q.hi)} <span style="font-weight:500;color:var(--muted);font-size:11px">vs ${pct2(q.lo)}</span></div>
+   <div class="qd">${hiLabel} vs ${loLabel}${ratio>=1.1?` · <b>${ratio.toFixed(1)}×</b>`:""}</div>
+  </div>`;
+ };
+
+ // Align CamPos link rows (sorted by lowest score first)
+ const camRows=[...adv.risk].filter(m=>m.score!==null).sort((a,b)=>a.score-b.score);
+ const joinedSection=hasAlign?`
+  <div class="sec-bar" id="sec-align"><span class="stitle">${tr("Joined Matching × Align Analytics","Matching × Align 조인 심층 분석")}</span><span class="sline"></span><span class="ssub">${fmt(adv.joined.length)} ${tr("cells linked by CellID · CamPos Score, |Rev|, ProcessTime & Length Tolerance","셀 CellID 조인 · 캠 점수, |Rev|, 처리시간, 길이 공차")}</span></div>
+  ${alignStrip(adv)}
+  <div class="ov-2col-eq">
+   <div class="panel">
+    <div class="phead">
+     <div class="phead-l"><h3>${tr("CellID Join — Align Signals ↔ Matching NG & Deviation","CellID 조인 — Align 지표 ↔ Matching NG · 편차 상관")}</h3>
+     <div class="note">${tr("Pearson r (bars) & Spearman ρ across joined cells · red = higher NG risk · green = protective","조인 셀 기준 Pearson r(막대) · Spearman ρ · 빨강=NG 위험 증가 · 초록=안정")}</div></div>
+     <div class="phead-r"><span class="chip blue">${fmt(adv.joined.length)} ${tr("cells","셀")}</span></div>
     </div>
-    <div class="farrow">↓ DL ${tr("rescues","구제")} <b style="color:${dlColor(s.rescueRate)}">${pct(s.rescueRate)}</b> ${tr("of NG","NG 중")}${s.manual||s.nores?` · Manual ${fmt(s.manual)} · ${tr("no result","결과 없음")} ${fmt(s.nores)}`:""}</div>
-    <div class="fnode dl"><div class="t"><span>DL Success</span><b style="color:${dlColor(s.rescueRate)}">+${fmt(s.rescued)}</b></div><div class="s">${tr("NG cases recovered by Deep Learning","딥러닝이 복구한 NG")}</div></div>
-    <div class="farrow">↓ Vision OK + DL Success</div>
-    <div class="fnode final" style="border-color:${dlColor(s.finalOkRate)}"><div class="t"><span>Final OK</span><b style="color:${dlColor(s.finalOkRate)}">${fmt(s.finalOk)} · ${pct(s.finalOkRate)}</b></div><div class="s">uplift <b style="color:#16A34A">+${(adv.uplift*100).toFixed(2)} pp</b> vs Vision-only ${pct(adv.visionOnly)}</div></div>
+    <div>
+     ${adv.corrs.map(([nm,c])=>c&&c.r!==null
+      ?`<div class="corrrow"><span title="${esc(nm)}">${nm}</span>
+        <span class="bar"><i style="left:${c.r<0?50+c.r*50:50}%;width:${Math.min(50,Math.abs(c.r)*50)}%;background:${c.r>0?"var(--red)":finCol}"></i></span>
+        <b>${c.r>=0?"+":""}${c.r.toFixed(2)}<small>ρ${c.rho!==null?c.rho.toFixed(2):"—"}</small></b></div>`
+      :`<div class="corrrow"><span>${nm}</span><span class="bar"></span><b>—</b></div>`).join("")}
+    </div>
+    <div class="qcards">
+     ${qCard(tr("|Rev| Quartile NG%","|Rev| 사분위 NG%"),adv.qRev?{hi:adv.qRev.q4,lo:adv.qRev.q1}:null,"Q4","Q1")}
+     ${qCard(tr("Low Cam Score NG%","저점수 캠 NG%"),adv.qScore?{hi:adv.qScore.q1,lo:adv.qScore.q4}:null,"Q1","Q4")}
+     ${qCard(tr("ProcessTime NG%","처리시간 사분위 NG%"),adv.qPtime?{hi:adv.qPtime.q4,lo:adv.qPtime.q1}:null,"Q4","Q1")}
+    </div>
+   </div>
+   <div class="panel">
+    <div class="phead">
+     <div class="phead-l"><h3>${tr("Align Cam Score → Vision NG Rate","Align 캠 점수 → Vision NG율")}</h3>
+     <div class="note">${tr("Min CamPos score bins (joined cells) & per-MarkPos Score vs NG% · DL Success","최소 캠 점수 구간별 NG 셀율 & MarkPos별 점수·NG%·DL Success")}</div></div>
+     <div class="phead-r">${adv.scoreNgCorr!==null?`<span class="chip ${adv.scoreNgCorr<-0.3?"red":"ok"}">r = ${adv.scoreNgCorr.toFixed(2)}</span>`:""}</div>
+    </div>
+    <canvas class="chart" id="cOvScoreNg"></canvas>
+    ${camRows.length?`<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line)">
+     ${camRows.slice(0,8).map(m=>`<div class="linkrow">
+      <span class="nm" title="${esc(m.nm)}">${esc(shortMp(m.nm))}</span>
+      <span class="linkbar"><i style="width:${Math.max(4,Math.min(100,(m.score-0.8)/0.2*100))}%;background:${m.score<0.9?"var(--red)":"var(--accent)"}"></i></span>
+      <span class="vl"><b>${m.score.toFixed(3)}</b> · NG <b style="color:${m.x.ngRate>0.03?"var(--red)":"var(--ink)"}">${pct2(m.x.ngRate)}</b> · DL <b style="color:${dlColor(m.x.rescueRate)}">${m.x.ng?pct(m.x.rescueRate):"—"}</b></span>
+     </div>`).join("")}
+    </div>`:""}
+   </div>
+  </div>`
+ :`<div class="sec-bar" id="sec-align"><span class="stitle">${tr("Joined Matching × Align Analytics","Matching × Align 조인 분석")}</span><span class="sline"></span></div>${alignStrip(adv)}`;
+
+ el.innerHTML=`
+ <!-- ===== FIRST SCREEN (ABOVE THE FOLD) ===== -->
+ <div class="hero">
+  <div class="panel kpi big" style="border-color:${dlCol};background:linear-gradient(180deg,${dlB},var(--panel) 74%)">
+   <div class="ktop"><span class="l">${L.kpiRescue}</span><span class="pill" style="background:${dlB};color:${dlCol}">CI ${pct(adv.ci[0])}–${pct(adv.ci[1])}</span></div>
+   <div class="n" style="color:${dlCol}">${(s.rescueRate*100).toFixed(1)}<small>%</small></div>
+   <div class="d"><b>${fmt(s.rescued)} / ${fmt(s.ng)}</b> ${tr("rescued","구제")} · ≈<b>${fmt(s.rescued)}</b> ${tr("manual avoided","Manual 회피")} · ΣΔ ${fmt(adv.devTotal)} px</div>
+  </div>
+  <div class="panel kpi big" style="border-color:${finCol};background:linear-gradient(180deg,${finBg},var(--panel) 74%)">
+   <div class="ktop"><span class="l">${L.kpiFinalOk}</span><span class="pill good">+${(adv.uplift*100).toFixed(2)} pp</span></div>
+   <div class="n" style="color:${finCol}">${(s.finalOkRate*100).toFixed(1)}<small>%</small></div>
+   <div class="d">Vision OK <b>${fmt(s.ok)}</b> + DL <b>${fmt(s.rescued)}</b> · ${tr("Vision-only","Vision 단독")} ${pct(adv.visionOnly)}</div>
+  </div>
+  ${kpi(L.kpiNg,`${(s.ngRate*100).toFixed(2)}<small>%</small>`,`<b>${fmt(s.ng)}</b> ${tr("DL calls","DL 호출")}`,"var(--red)",deltaPill(filtered,x=>x.ngRate,true))}
+  ${kpi(L.kpiTotal,fmt(s.n),`<b>${dkeys.length}</b> ${tr(dkeys.length===1?"day":"days","일")}${hasAlign?` · Align <b>${fmt(adv.joined.length)}</b>`:""}`)}
+  ${kpi(L.kpiManual,`${(s.manualRate*100).toFixed(2)}<small>%</small>`,`Manual <b>${fmt(s.manual)}</b> · ${tr("DL fail","DL 실패")} <b>${fmt(s.nores)}</b>`,manFail?"var(--red)":finCol)}
+  ${kpi(L.kpiDev,`${median(s.devs).toFixed(1)}<small> px</small>`,`P95 <b>${quantile(s.devs,.95).toFixed(1)}</b> · &gt;100px <b style="color:${adv.gt100?"var(--red)":"var(--ink)"}">${fmt(adv.gt100)}</b>`)}
+ </div>
+
+ <div class="ov-main">
+  ${alignRect()}
+  <div class="panel">
+   <div class="phead">
+    <div class="phead-l"><h3>${tr("Ranked Findings — Matching + Align","순위별 핵심 발견 — Matching + Align")}</h3>
+    <div class="note">${tr("Auto-prioritized anomalies, DL impact & joined signals · click to drill down","이상치·DL 효과·조인 시그널 자동 우선순위 · 클릭 시 필터/이동")}</div></div>
+   </div>
+   <div class="ins-list">
+    ${ins.map(x=>`<div class="insight clickable" data-act="${esc(x.act)}">
+     <span class="ic ${x.kind}">${x.kind==="bad"?"!":x.kind==="good"?"✓":"↗"}</span>
+     <span>${x.html}</span><span class="go">→</span>
+    </div>`).join("")}
    </div>
   </div>
  </div>
+
+ <div class="panel ov-largest">
+  <div class="phead">
+   <div class="phead-l"><h3>${tr("Largest DL ↔ Vision Deviation — Rescued OK","최대 DL ↔ Vision 편차 — DL 정상 복구")}</h3>
+   <div class="note">${tr("Largest Vision errors corrected by Deep Learning · click any tile to inspect in Overlay","딥러닝이 수정한 최대 Vision 오차 케이스 · 타일 클릭 시 오버레이에서 확대")}</div></div>
+   <div class="phead-r">
+    <span class="mklegend">
+     <span><i class="mkdot" style="background:#EF4444"></i>Vision NG</span>
+     <span><i class="mkdot" style="background:#2563EB"></i>DL</span>
+    </span>
+    <button class="btn ghost" id="ovViewAllBtn">${L.viewAll}</button>
+   </div>
+  </div>
+  <div class="wtiles" id="wTiles"></div>
+ </div>
+
+ <!-- ===== SCROLL BELOW: DEEP ANALYTICS ===== -->
+ <div class="sec-bar" id="sec-trend"><span class="stitle">${tr("Daily Performance, SPC & Recovery Pipeline","일별 추이, SPC 관리도 및 복구 파이프라인")}</span><span class="sline"></span><span class="ssub">${tr("Quality trend, 3σ statistical control & cumulative DL impact","일별 품질 추세, 3σ 통계 관리한계 및 누적 DL 복구 효과")}</span></div>
+ <div class="ov-2col">
+  <div class="panel">
+   <div class="phead">
+    <div class="phead-l"><h3>${L.trend}</h3><div class="note">${tr("Top: DL Success & Final OK (zoomed) · Bottom: daily volume & Vision NG% (2 decimals)","상단: DL Success · Final OK (확대) · 하단: 일별 물량 · Vision NG%")}</div></div>
+    <div class="phead-r">
+     <div class="trendlegend" style="margin:0">
+      <span><i style="background:${theme==="dark"?"#22C55E":"#16A34A"}"></i>DL Success</span>
+      <span><i style="background:${theme==="dark"?"#22D3EE":"#0891B2"}"></i>Final OK</span>
+      <span><i style="background:var(--red)"></i>Vision NG%</span>
+      <span><i style="background:var(--bar);height:7px"></i>${tr("Volume","물량")}</span>
+     </div>
+    </div>
+   </div>
+   <canvas class="chart" id="cTrend"></canvas>
+  </div>
+  ${flowPanel(s,adv,L)}
+ </div>
+
+ <div class="ov-2col-bal">
+  <div class="panel">
+   <div class="phead">
+    <div class="phead-l"><h3>${tr("SPC p-chart — Daily NG% 3σ Limits","SPC p-차트 — 일별 NG% 3σ 관리한계")}</h3>
+    <div class="note">${tr("Statistical control limits around mean NG% · red points = special-cause variation","평균 NG% 기준 3σ 관리한계 · 빨간 점 = 특수원인 이탈일")}</div></div>
+    <div class="phead-r">
+     <span class="chip ${adv.spc.filter(d=>d.out).length?"red":"ok"}">${tr("OOC","이탈")} ${adv.spc.filter(d=>d.out).length}</span>
+    </div>
+   </div>
+   <canvas class="chart" id="cOvSpc"></canvas>
+   <div class="stat-chips">
+    <span>${tr("2nd vs 1st half","후반-전반 변화")} <b style="color:${adv.shift>0.002?"var(--red)":adv.shift<-0.002?finCol:"var(--ink)"}">${adv.shift>=0?"+":""}${(adv.shift*100).toFixed(2)} pp</b></span>
+    <span>${tr("IQR outliers","IQR 이상치")} <b>${fmt(adv.iqrOut)}</b></span>
+    <span>3σ <b>${fmt(adv.zOut)}</b></span>
+   </div>
+  </div>
+  <div class="panel">
+   <div class="phead">
+    <div class="phead-l"><h3>${tr("Cumulative DL Rescues Over Time","시간별 누적 DL 구제 건수")}</h3>
+    <div class="note">${tr("Running total of Vision NG cases recovered into Final OK by Deep Learning","딥러닝이 Final OK로 복구한 누적 Vision NG 건수")}</div></div>
+    <div class="phead-r"><span class="chip ok">+${fmt(s.rescued)} ${tr("rescued","구제")}</span></div>
+   </div>
+   <canvas class="chart" id="cOvCum"></canvas>
+   <div class="stat-chips">
+    <span>${tr("DL Success","DL Success")} <b style="color:${dlCol}">${pct(s.rescueRate)}</b></span>
+    <span>${tr("Total ΣΔ fixed","총 수정 거리 ΣΔ")} <b>${fmt(adv.devTotal)} px</b></span>
+    <span>${tr("Manual avoided","Manual 회피")} ≈<b>${fmt(s.rescued)}</b></span>
+   </div>
+  </div>
+ </div>
+
+ <div class="sec-bar"><span class="stitle">${tr("MarkPos Risk, Pareto & DL Correction Power","위치별 위험도, 파레토 및 DL 수정 분포")}</span><span class="sline"></span><span class="ssub">${tr("Weak-link ranking, NG Pareto, per-position deviation dispersion & DL models","최약 링크 순위, NG 파레토, 위치별 편차 박스플롯 및 DL 모델 비교")}</span></div>
+ <div class="ov-2col-rev">
+  <div class="panel">
+   <div class="phead"><div class="phead-l"><h3>${tr("Weak-Link Risk Ranking by MarkPos","MarkPos별 최약 링크 위험도 순위")}</h3>
+   <div class="note">${tr("Composite 0–100: NG% + outliers + DL fail + low Align score · click to filter","합성 0–100: NG% + 이상치 + DL 실패 + 낮은 Align 점수 · 클릭 시 필터")}</div></div></div>
+   <div>
+    ${adv.risk.map(m=>`<div class="risk-item ${filters.markpos===m.nm?"active-row":""}" data-mp="${esc(m.nm)}">
+     <div class="riskrow">
+      <span title="${esc(m.nm)}" style="font-weight:650;color:var(--ink)">${esc(shortMp(m.nm))}</span>
+      <span class="bar"><i style="width:${Math.min(100,m.risk).toFixed(0)}%;background:${m.risk>=65?"var(--red)":m.risk>=35?"var(--amber)":"var(--accent)"}"></i></span>
+      <b>${m.risk.toFixed(0)}</b>
+     </div>
+     <div class="rmeta">NG <b style="color:${m.x.ngRate>0.03?"var(--red)":"var(--ink)"}">${pct2(m.x.ngRate)}</b> · DL <b style="color:${dlColor(m.x.rescueRate)}">${m.x.ng?pct(m.x.rescueRate):"—"}</b> · ${tr("out","이상")} ${fmt(m.out)}${m.score!==null?` · Align ${m.score.toFixed(3)}`:""}</div>
+    </div>`).join("")}
+   </div>
+  </div>
+  <div class="panel">
+   <div class="phead"><div class="phead-l"><h3>${tr("MarkPos Performance & Risk Matrix","MarkPos별 성능 및 위험도 매트릭스")}</h3>
+   <div class="note">${tr("All 8 mark positions · click any row to filter Overview","마크 위치 8곳 전체 지표 · 행 클릭 시 필터")}</div></div></div>
+   <div class="tblwrap">
+    <table>
+     <thead><tr>
+      <th>MarkPos</th><th class="num">${tr("Total","전체")}</th><th class="num">NG</th><th class="num">NG%</th>
+      <th class="num">DL Success</th><th class="num">Final OK</th><th class="num">${tr("Med Δ","중앙 Δ")}</th>
+      ${hasAlign?`<th class="num">Align</th>`:""}<th class="num">${tr("Risk","위험도")}</th>
+     </tr></thead>
+     <tbody>
+      ${adv.risk.map(m=>`<tr class="clickable-row ${filters.markpos===m.nm?"active-row":""}" data-mp="${esc(m.nm)}">
+       <td title="${esc(m.nm)}"><b>${esc(shortMp(m.nm))}</b></td>
+       <td class="num">${fmt(m.x.n)}</td>
+       <td class="num">${fmt(m.x.ng)}</td>
+       <td class="num" style="color:${m.x.ngRate>0.03?"var(--red)":"var(--ink)"};font-weight:${m.x.ngRate>0.03?700:500}">${pct2(m.x.ngRate)}</td>
+       <td class="num">${m.x.ng?dlCell(m.x.rescueRate):"—"}</td>
+       <td class="num"><b style="color:${finCol}">${pct(m.x.finalOkRate)}</b></td>
+       <td class="num">${m.x.devs.length?median(m.x.devs).toFixed(1):"—"}</td>
+       ${hasAlign?`<td class="num" style="color:${m.score!==null&&m.score<0.9?"var(--red)":"var(--ink)"}">${m.score!==null?m.score.toFixed(3):"—"}</td>`:""}
+       <td class="num"><span class="riskpill"><span class="rtrack"><i style="width:${Math.min(100,m.risk).toFixed(0)}%;background:${m.risk>=65?"var(--red)":m.risk>=35?"var(--amber)":"var(--accent)"}"></i></span><b>${m.risk.toFixed(0)}</b></span></td>
+      </tr>`).join("")}
+     </tbody>
+    </table>
+   </div>
+  </div>
+ </div>
+
+ <div class="ov-2col-bal">
+  <div class="panel">
+   <div class="phead">
+    <div class="phead-l"><h3>${tr("Pareto — NG Cases by MarkPos","파레토 — MarkPos별 NG 집중도")}</h3>
+    <div class="note">${tr("Bars = Vision NG count (red = top contributor) · green line = cumulative %","막대 = Vision NG 건수 (빨강 = 최다 위치) · 초록 선 = 누적 %")}</div></div>
+   </div>
+   <canvas class="chart" id="cOvPareto"></canvas>
+  </div>
+  <div class="panel">
+   <div class="phead">
+    <div class="phead-l"><h3>${tr("Deviation Box Plot by MarkPos (px)","MarkPos별 편차 박스플롯 (px)")}</h3>
+    <div class="note">${tr("Box = IQR (Q1–Q3) · red tick = median · whisker = P95","박스 = 사분위(IQR) · 빨간 선 = 중앙값 · 수염 = P95")}</div></div>
+   </div>
+   <canvas class="chart" id="cOvBox"></canvas>
+  </div>
+ </div>
+
+ <div class="ov-2col-eq">
+  <div class="panel">
+   <div class="phead"><div class="phead-l"><h3>${tr("Vision Error Corrected by DL (px)","DL이 수정한 Vision 오차 분포 (px)")}</h3>
+   <div class="note">${tr("Right tail (>100 px) = extreme Vision errors still recovered by DL","오른쪽 꼬리(>100 px) = Vision 대형 오차를 DL이 정상 복구한 건수")}</div></div></div>
+   <canvas class="chart" id="cDevHist"></canvas>
+   <div class="stat-chips" id="devHistNote"></div>
+  </div>
+  <div class="panel">
+   <div class="phead"><div class="phead-l"><h3>${tr("DL Model Version Benchmark","DL 모델 버전별 성능")}</h3>
+   <div class="note">${tr("Click any model row to filter · Wilson 95% CI shown for DL Success","모델 행 클릭 시 필터 · DL Success 95% Wilson 신뢰구간 포함")}</div></div></div>
+   <div class="tblwrap">
+    <table>
+     <thead><tr>
+      <th>${L.model}</th><th class="num">${tr("Total","전체")}</th><th class="num">NG</th>
+      <th class="num">DL Success</th><th class="num">Final OK</th><th class="num">${tr("Med Δ","중앙 Δ")}</th>
+     </tr></thead>
+     <tbody>
+      ${adv.modelBench.slice(0,6).map(g=>`<tr class="clickable-row ${filters.model===g.v?"active-row":""}" data-model="${esc(g.v)}">
+       <td title="${esc(g.v)}"><b>${esc(shortMp(g.v))}</b></td>
+       <td class="num">${fmt(g.x.n)}</td>
+       <td class="num">${fmt(g.x.ng)}</td>
+       <td class="num">${g.x.ng?dlCell(g.x.rescueRate,`(${pct(g.ci[0])}–${pct(g.ci[1])})`):"—"}</td>
+       <td class="num"><b style="color:${finCol}">${pct(g.x.finalOkRate)}</b></td>
+       <td class="num">${g.x.devs.length?median(g.x.devs).toFixed(1)+" px":"—"}</td>
+      </tr>`).join("")}
+     </tbody>
+    </table>
+   </div>
+   ${adv.eqpBench.length>1?`<div class="stat-chips" style="margin-top:auto">
+    <span style="font-weight:650;color:var(--ink)">${L.eqp}:</span>
+    ${adv.eqpBench.slice(0,5).map(e=>`<span><b>${esc(e.v)}</b> NG ${pct2(e.x.ngRate)} · DL <b style="color:${dlColor(e.x.rescueRate)}">${e.x.ng?pct(e.x.rescueRate):"—"}</b></span>`).join("")}
+   </div>`:""}
+  </div>
+ </div>
+
+ ${joinedSection}
+
+ <div class="sec-bar" id="sec-time"><span class="stitle">${tr("Temporal Hotspots — Hourly & Position × Hour","시간대 핫스팟 — 24시간 및 위치 × 시간 히트맵")}</span><span class="sline"></span><span class="ssub">${tr("Hourly NG% profile & 24h × 8 MarkPos NG% hotspot matrix","시간대별 Vision NG% 추이 및 24시간 × 8개 마크 위치 핫스팟")}</span></div>
+ <div class="ov-2col-bal">
+  <div class="panel">
+   <div class="phead">
+    <div class="phead-l"><h3>${tr("Hourly Vision NG% & Volume (24h)","시간대별 Vision NG% · 물량 (24h)")}</h3>
+    <div class="note">${tr("Bars = hourly records · red line & bar = Vision NG% (2 decimals) & peak hour","막대 = 시간당 기록 · 빨간 선/막대 = Vision NG% 및 피크 시간")}</div></div>
+    <div class="phead-r">${adv.peakHour?`<span class="chip red">${tr("Peak","피크")} ${pad(adv.peakHour.hh)}:00 · ${pct2(adv.peakHour.x.ngRate)}</span>`:""}</div>
+   </div>
+   <canvas class="chart" id="cHourly"></canvas>
+  </div>
+  <div class="panel">
+   <div class="phead">
+    <div class="phead-l"><h3>${tr("NG% Heatmap — Hour × MarkPos","NG% 히트맵 — 시간 × MarkPos")}</h3>
+    <div class="note">${tr("Darker red = higher NG% hotspot for that position & hour (00–23h)","짙은 빨강 = 해당 위치·시간대 NG% 집중 구간 (00–23시)")}</div></div>
+   </div>
+   <canvas class="chart" id="cOvHeat"></canvas>
+  </div>
+ </div>
 `;
- trendChart($("#cTrend"),dkeys,dStats,252);
- devHistChart($("#cDevHist"),filtered.filter(r=>r.outcome==="rescued"&&(r.devDL||0)>0).map(r=>r.devDL),218);
- drawAlignRect(262);
- // worst-deviation DL-rescued thumbnails
+
+ // Render all Overview canvases cleanly after DOM mount
+ const mpByNg=adv.risk.map(m=>({v:m.nm,x:m.x})).sort((a,b)=>b.x.ng-a.x.ng);
+ const mpWithDevs=adv.risk.map(m=>({v:m.nm,x:m.x})).filter(g=>g.x.devs.length);
+ drawAlignRect(256);
+ trendChart($("#cTrend"),dkeys,dStats,268);
+ spcChart($("#cOvSpc"),s,adv,202);
+ cumRescuedChart($("#cOvCum"),202);
+ paretoChart($("#cOvPareto"),mpByNg,216);
+ boxChart($("#cOvBox"),mpWithDevs,216);
+ devHistChart($("#cDevHist"),filtered.filter(r=>r.outcome==="rescued"&&(r.devDL||0)>0).map(r=>r.devDL),216);
+ if(hasAlign)scoreBinChart($("#cOvScoreNg"),adv.bins,146);
+ hourlyChart($("#cHourly"),adv.hours,adv.peakHour,212);
+ heatmapChart($("#cOvHeat"),212);
+
+ // Largest DL deviation tiles (4 rescued cases with largest deviation; prefer cases with images)
  const worstRescued=filtered.filter(r=>r.outcome==="rescued"&&(r.devDL||0)>0)
   .sort((a,b)=>((b.img?1:0)-(a.img?1:0))||((b.devDL||0)-(a.devDL||0))).slice(0,4);
  const qAll=queue(filtered);
- $("#wTiles").innerHTML=worstRescued.length?worstRescued.map(r=>`
-  <button class="wtile" data-cell="${esc(r.cell)}" data-dt="${r.dt.getTime()}">
-   <div class="wthumb">${r.img?`<img src="${imgUrl(r.img)}" alt="" data-mx="${r.markx}" data-my="${r.marky}" data-dx="${r.dlx}" data-dy="${r.dly}">`:`<div class="noimg">${L.noImg}</div>`}
-   <span class="dev">Δ ${r.devDL.toFixed(1)} px</span></div>
-   <div class="meta"><b>${esc(r.cell||"—")}</b><div title="${esc(r.markpos)}">${esc(shortMp(r.markpos))}</div>
-</div></button>`).join("")
-  :`<div class="note">No DL Success case in current filter.</div>`;
+ $("#wTiles").innerHTML=worstRescued.length?worstRescued.map((r,idx)=>{
+  const al=adv.alignByCell.get(r.cell);
+  const alScores=al?al.cams.map(c=>c.score).filter(v=>v>0):[];
+  const alMeta=al?` · |Rev| ${Math.hypot(al.revx,al.revy).toFixed(3)}${alScores.length?` · Sc ${Math.min(...alScores).toFixed(2)}`:""}`:"";
+  return `<button class="wtile" data-cell="${esc(r.cell)}" data-dt="${r.dt.getTime()}" data-idx="${idx}">
+   <div class="wthumb" data-mx="${r.markx}" data-my="${r.marky}" data-dx="${r.dlx}" data-dy="${r.dly}">
+    ${r.img?`<img src="${imgUrl(r.img)}" alt="">`:`<div class="noimg-grid"></div><span class="noimg-tag">${L.noImg}</span>`}
+    <span class="dev">Δ ${r.devDL.toFixed(1)} px</span>
+    <span class="mpbadge" title="${esc(r.markpos)}">${esc(shortMp(r.markpos))}</span>
+   </div>
+   <div class="meta">
+    <div class="meta-top"><b title="${esc(r.cell)}">${esc(r.cell||"—")}</b><span style="font-size:10.5px;color:var(--muted)">${pad(r.dt.getHours())}:${pad(r.dt.getMinutes())}</span></div>
+    <div class="subline" title="${esc(r.eqp+alMeta)}">${esc(r.eqp||"—")}${alMeta}</div>
+   </div>
+  </button>`;
+ }).join("")
+ :`<div class="note" style="grid-column:1/-1;padding:12px 0">${tr("No DL Success case in current filter.","현재 필터에 DL Success 케이스가 없습니다.")}</div>`;
+
+ // Place crisp Red (Vision NG) & Blue (DL) markers + connecting line on both image and schematic tiles
+ const drawMarkers=(th,x1,y1,x2,y2,tw,thh)=>{
+  th.querySelectorAll("svg,.dot,.dot-lbl").forEach(e=>e.remove());
+  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  const X1=clamp(x1,16,tw-16),Y1=clamp(y1,30,thh-14);
+  const X2=clamp(x2,16,tw-16),Y2=clamp(y2,30,thh-14);
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("style",`position:absolute;inset:0;width:${tw}px;height:${thh}px;z-index:2;pointer-events:none;overflow:hidden`);
+  svg.innerHTML=`
+   <line x1="${X1}" y1="${Y1}" x2="${X2}" y2="${Y2}" stroke="rgba(0,0,0,.65)" stroke-width="4.2" stroke-linecap="round"/>
+   <line x1="${X1}" y1="${Y1}" x2="${X2}" y2="${Y2}" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round"/>`;
+  th.appendChild(svg);
+  const dx=X2-X1,dy=Y2-Y1,len=Math.hypot(dx,dy)||1;
+  const ux=dx/len,uy=dy/len;
+  const addDot=(x,y,bg,lbl,side)=>{
+   const d=document.createElement("span");d.className="dot";d.title=lbl==="NG"?"Vision NG":"DL";
+   d.style.cssText=`left:${x}px;top:${y}px;background:${bg};width:15px;height:15px;margin:-7.5px`;
+   th.appendChild(d);
+   const lb=document.createElement("span");lb.className="dot-lbl";lb.textContent=lbl;
+   const ox=side*(-ux*18),oy=side*(-uy*16);
+   const lx=clamp(x+ox-(lbl.length*3.2),6,tw-26),ly=clamp(y+oy-7,26,thh-18);
+   lb.style.cssText=`left:${lx}px;top:${ly}px;background:${bg}`;
+   th.appendChild(lb);
+  };
+  addDot(X1,Y1,"#EF4444","NG",1);
+  addDot(X2,Y2,"#2563EB","DL",-1);
+ };
+ $$("#wTiles .wthumb").forEach(th=>{
+  const img=th.querySelector("img");
+  const mx0=+th.dataset.mx,my0=+th.dataset.my,dx0=+th.dataset.dx,dy0=+th.dataset.dy;
+  if(img){
+   const place=()=>{
+    const W=img.naturalWidth,H=img.naturalHeight;if(!W)return;
+    const tw=th.clientWidth,thh=th.clientHeight;if(!tw)return;
+    const px=v=>v>=0&&v<=1?v*W:v,py=v=>v>=0&&v<=1?v*H:v;
+    const mx=px(mx0),my=py(my0),dx=px(dx0),dy=py(dy0);
+    const padPx=160;
+    let x0=Math.min(mx,dx)-padPx,x1=Math.max(mx,dx)+padPx,y0=Math.min(my,dy)-padPx,y1=Math.max(my,dy)+padPx;
+    const minW=580,minH=580*(thh/tw);
+    if(x1-x0<minW){const c=(x0+x1)/2;x0=c-minW/2;x1=c+minW/2}
+    if(y1-y0<minH){const c=(y0+y1)/2;y0=c-minH/2;y1=c+minH/2}
+    const asp=tw/thh;let cw=x1-x0,ch=y1-y0;
+    if(cw/ch<asp){const nw=ch*asp;x0-=(nw-cw)/2;x1+=(nw-cw)/2;cw=nw}else{const nh=cw/asp;y0-=(nh-ch)/2;y1+=(nh-ch)/2;ch=nh}
+    x0=Math.max(0,Math.min(W-cw,x0));y0=Math.max(0,Math.min(H-ch,y0));
+    const sc=tw/cw,left=-x0*sc,top=-y0*sc;
+    img.style.cssText=`position:absolute;width:${W*sc}px;height:${H*sc}px;left:${left}px;top:${top}px;max-width:none;filter:brightness(1.55) contrast(1.12)`;
+    drawMarkers(th,mx*sc+left,my*sc+top,dx*sc+left,dy*sc+top,tw,thh);
+   };
+   if(img.complete&&img.naturalWidth)place();else img.onload=place;
+  }else{
+   // Schematic vector preview when no overlay image exists
+   const tw=th.clientWidth||240,thh=th.clientHeight||112;
+   const vx=dx0-mx0,vy=dy0-my0,d=Math.hypot(vx,vy)||1;
+   const span=Math.min(tw*0.30,thh*0.32);
+   const cx=tw/2,cy=thh/2+6;
+   drawMarkers(th,cx-vx/d*span,cy-vy/d*span,cx+vx/d*span,cy+vy/d*span,tw,thh);
+  }
+ });
+
+ // Event bindings for Overview interactions
+ const va=$("#ovViewAllBtn");if(va)va.onclick=()=>{view="overlay";ovZoom=1;ovPan={x:0,y:0};render()};
  $$("#wTiles .wtile").forEach(b=>b.onclick=()=>{
   const i=qAll.findIndex(r=>r.cell===b.dataset.cell&&r.dt.getTime()===+b.dataset.dt);
-  if(i>=0)selQueue=i;view="overlay";ovZoom=1;ovPan={x:0,y:0};render()});
- $$(".insight.clickable").forEach(el=>el.onclick=()=>{const a=el.dataset.act||"";
-  if(a.startsWith("markpos=")){filters.markpos=decodeURIComponent(a.slice(8));buildFilters();applyFilters()}
-  else if(a.startsWith("model=")){filters.model=decodeURIComponent(a.slice(6));buildFilters();applyFilters()}
-  else if(a.startsWith("outcome=")){filters.outcome=a.slice(8);buildFilters();applyFilters()}
-  else if(a==="view=analysis"){view="analysis";render()}});
- $$("#wTiles .wthumb img").forEach(img=>{
-  const place=()=>{
-   const W=img.naturalWidth,H=img.naturalHeight;if(!W)return;
-   const th=img.parentElement,tw=th.clientWidth,thh=th.clientHeight;if(!tw)return;
-   const px=v=>v>=0&&v<=1?v*W:v, py=v=>v>=0&&v<=1?v*H:v;
-   const mx=px(+img.dataset.mx),my=py(+img.dataset.my),dx=px(+img.dataset.dx),dy=py(+img.dataset.dy);
-   // crop window guaranteed to contain BOTH points with margin (previous-version framing)
-   const pad=170;
-   let x0=Math.min(mx,dx)-pad,x1=Math.max(mx,dx)+pad,y0=Math.min(my,dy)-pad,y1=Math.max(my,dy)+pad;
-   const minW=620,minH=620*(thh/tw);
-   if(x1-x0<minW){const c=(x0+x1)/2;x0=c-minW/2;x1=c+minW/2}
-   if(y1-y0<minH){const c=(y0+y1)/2;y0=c-minH/2;y1=c+minH/2}
-   // expand to tile aspect
-   const asp=tw/thh;let cw=x1-x0,ch=y1-y0;
-   if(cw/ch<asp){const nw=ch*asp;x0-=(nw-cw)/2;x1+=(nw-cw)/2;cw=nw}else{const nh=cw/asp;y0-=(nh-ch)/2;y1+=(nh-ch)/2;ch=nh}
-   x0=Math.max(0,Math.min(W-cw,x0));y0=Math.max(0,Math.min(H-ch,y0));
-   const sc=tw/cw,left=-x0*sc,top=-y0*sc;
-   img.style.cssText=`position:absolute;width:${W*sc}px;height:${H*sc}px;left:${left}px;top:${top}px;max-width:none;filter:brightness(1.65) contrast(1.1)`;
-   th.querySelectorAll("svg,.dot").forEach(e=>e.remove());
-   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
-   svg.setAttribute("style",`position:absolute;inset:0;width:${tw}px;height:${thh}px;z-index:2;pointer-events:none;overflow:hidden`);
-   svg.innerHTML=`<line x1="${mx*sc+left}" y1="${my*sc+top}" x2="${dx*sc+left}" y2="${dy*sc+top}" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 4"/>`;
-   th.appendChild(svg);
-   const dot=(x,y,c,lb)=>{const d=document.createElement("span");d.className="dot";d.title=lb;
-    const X=Math.max(10,Math.min(tw-10,x*sc+left)),Y=Math.max(10,Math.min(thh-10,y*sc+top));
-    d.style.cssText=`left:${X}px;top:${Y}px;background:${c};width:18px;height:18px;margin:-9px;z-index:3;border:3px solid #fff`;
-    th.appendChild(d)};
-   dot(mx,my,"#DC2626","Vision NG");dot(dx,dy,"#2563EB","DL")};
-  if(img.complete&&img.naturalWidth)place();else img.onload=place});
+  if(i>=0)selQueue=i;view="overlay";ovZoom=1;ovPan={x:0,y:0};render();
+ });
+ $$(".insight.clickable").forEach(el=>el.onclick=()=>{
+  const a=el.dataset.act||"";
+  if(a.startsWith("markpos=")){filters.markpos=decodeURIComponent(a.slice(8));applyFilters()}
+  else if(a.startsWith("model=")){filters.model=decodeURIComponent(a.slice(6));applyFilters()}
+  else if(a.startsWith("outcome=")){filters.outcome=a.slice(8);applyFilters()}
+  else if(a.startsWith("scroll=")){const tgt=document.getElementById(a.slice(7));if(tgt)tgt.scrollIntoView({behavior:"smooth",block:"start"})}
+  else if(a==="view=analysis"){view="analysis";render()}
+ });
+ $$("[data-mp]").forEach(row=>row.onclick=()=>{
+  const v=row.dataset.mp;filters.markpos=filters.markpos===v?"":v;applyFilters();
+ });
+ $$("tr[data-model]").forEach(row=>row.onclick=()=>{
+  const v=row.dataset.model;filters.model=filters.model===v?"":v;applyFilters();
+ });
 }
 function tileHtml(r,i){
  const L=t(),dev=Math.max(r.devMan||0,r.devDL||0);
@@ -1465,6 +2126,7 @@ function renderAnalysis(s){
     <div class="mini" style="margin:-2px 0 4px">NG ${pct2(m.x.ngRate)} · DL ${m.x.ng?pct(m.x.rescueRate):"—"} · out ${fmt(m.out)}${m.score!==null?" · score "+m.score.toFixed(3):""}</div>`).join("")}
   </div>
  </div>
+ <div class="row an-flow">${flowPanel(s,adv,L)}</div>
  <div class="row grow an-row4">
   <div class="panel"><h3>${tr("Pareto — NG cases by MarkPos","파레토 — MarkPos별 NG")}</h3>
    <div class="note">${tr("Which positions create most NG for DL to rescue","DL이 구제할 NG가 가장 많은 위치")}</div>
@@ -1485,55 +2147,11 @@ function renderAnalysis(s){
   histChart($("#cRev"),a.revMag,12,"","#2563EB",118);
   histChart($("#cScore"),a.allScores,12,"","#16A34A",118);}
  else{$("#alignNote").textContent="Align log not loaded."}
- // heatmap hour x MarkPos
- (()=>{const cv=$("#cHeat");if(!cv)return;const {ctx,w,h}=setupCanvas(cv,196);
-  const mps=uniq(filtered,"markpos").slice(0,8);
-  const padL=64,padT=8,cellW=(w-padL-6)/24,cellH=Math.max(10,(h-padT-22)/Math.max(mps.length,1));
-  let mx=0.01;const grid=mps.map(nm=>Array.from({length:24},(_,hh)=>{
-   const rs=filtered.filter(r=>r.markpos===nm&&r.dt.getHours()===hh);
-   const v=rs.length?rs.filter(r=>r.dlReq).length/rs.length:0;mx=Math.max(mx,v);return v}));
-  ctx.font="9.5px sans-serif";
-  mps.forEach((nm,i)=>{ctx.fillStyle=cssVar("--muted");ctx.textAlign="right";
-   ctx.fillText(shortMp(nm),padL-5,padT+i*cellH+cellH*0.7);
-   grid[i].forEach((v,hh)=>{const t=v/mx;
-    ctx.fillStyle=t<0.03?cssVar("--stage"):`rgba(220,38,38,${0.15+t*0.85})`;
-    ctx.beginPath();ctx.roundRect(padL+hh*cellW+0.5,padT+i*cellH+0.5,cellW-1,cellH-1,2);ctx.fill()})});
-  ctx.fillStyle=cssVar("--muted");ctx.textAlign="center";
-  [0,6,12,18,23].forEach(hh=>ctx.fillText(pad(hh),padL+hh*cellW+cellW/2,h-6));
- })();
- // SPC chart
- (()=>{const cv=$("#cSpc");if(!cv||!adv.spc.length)return;const {ctx,w,h}=setupCanvas(cv,178);
-  const padL=40,padB=20,plotH=h-padB-12;
-  const mx=Math.max(...adv.spc.map(d=>Math.max(d.rate,d.ucl)),0.01)*1.15;
-  const X=i=>padL+(w-padL-14)*(adv.spc.length<2?0.5:i/(adv.spc.length-1));
-  const Y=v=>10+plotH*(1-v/mx);
-  ctx.strokeStyle=cssVar("--line");ctx.fillStyle=cssVar("--muted");ctx.font="10px sans-serif";
-  [0,mx/2,mx].forEach(v=>{ctx.beginPath();ctx.moveTo(padL,Y(v));ctx.lineTo(w-6,Y(v));ctx.stroke();
-   ctx.textAlign="right";ctx.fillText(pct(v),padL-4,Y(v)+3)});
-  const line=(get,color,dash)=>{ctx.beginPath();ctx.setLineDash(dash||[]);
-   adv.spc.forEach((d,i)=>i?ctx.lineTo(X(i),Y(get(d))):ctx.moveTo(X(i),Y(get(d))));
-   ctx.strokeStyle=color;ctx.lineWidth=1.6;ctx.stroke();ctx.setLineDash([])};
-  line(d=>d.ucl,"#DC2626",[5,4]);line(d=>d.lcl,"#DC2626",[5,4]);
-  line(()=>s.ngRate,"#16A34A",[2,3]);line(d=>d.rate,"#2563EB");
-  adv.spc.forEach((d,i)=>{ctx.beginPath();ctx.arc(X(i),Y(d.rate),d.out?4.5:3,0,7);
-   ctx.fillStyle=d.out?"#DC2626":"#2563EB";ctx.fill();
-   ctx.fillStyle=cssVar("--muted");ctx.textAlign="center";ctx.font="9.5px sans-serif";
-   if(adv.spc.length<=8||i%2===0)ctx.fillText(d.k.slice(8,10)+"/"+d.k.slice(5,7),X(i),h-6);
-   if(d.out){ctx.fillStyle="#DC2626";ctx.font="700 10px sans-serif";ctx.fillText(pct2(d.rate),X(i),Y(d.rate)-8)}});
-  ctx.fillStyle="#DC2626";ctx.textAlign="left";ctx.font="600 10px sans-serif";ctx.fillText("UCL/LCL 3σ",padL+4,14);
- })();
+ heatmapChart($("#cHeat"),196);
+ spcChart($("#cSpc"),s,adv,178);
  paretoChart($("#cPareto"),[...mpDisp].sort((a,b)=>b.x.ng-a.x.ng),196);
  cumRescuedChart($("#cCum"),196);
- (()=>{const cv=$("#cScoreNg");if(!cv)return;const {ctx,w,h}=setupCanvas(cv,160);
-  const bins=adv.bins.filter(b=>b.ngRate!==null);if(!bins.length)return;
-  const mx=Math.max(...bins.map(b=>b.ngRate),0.01)*1.2,padB=28,top=16,plotH=h-padB-top,step=(w-16)/bins.length,bw=Math.min(52,step*0.6);
-  bins.forEach((b,i)=>{const bh=plotH*b.ngRate/mx,x=8+step*i+(step-bw)/2;
-   ctx.fillStyle=i===0?"#DC2626":"#2563EB";rr(ctx,x,top+plotH-bh,bw,Math.max(bh,3),5);ctx.fill();
-   ctx.fillStyle=cssVar("--ink");ctx.font="700 10.5px sans-serif";ctx.textAlign="center";
-   ctx.fillText(pct2(b.ngRate),x+bw/2,top+plotH-bh-5);
-   ctx.fillStyle=cssVar("--muted");ctx.font="9.5px sans-serif";ctx.fillText(b.lb,x+bw/2,h-14)});
-  ctx.fillStyle=cssVar("--muted");ctx.textAlign="center";ctx.font="10px sans-serif";
-  ctx.fillText(tr("min Align cam score →","최소 Align 캠 점수 →"),w/2,h-3)})();
+ scoreBinChart($("#cScoreNg"),adv.bins,160);
 }
 
 let ovZoom=1,ovPan={x:0,y:0};
