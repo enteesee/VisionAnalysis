@@ -270,27 +270,29 @@ async function loadFiles(fileList){
 }
 const norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
 function matchImages(){
+ // Index images by bracket tokens (CellID etc.) — never scan all images per record.
+ const byToken=new Map();
+ for(const im of images){
+  const toks=im.name.match(/\[([^\]]+)\]/g)||[];
+  for(const t of toks){const k=norm(t);if(k.length>=3){if(!byToken.has(k))byToken.set(k,[]);byToken.get(k).push(im)}}
+  const ts=im.name.match(/(\d{14}|\d{12})/);if(ts){const k="ts"+ts[1];if(!byToken.has(k))byToken.set(k,[]);byToken.get(k).push(im)}
+ }
  for(const r of records){
-  const cell=norm(r.cell),mp=norm(r.markpos),eqp=norm(r.eqp),dt=r.dt;
-  const tokens=[`${dt.getFullYear()}${pad(dt.getMonth()+1)}${pad(dt.getDate())}${pad(dt.getHours())}${pad(dt.getMinutes())}${pad(dt.getSeconds())}`,
-   `${String(dt.getFullYear()).slice(2)}${pad(dt.getMonth()+1)}${pad(dt.getDate())}${pad(dt.getHours())}${pad(dt.getMinutes())}${pad(dt.getSeconds())}`,
-   `${dt.getFullYear()}${pad(dt.getMonth()+1)}${pad(dt.getDate())}${pad(dt.getHours())}${pad(dt.getMinutes())}`,
-   `${pad(dt.getHours())}${pad(dt.getMinutes())}${pad(dt.getSeconds())}`];
-  const dateTok=`${String(dt.getFullYear()).slice(2)}${pad(dt.getMonth()+1)}${pad(dt.getDate())}`;
+  r.img=null;r.imgScore=0;
+  if(!(r.dlReq||r.outcome==="manual"))continue; // only DL/manual cases have images
+  const cell=norm(r.cell),mp=norm(r.markpos),dt=r.dt;
+  const ts14=`${dt.getFullYear()}${pad(dt.getMonth()+1)}${pad(dt.getDate())}${pad(dt.getHours())}${pad(dt.getMinutes())}${pad(dt.getSeconds())}`;
+  const cand=new Set([...(byToken.get(cell)||[]),...(byToken.get("ts"+ts14)||[]),...(byToken.get("ts"+ts14.slice(2))||[])]);
   let best=null,bestScore=0;
-  for(const im of images){
-   let score=0,identity=false;
-   if(cell.length>=3&&im.norm.includes(cell)){score+=50;identity=true}
-   else if(cell.length>=3&&im.normPath.includes(cell)){score+=30;identity=true}
+  for(const im of cand){
+   let score=0;
+   if(cell.length>=3&&im.norm.includes(cell))score+=50;
    if(mp.length>=2&&im.norm.includes(mp))score+=25;
-   for(let i=0;i<tokens.length;i++)if(im.norm.includes(tokens[i])){score+=40-i*6;if(i<=3)identity=true;break}
-   if(im.norm.includes(dateTok))score+=12;
-   if(im.folderDate===dateTok)score+=10;
-   if(eqp.length>=3&&im.norm.includes(eqp))score+=6;
+   if(im.norm.includes(ts14))score+=40;
    if(im.overlay)score+=8;
-   if(identity&&score>=25&&score>bestScore){bestScore=score;best=im}
+   if(score>bestScore){bestScore=score;best=im}
   }
-  r.img=best;r.imgScore=bestScore;
+  if(bestScore>=25){r.img=best;r.imgScore=bestScore}
  }
 }
 function imgUrl(im){if(!im.url)im.url=URL.createObjectURL(im.file);return im.url}
