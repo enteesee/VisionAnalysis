@@ -15,7 +15,14 @@ jobs:
         uses: microsoft/setup-msbuild@v2
 
       - name: Build Release
-        run: msbuild VisionDoctor.sln /p:Configuration=Release /p:Platform="Any CPU" /v:minimal
+        run: msbuild VisionDoctor.sln /p:Configuration=Release /p:Platform="Any CPU" /v:minimal /fl /flp:logfile=build.log;verbosity=normal
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
 
       - name: Package
         shell: pwsh
