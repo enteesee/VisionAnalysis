@@ -85,7 +85,7 @@ jobs:
             try { $proc.Kill() } catch {}
             if (Test-Path $errFile) {
               Write-Host "=== screenshot_error.txt ==="
-              Get-Content $errFile | Write-Host
+              Get-Content $errFile | ForEach-Object { Write-Host "::error::$_" }
             }
             $partial = Get-ChildItem -Path $outDir -ErrorAction SilentlyContinue
             if ($partial) {
@@ -102,7 +102,7 @@ jobs:
           if ($code -ne 0) {
             if (Test-Path $errFile) {
               Write-Host "=== screenshot_error.txt ==="
-              Get-Content $errFile | Write-Host
+              Get-Content $errFile | ForEach-Object { Write-Host "::error::$_" }
             }
             throw "VisionDoctor.exe exited with code $code"
           }
@@ -111,7 +111,7 @@ jobs:
           if ($pngs.Count -eq 0) {
             if (Test-Path $errFile) {
               Write-Host "=== screenshot_error.txt ==="
-              Get-Content $errFile | Write-Host
+              Get-Content $errFile | ForEach-Object { Write-Host "::error::$_" }
             }
             throw "No non-empty PNG screenshots were produced in $outDir"
           }
