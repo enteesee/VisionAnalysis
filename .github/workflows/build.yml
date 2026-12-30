@@ -24,7 +24,7 @@ jobs:
         if: failure()
         shell: pwsh
         run: |
-          Select-String -Path build.log -Pattern "FAILED|error [A-Z]+[0-9]+|not found|Cannot|cannot" | Select-Object -First 15 | ForEach-Object { Write-Host "::error::ERR $($_.Line.Trim())" }
+          Select-String -Path build.log -Pattern "error [A-Z]{2}[0-9]+" | Select-Object -First 15 | ForEach-Object { Write-Host "::error::ERR $($_.Line.Trim())" }
 
       - name: Upload build log on failure
         if: failure()
