@@ -334,6 +334,40 @@ h1{font-size:19px;letter-spacing:-.02em}
 table{font-size:12px}
 th{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase}
 td,th{padding:6px 5px}
+
+/* ===== qcfix2: no clipping, cleaner clouds/tiles/scatter ===== */
+.funnelpanel{display:flex;flex-direction:column;min-height:0}
+.fsteps{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:2px}
+.fstep{margin:0!important}
+.fl{font-size:11.5px;margin-bottom:3px;line-height:1.25}
+.track{height:5px!important}.fill{height:5px!important}
+.rectfoot{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.4;min-height:15px}
+.devbuckets{gap:2px;margin-top:3px}
+.devbucket{font-size:10px;grid-template-columns:66px minmax(0,1fr) 66px}
+.devbucket .bar{height:5px}
+.scatlegend{margin-top:4px}
+.wthumb{height:100px}
+.kpi .d{line-clamp:2;-webkit-line-clamp:2}
+.ov-row1>.panel,.ov-row2>.panel{display:flex;flex-direction:column;min-height:0}
+@media(max-height:860px){.wthumb{height:84px}.hero .big .n{font-size:30px}}
+
+.ov-row1>.panel>h3,.ov-row1>.panel>.note,.ov-row2>.panel>h3,.ov-row2>.panel>.note,
+.rectlegend,.rectfoot,.scatlegend,.devbuckets,.wtiles{flex:0 0 auto}
+.ov-row1>.panel>canvas,.ov-row2>.panel>.rectwrap{flex:0 1 auto;min-height:0}
+@media(max-height:860px){
+ .main{padding:10px 16px 12px}.top{margin-bottom:6px}.filters{margin-bottom:6px}
+ .hero{margin-bottom:8px}.row{margin-bottom:8px}.hero,.row{gap:10px}
+ .panel{padding:10px 13px}.hero .kpi{padding:8px 11px}
+ .hero .big .n{font-size:26px}.kpi .n{font-size:19px;margin:2px 0}
+ .note{margin-bottom:5px}
+}
+
+.ov-row1>.panel>canvas,.ov-row2>.panel>.rectwrap{flex:0 0 auto}
+@media(max-width:1380px) and (min-width:1181px){
+ .hero{grid-template-columns:1.3fr 1.3fr repeat(4,minmax(0,1fr))}
+ .hero .big .n{font-size:26px}.hero .kpi{padding:9px 11px}.hero .kpi .n{font-size:18px}
+}
+@media(max-width:1380px){.kpi .d{font-size:10.5px}}
 </style></head>
 <body>
 <aside class="side">
@@ -908,7 +942,7 @@ function scatterChart(cv,pts,hgt){
  ctx.fillText("ΔX (px) →",w-62,cy-5);ctx.fillText("ΔY (px) ↓",cx+5,14);
  ctx.fillText("0",cx+4,cy+12);
  for(const p of pts){const cl=v=>Math.max(-max,Math.min(max,v));
-  ctx.beginPath();ctx.arc(cx+cl(p[0])*sc,cy+cl(p[1])*sc,p[3]?4:3,0,7);
+  ctx.beginPath();ctx.arc(cx+cl(p[0])*sc,cy+cl(p[1])*sc,p[3]?4.6:3.6,0,7);
   ctx.fillStyle=p[2];ctx.globalAlpha=p[3]?0.95:0.75;ctx.fill();ctx.globalAlpha=1}
  ctx.fillStyle=cssVar("--muted");ctx.textAlign="left";ctx.font="600 10.5px sans-serif";
  ctx.fillText("±"+max.toFixed(0)+" px"+(scatZoom>1?" · zoom "+scatZoom+"×":""),8,14);
@@ -990,10 +1024,10 @@ function drawAlignRect(hgt){
  ctx.strokeRect(X(.08),Y(.13),plotW*.84,plotH*.74);ctx.globalAlpha=1;
  // points: all DL/manual/fail + sampled Vision OK, cap ~4000, big clouds
  const hash=s=>{let v=2166136261;for(let i=0;i<s.length;i++){v^=s.charCodeAt(i);v=Math.imul(v,16777619)}return ((v>>>0)%10000)/10000};
- let budget=4000;
+ let budget=1500;
  const okTotal=rectNodes.reduce((s,n)=>s+n.st.ok,0);
  const okStep=Math.max(1,Math.ceil(okTotal/Math.max(1,budget-rectNodes.reduce((s,n)=>s+n.st.ng+n.st.manual,0))));
- const spreadX=Math.max(34,plotW*0.12),spreadY=Math.max(24,plotH*0.19);
+ const spreadX=Math.max(26,plotW*0.085),spreadY=Math.max(17,plotH*0.135);
  for(const n of rectNodes){
   let okSeen=0;
   for(const pass of [0,1])for(const r of n.rs){
@@ -1010,9 +1044,9 @@ function drawAlignRect(hgt){
    }else{ox=Math.cos(a)*rad*spreadX;oy=Math.sin(a)*rad*spreadY}
    const px=Math.max(5,Math.min(w-5,n.x+ox)),py=Math.max(5,Math.min(h-5,n.y+oy));
    const outlier=(r.devDL||0)>100;
-   ctx.beginPath();ctx.arc(px,py,isOk?1.9:(outlier?4:3.3),0,7);
+   ctx.beginPath();ctx.arc(px,py,isOk?1.35:(outlier?4.4:3.8),0,7);
    ctx.fillStyle=isOk?"#9CA3AF":r.outcome==="rescued"?"#2563EB":"#DC2626";
-   ctx.globalAlpha=isOk?0.26:0.95;ctx.fill();ctx.globalAlpha=1;
+   ctx.globalAlpha=isOk?0.10:0.97;ctx.fill();ctx.globalAlpha=1;
    if(outlier){ctx.beginPath();ctx.arc(px,py,6.4,0,7);ctx.strokeStyle="#DC2626";ctx.lineWidth=1.3;ctx.stroke()}
   }
  }
@@ -1077,11 +1111,11 @@ function renderOverview(s){
   <div class="panel kpi big" style="border-color:${dlColor(s.rescueRate)};background:linear-gradient(180deg,${dlBg(s.rescueRate)},var(--panel) 72%)">
    <div class="l">DL Success — NG → OK</div>
    <div class="n" style="color:${dlColor(s.rescueRate)}">${(s.rescueRate*100).toFixed(1)}<small>%</small></div>
-   <div class="d"><b>${fmt(s.rescued)}</b>/${fmt(s.ng)} NG rescued · 95% CI ${pct(adv.ci[0])}–${pct(adv.ci[1])} · ≈${fmt(s.rescued)} manual avoided · ΣΔ corrected ${fmt(adv.devTotal)} px</div></div>
+   <div class="d"><b>${fmt(s.rescued)}/${fmt(s.ng)}</b> rescued · CI ${pct(adv.ci[0])}–${pct(adv.ci[1])}<br>≈${fmt(s.rescued)} manual avoided · ΣΔ ${fmt(adv.devTotal)}px</div></div>
   <div class="panel kpi big">
    <div class="l">${L.kpiFinalOk}</div>
    <div class="n">${(s.finalOkRate*100).toFixed(1)}<small>%</small></div>
-   <div class="d"><b>${fmt(s.finalOk)}</b>/${fmt(s.n)} = Vision OK ${fmt(s.ok)} + DL ${fmt(s.rescued)} · uplift <b style="color:#16A34A">+${(adv.uplift*100).toFixed(2)} pp</b> vs Vision-only ${pct(adv.visionOnly)}</div></div>
+   <div class="d">Vision OK ${fmt(s.ok)} + DL ${fmt(s.rescued)}<br>uplift <b style="color:#16A34A">+${(adv.uplift*100).toFixed(2)} pp</b> vs Vision-only</div></div>
   ${kpi(L.kpiNg,`${(s.ngRate*100).toFixed(1)}<small>%</small>`,`${fmt(s.ng)} DL calls`,"#DC2626")}
   ${kpi(L.kpiTotal,fmt(s.n),`${dkeys.length} days`)}
   ${kpi(L.kpiManual,`${(s.manualRate*100).toFixed(1)}<small>%</small>`,`${fmt(s.manual)} cases · DL no result ${fmt(s.nores)}`)}
@@ -1090,10 +1124,10 @@ function renderOverview(s){
  <div class="row grow ov-row1">
   <div class="panel"><h3>${L.trend}</h3><div class="note">Bars = records/day · lines labeled % per day</div><canvas class="chart" id="cTrend"></canvas></div>
   <div class="panel"><h3>${tr("How far DL moved Vision's point (px)","DL이 Vision 포인트를 얼마나 옮겼나 (px)")}</h3><div class="note">${tr("1 point = 1 DL-rescued case · center = Vision already right · farther = Vision more wrong, DL fixed it · click to zoom","점 1개 = DL 구제 1건 · 중심 = Vision 이미 정확 · 멀수록 Vision 오류 큼, DL이 수정 · 클릭 시 확대")}</div><canvas class="chart" id="cScatOv"></canvas><div class="devbuckets" id="devBuckets"></div><div class="scatlegend" id="scatLegend"></div></div>
-  <div class="panel"><h3>${L.funnel} — DL power</h3><div class="note">Vision OK + DL Success = Final OK</div>
-   ${[[L.kpiTotal,s.n,"var(--bar)"],["Vision OK",s.ok,"#9CA3AF"],["Vision NG → DL",s.ng,"#DC2626"],["DL Success",s.rescued,dlColor(s.rescueRate)],[L.outcomes.manual,s.manual,"#6E6E8A"],[L.outcomes.noresult,s.nores,"#D1D5DB"],["Final OK",s.finalOk,dlColor(s.finalOkRate)]]
-    .map(([nm,v,c])=>`<div class="fstep" style="margin:6px 0"><div class="fl"><span>${nm}</span><span class="v"><b>${fmt(v)}</b> <span>${s.n?pct(v/s.n):""}</span></span></div>
-     <div class="track" style="height:8px"><div class="fill" style="height:8px;width:${s.n?Math.max(v/s.n*100,1.5):0}%;background:${c}"></div></div></div>`).join("")}
+  <div class="panel funnelpanel"><h3>${L.funnel} — DL power</h3><div class="note">Vision OK + DL Success = Final OK</div>
+   <div class="fsteps">${[[L.kpiTotal,s.n,"var(--bar)"],["Vision OK",s.ok,"#9CA3AF"],["Vision NG → DL",s.ng,"#DC2626"],["DL Success",s.rescued,dlColor(s.rescueRate)],[L.outcomes.manual,s.manual,"#6E6E8A"],[L.outcomes.noresult,s.nores,"#D1D5DB"],["Final OK",s.finalOk,dlColor(s.finalOkRate)]]
+    .map(([nm,v,c])=>`<div class="fstep"><div class="fl"><span>${nm}</span><span class="v"><b>${fmt(v)}</b> <span>${s.n?pct(v/s.n):""}</span></span></div>
+     <div class="track"><div class="fill" style="width:${s.n?Math.max(v/s.n*100,1.5):0}%;background:${c}"></div></div></div>`).join("")}</div>
   </div>
  </div>
  <div class="row grow ov-row2">
@@ -1105,7 +1139,8 @@ function renderOverview(s){
    ${ins.map(x=>`<div class="insight clickable" data-act="${esc(x.act)}"><span class="ic ${x.bad?"bad":"good"}">${x.bad?"!":"✓"}</span><span>${x.html}</span></div>`).join("")}
   </div>
  </div>`;
- const chartH=Math.max(110,Math.min(205,(el.clientHeight-392)/2));
+ const row1H=($(".ov-row1")||{}).clientHeight||300,row2H=($(".ov-row2")||{}).clientHeight||280;
+ const chartH=Math.max(84,Math.min(205,row1H-82));
  barLineChart($("#cTrend"),dkeys.map(k=>k.slice(8,10)+"/"+k.slice(5,7)),dStats.map(x=>x.n),
   [{data:dStats.map(x=>x.ngRate),max:Math.max(...dStats.map(x=>x.ngRate),0.05)*1.3,color:"#DC2626",name:"Vision NG %",labelDy:-10},
    {data:dStats.map(x=>x.rescueRate),max:1.18,color:dlColor(s.rescueRate),name:"DL Success %",labelDy:16},
@@ -1115,14 +1150,14 @@ function renderOverview(s){
  const mpColor={};mpList.forEach((m,i)=>mpColor[m]=MP_COLORS[i%MP_COLORS.length]);
  const scatPts=filtered.filter(r=>r.outcome==="rescued"&&r.hasDL).slice(0,4000)
   .map(r=>[r.dlx-r.markx,r.dly-r.marky,mpColor[r.markpos]||"#2563EB",(r.devDL||0)>100]);
- scatterChart($("#cScatOv"),scatPts,Math.max(84,chartH-86));
+ scatterChart($("#cScatOv"),scatPts,Math.max(58,Math.min(175,row1H-192)));
  (()=>{const devs=filtered.filter(r=>r.outcome==="rescued"&&(r.devDL||0)>0).map(r=>r.devDL);
   const bk=[[0,10,"0–10"],[10,25,"10–25"],[25,50,"25–50"],[50,100,"50–100"],[100,1e9,">100"]];
   const counts=bk.map(([a,b])=>devs.filter(d=>d>=a&&d<b).length);
   const mx=Math.max(...counts,1);
   $("#devBuckets").innerHTML=bk.map(([a,b,lb],i)=>`<div class="devbucket${a>=100?" hot":""}"><span>Δ ${lb}px</span><span class="bar"><i style="width:${counts[i]/mx*100}%"></i></span><b>${fmt(counts[i])} · ${devs.length?pct(counts[i]/devs.length):"—"}</b></div>`).join("");})();
- drawAlignRect(Math.max(160,chartH+2));
- $("#scatLegend").innerHTML=mpList.slice(0,8).map(m=>`<span><i style="background:${mpColor[m]}"></i>${esc(shortMp(m))}</span>`).join("");
+ drawAlignRect(Math.max(96,Math.min(230,row2H-138)));
+ $("#scatLegend").innerHTML=mpList.filter(m=>filtered.some(r=>r.markpos===m&&r.outcome==="rescued")).slice(0,8).map(m=>`<span><i style="background:${mpColor[m]}"></i>${esc(shortMp(m))}</span>`).join("");
  // worst-deviation DL-rescued thumbnails
  const worstRescued=filtered.filter(r=>r.outcome==="rescued"&&(r.devDL||0)>0)
   .sort((a,b)=>((b.img?1:0)-(a.img?1:0))||((b.devDL||0)-(a.devDL||0))).slice(0,4);
@@ -1148,12 +1183,13 @@ function renderOverview(s){
    const px=v=>v>=0&&v<=1?v*W:v, py=v=>v>=0&&v<=1?v*H:v;
    const mx=px(+img.dataset.mx),my=py(+img.dataset.my),dx=px(+img.dataset.dx),dy=py(+img.dataset.dy);
    const midX=(mx+dx)/2,midY=(my+dy)/2;
-   const cropW=Math.min(W,Math.max(Math.abs(dx-mx)*1.7+150,340));
-   const sc=tw/cropW,cropH=thh/sc;
-   let left=-(midX-cropW/2)*sc, top=-(midY-cropH/2)*sc;
+   const cropW=Math.min(W,Math.max(Math.abs(dx-mx)*1.4+60,190));
+   const cropH=Math.min(H,Math.max(Math.abs(dy-my)*1.4+60,125));
+   const sc=Math.max(tw/cropW,thh/cropH);
+   let left=tw/2-midX*sc, top=thh/2-midY*sc;
    left=Math.min(0,Math.max(tw-W*sc,left)); top=Math.min(0,Math.max(thh-H*sc,top));
    if(H*sc<thh)top=(thh-H*sc)/2;
-   img.style.cssText=`position:absolute;width:${W*sc}px;height:${H*sc}px;left:${left}px;top:${top}px;max-width:none;filter:brightness(1.65) contrast(1.05)`;
+   img.style.cssText=`position:absolute;width:${W*sc}px;height:${H*sc}px;left:${left}px;top:${top}px;max-width:none;filter:brightness(2.05) contrast(1.12)`;
    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
    svg.setAttribute("style",`position:absolute;inset:0;width:${tw}px;height:${thh}px;z-index:1;pointer-events:none`);
    svg.innerHTML=`<line x1="${mx*sc+left}" y1="${my*sc+top}" x2="${dx*sc+left}" y2="${dy*sc+top}" stroke="#fff" stroke-width="2" stroke-dasharray="5 4" opacity=".9"/>`;
