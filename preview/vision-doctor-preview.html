@@ -151,6 +151,23 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .astat .l{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap}
 .astat .v{font-size:16px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
 .astat .d{font-size:11px;color:var(--muted);white-space:nowrap}
+
+.wtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.wtile{border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;background:var(--panel);text-align:left;padding:0;color:var(--ink)}
+.wtile:hover{border-color:var(--accent)}
+.wthumb{height:74px;background:#111;position:relative;overflow:hidden}
+.wthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.wthumb .dev{position:absolute;left:6px;top:6px;background:rgba(15,15,22,.85);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px}
+.wthumb .noimg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9CA3AF;font-size:12px;font-weight:600;background:var(--stage)}
+.wtile .meta{padding:6px 9px;font-size:11.5px;line-height:1.45}.wtile .meta b{font-size:12px}
+.wtile .meta div{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.linkrow{display:grid;grid-template-columns:86px 1fr 168px;gap:8px;align-items:center;font-size:11.5px;margin:5px 0}
+.linkrow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.linkbar{height:8px;background:var(--stage);border-radius:999px;position:relative}
+.linkbar i{position:absolute;left:0;top:0;height:8px;border-radius:999px;background:#2563EB}
+.linkrow .vl{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scatlegend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:4px}
+.scatlegend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
 </style></head>
 <body>
 <aside class="side">
@@ -397,13 +414,12 @@ function buildFilters(){
    <span class="f"><input type="date" id="f-to" class="${act("to")}" title="${L.to}" value="${filters.to}"></span>
    <span class="fsep"></span>`+
   sel("markpos",L.markpos,uniq(records,"markpos"))+
-  `<span class="f"><select id="f-outcome" class="${act("outcome")}" title="${L.outcome}"><option value="">${L.outcome}: ${L.all}</option>${Object.keys(L.outcomes).map(k=>`<option value="${k}" ${filters.outcome===k?"selected":""}>${L.outcomes[k]}</option>`).join("")}</select></span>`+
-  sel("model",L.model,uniq(records,"model"))+
-  (advOpen?`<span class="fsep"></span>`+sel("eqp",L.eqp,uniq(records,"eqp"))+sel("proc",L.proc,uniq(records,"proc"))+sel("final",L.final,uniq(records,"final")):"")+
+  (advOpen?`<span class="fsep"></span>`+
+   `<span class="f"><select id="f-outcome" class="${act("outcome")}" title="${L.outcome}"><option value="">${L.outcome}: ${L.all}</option>${Object.keys(L.outcomes).map(k=>`<option value="${k}" ${filters.outcome===k?"selected":""}>${L.outcomes[k]}</option>`).join("")}</select></span>`+
+   sel("model",L.model,uniq(records,"model"))+sel("eqp",L.eqp,uniq(records,"eqp"))+sel("proc",L.proc,uniq(records,"proc"))+sel("final",L.final,uniq(records,"final")):"")+
   `<span class="f"><input id="f-q" class="${act("q")}" value="${esc(filters.q)}" placeholder="${L.search}" style="width:130px"></span>
-   <button class="btn" id="f-adv" title="Bộ lọc nâng cao">${advOpen?"▾":"▸"} ${lang==="vi"?"Thêm":lang==="en"?"More":"더보기"}</button>`+
-  (nAct?`<span class="fbadge">${nAct}</span><button class="btn" id="f-reset">✕ ${L.reset}</button>`:"")+
-  `<span class="status" id="statusIn" style="margin-left:auto"></span>`;
+   <button class="btn" id="f-adv" title="Bộ lọc thêm" style="padding:5px 9px">${advOpen?"▾":"⋯"}</button>`+
+  (nAct?`<span class="fbadge">${nAct}</span><button class="btn" id="f-reset">✕</button>`:"");
  for(const id of ["from","to","eqp","proc","markpos","final","outcome","model","q"]){
   const el=$("#f-"+id);if(el)el.addEventListener("input",e=>{filters[id]=e.target.value;buildFilters();applyFilters()});
  }
@@ -512,8 +528,6 @@ function render(){
  const s=stats(filtered);
  $("#sumNg").textContent=filtered.length?pct(s.ngRate):"—";
  $("#sumSub").innerHTML=filtered.length?`${fmt(s.ng)} NG · DL Success <b style="color:${dlColor(s.rescueRate)}">${pct(s.rescueRate)}</b><br>Final OK <b>${pct(s.finalOkRate)}</b>`:"—";
- const st=$("#statusIn");if(st)st.textContent=records.length?
-  t().loaded(fmt(filtered.length),csvCount,fmt(images.length))+" · "+t().coverage(s.withImg,s.n):"";
  if(view==="overview")renderOverview(s);
  else if(view==="analysis")renderAnalysis(s);
  else if(view==="overlay")renderOverlay();
@@ -597,6 +611,49 @@ function alignStrip(){
   ${st("Score CamPos",a.allScores.length?avg(a.allScores).toFixed(3):"—",a.join||(a.worst?`min ${a.worst.mn.toFixed(3)} ở ${esc(a.worst.nm)}`:""))}
  </div>`;
 }
+
+const MP_COLORS=["#2563EB","#DC2626","#16A34A","#9333EA","#EA580C","#0891B2","#DB2777","#65A30D","#4F46E5","#B45309"];
+function pearson(xs,ys){if(xs.length<3)return null;const mx=avg(xs),my=avg(ys);
+ let num=0,dx=0,dy=0;xs.forEach((x,i)=>{num+=(x-mx)*(ys[i]-my);dx+=(x-mx)**2;dy+=(ys[i]-my)**2});
+ return dx&&dy?num/Math.sqrt(dx*dy):null}
+function scatterChart(cv,pts,hgt){
+ const {ctx,w,h}=setupCanvas(cv,hgt||190),cx=w/2,cy=h/2;
+ const max=Math.max(60,...pts.map(p=>Math.max(Math.abs(p[0]),Math.abs(p[1]))));
+ const sc=Math.min(cx,cy)/max*0.9;
+ ctx.strokeStyle=cssVar("--line");ctx.fillStyle=cssVar("--muted");ctx.font="10.5px sans-serif";ctx.lineWidth=1;
+ for(const rad of [10,25,50,100,200]){if(rad>max)continue;ctx.beginPath();ctx.arc(cx,cy,rad*sc,0,7);ctx.stroke();ctx.fillText(rad+"px",cx+rad*sc+3,cy-3)}
+ ctx.beginPath();ctx.moveTo(6,cy);ctx.lineTo(w-6,cy);ctx.moveTo(cx,6);ctx.lineTo(cx,h-6);ctx.stroke();
+ ctx.fillText("ΔX (px) →",w-62,cy-5);ctx.fillText("ΔY (px) ↓",cx+5,14);
+ ctx.fillText("0",cx+4,cy+12);
+ for(const p of pts){ctx.beginPath();ctx.arc(cx+p[0]*sc,cy+p[1]*sc,p[3]?3.2:2.2,0,7);
+  ctx.fillStyle=p[2];ctx.globalAlpha=p[3]?0.95:0.55;ctx.fill();ctx.globalAlpha=1}
+}
+function alignLinked(){
+ if(!alignRows.length)return `<div class="panel"><h3>Align ↔ Matching</h3><div class="note">Chưa nạp log Align — chọn thư mục gốc chứa ProcessLog/Align để móc nối theo CellID / MarkPos.</div></div>`;
+ const cams={};for(const r of alignRows)for(const c of r.cams){(cams[c.name]=cams[c.name]||[]).push(c)}
+ const rows=Object.entries(cams).map(([nm,cs])=>{
+  const sc=cs.map(c=>c.score).filter(x=>x>0);
+  const x=stats(filtered.filter(r=>r.markpos===nm));
+  return {nm,score:sc.length?avg(sc):null,scoreMin:sc.length?Math.min(...sc):null,x};
+ }).filter(r=>r.x.n>0).sort((a,b)=>(a.score??9)-(b.score??9));
+ const corr=pearson(rows.filter(r=>r.score!==null).map(r=>r.score),rows.filter(r=>r.score!==null).map(r=>r.x.ngRate));
+ // CellID join: |Rev| quartile vs DL occurrence
+ const ngCells=new Set(filtered.filter(r=>r.dlReq).map(r=>r.cell));
+ const sorted=[...alignRows].sort((a,b)=>Math.hypot(a.revx,a.revy)-Math.hypot(b.revx,b.revy));
+ const q=n=>sorted.slice(Math.floor(sorted.length*n/4),Math.floor(sorted.length*(n+1)/4));
+ const qRate=n=>{const g=q(n);return g.length?g.filter(r=>ngCells.has(r.cell)).length/g.length:0};
+ let near=0,fail=0;for(const r of alignRows)for(const l of r.lens){
+  if(Math.abs(l.value-l.spec)>l.tor*0.8)near++;if(!/^true$/i.test(l.judge))fail++}
+ const revMag=alignRows.map(r=>Math.hypot(r.revx,r.revy));
+ return `<div class="panel scrollbox"><h3>Align ↔ Matching — móc nối MarkPos & CellID</h3>
+ <div class="note">${fmt(alignRows.length)} cell Align · |Rev| trung vị ${median(revMag).toFixed(3)} · P95 ${quantile(revMag,.95).toFixed(3)} · Length ${fail?fail+" fail":"0 fail"}, ${fmt(near)} gần biên · ProcessTime TB ${avg(alignRows.map(r=>r.ptime)).toFixed(2)} s</div>
+ ${rows.slice(0,8).map(r=>`<div class="linkrow"><span class="nm" title="${esc(r.nm)}">${esc(r.nm.replace(/^MAIN_CHAMBER\d+_/,""))}</span>
+  <span class="linkbar"><i style="width:${r.score!==null?Math.max(Math.min((r.score-0.8)/0.2*100,100),3):0}%;background:${r.score!==null&&r.score<0.9?"#DC2626":"#2563EB"}"></i></span>
+  <span class="vl">${r.score!==null?r.score.toFixed(3):"—"} · NG <b style="color:${r.x.ngRate>0.1?"#DC2626":"inherit"}">${pct(r.x.ngRate)}</b> · DL <b style="color:${dlColor(r.x.rescueRate)}">${r.x.ng?pct(r.x.rescueRate):"—"}</b></span></div>`).join("")}
+ <div class="insight"><span class="ic ${corr!==null&&corr<-0.3?"bad":"good"}">${corr!==null&&corr<-0.3?"!":"✓"}</span><span>${corr===null?"Chưa đủ MarkPos để tính tương quan Score ↔ NG%":`Tương quan Score Align ↔ NG% theo MarkPos: <b>r = ${corr.toFixed(2)}</b> ${corr<-0.3?"— score càng thấp, NG càng cao: Align dự báo được điểm yếu Vision":corr>0.3?"— score cao vẫn NG cao, cần soi nguyên nhân khác":"— liên hệ yếu, NG không chủ yếu do score Align"}`}</span></div>
+ <div class="insight"><span class="ic ${qRate(3)>qRate(0)*1.5&&qRate(3)>0?"bad":"good"}">${qRate(3)>qRate(0)*1.5&&qRate(3)>0?"!":"✓"}</span><span>Join CellID: cell |Rev| lớn nhất (Q4) có DL/NG <b>${pct(qRate(3))}</b> so với Q1 <b>${pct(qRate(0))}</b>${qRate(3)>qRate(0)*1.5?" — Rev lớn đi kèm NG nhiều hơn":" — Rev không kéo NG rõ rệt"}</span></div>
+ </div>`;
+}
 function renderOverview(s){
  const el=$("#view-overview"),L=t();
  if(!records.length){el.innerHTML=emptyHtml();return}
@@ -621,33 +678,59 @@ function renderOverview(s){
   ${kpi(L.kpiManual,`${(s.manualRate*100).toFixed(1)}<small>%</small>`,`${fmt(s.manual)} ca · DL không KQ ${fmt(s.nores)}`)}
   ${kpi(L.kpiDev,`${median(s.devs).toFixed(1)}<small> px</small>`,`P95 ${quantile(s.devs,.95).toFixed(1)} · σ ${sd(s.devs).toFixed(1)} px`)}
  </div>
- ${alignStrip()}
- <div class="row grow" style="grid-template-columns:1.9fr 1fr">
-  <div class="panel"><h3>${L.trend}</h3><div class="note">Cột: tổng bản ghi/ngày · đỏ: Vision NG% · xanh lá: DL Success%</div><canvas class="chart" id="cTrend"></canvas></div>
-  <div class="panel"><h3>${L.funnel} — sức mạnh DL</h3><div class="note">${t().coverage(s.withImg,s.n)}</div>
+ <div class="row grow" style="grid-template-columns:1.55fr 1.05fr 0.95fr">
+  <div class="panel"><h3>${L.trend}</h3><div class="note">Cột: tổng bản ghi/ngày · đỏ: Vision NG% · xanh: DL Success%</div><canvas class="chart" id="cTrend"></canvas></div>
+  <div class="panel"><h3>Scatter phân rã ΔX/ΔY Mark→DL (px)</h3><div class="note">Mỗi điểm = 1 ca DL cứu OK · màu = MarkPos · vòng 10/25/50/100 px · điểm lớn = lệch &gt;100 px</div><canvas class="chart" id="cScatOv"></canvas><div class="scatlegend" id="scatLegend"></div></div>
+  <div class="panel"><h3>${L.funnel} — sức mạnh DL</h3><div class="note">Vision OK + DL Success = Final OK</div>
    ${[[L.kpiTotal,s.n,"var(--bar)"],["Vision OK",s.ok,"#9CA3AF"],["Vision NG → gọi DL",s.ng,"#DC2626"],["DL Success",s.rescued,dlColor(s.rescueRate)],[L.outcomes.manual,s.manual,"#6E6E8A"],[L.outcomes.noresult,s.nores,"#D1D5DB"],["Final OK",s.finalOk,dlColor(s.finalOkRate)]]
-    .map(([nm,v,c])=>`<div class="fstep" style="margin:7px 0"><div class="fl"><span>${nm}</span><span class="v"><b>${fmt(v)}</b> <span>${s.n?pct(v/s.n):""}</span></span></div>
+    .map(([nm,v,c])=>`<div class="fstep" style="margin:6px 0"><div class="fl"><span>${nm}</span><span class="v"><b>${fmt(v)}</b> <span>${s.n?pct(v/s.n):""}</span></span></div>
      <div class="track" style="height:8px"><div class="fill" style="height:8px;width:${s.n?Math.max(v/s.n*100,1.5):0}%;background:${c}"></div></div></div>`).join("")}
   </div>
  </div>
- <div class="row grow" style="grid-template-columns:1.25fr 1fr 1fr">
+ <div class="row grow" style="grid-template-columns:1.55fr 1.35fr 1fr">
+  <div class="panel"><h3>Ảnh tiêu biểu — lệch DL ↔ Vision lớn nhất, DL vẫn cứu OK</h3>
+   <div class="note">Đỏ = Vision NG · xanh = DL · bấm ảnh để mở Ảnh Overlay (zoom/pan, tọa độ + sai số)</div>
+   <div class="wtiles" id="wTiles"></div></div>
+  ${alignLinked()}
   <div class="panel scrollbox"><h3>Điểm bất thường & điểm tốt</h3><div class="note">Móc nối Matching + Align theo MarkPos / CellID</div>
    ${ins.bad.map(x=>`<div class="insight"><span class="ic bad">!</span><span>${x}</span></div>`).join("")}
    ${ins.good.map(x=>`<div class="insight"><span class="ic good">✓</span><span>${x}</span></div>`).join("")}
   </div>
-  <div class="panel"><h3>${L.hourly}</h3><div class="note">Cột: tổng/giờ · đỏ: Vision NG% theo giờ</div><canvas class="chart" id="cHour"></canvas></div>
-  <div class="panel"><h3>${L.donutOut}</h3><div class="note">Tỉ lệ trên tổng ${fmt(s.n)} bản ghi</div><div class="donutwrap"><canvas id="cDonut1" style="width:128px"></canvas>
-   <div class="legend" style="line-height:1.9">${[["ok","#D6DEEB"],["rescued",dlColor(s.rescueRate)],["manual","#DC2626"],["noresult","#9CA3AF"]].map(([k,c])=>`<div><i style="background:${c}"></i>${L.outcomes[k]} <b>${s.n?pct(s[k==="ok"?"ok":k==="rescued"?"rescued":k==="manual"?"manual":"nores"]/s.n):""}</b></div>`).join("")}</div></div></div>
  </div>`;
- const midH=Math.max(100,el.clientHeight-430);
+ const chartH=Math.max(120,Math.min(220,(el.clientHeight-360)/2));
  barLineChart($("#cTrend"),dkeys.map(k=>k.slice(8,10)+"/"+k.slice(5,7)),dStats.map(x=>x.n),
   [{data:dStats.map(x=>x.ngRate),max:Math.max(...dStats.map(x=>x.ngRate),0.05)*1.15,color:"#DC2626"},
-   {data:dStats.map(x=>x.rescueRate),max:1.15,color:dlColor(s.rescueRate)}],cssVar("--bar"),-1,Math.min(210,midH));
- const hours=Array.from({length:24},(_,h)=>stats(filtered.filter(r=>r.dt.getHours()===h)));
- let peak=0;hours.forEach((x,i)=>{if(x.n>=20&&x.ngRate>hours[peak].ngRate)peak=i});
- barLineChart($("#cHour"),hours.map((_,h)=>pad(h)),hours.map(x=>x.n),
-  [{data:hours.map(x=>x.ngRate),max:Math.max(...hours.map(x=>x.ngRate),0.05)*1.15,color:"#DC2626"}],cssVar("--bar"),peak,Math.min(210,midH));
- donut($("#cDonut1"),[{v:s.ok,color:"#D6DEEB"},{v:s.rescued,color:dlColor(s.rescueRate)},{v:s.manual,color:"#DC2626"},{v:s.nores,color:"#9CA3AF"}]);
+   {data:dStats.map(x=>x.rescueRate),max:1.15,color:dlColor(s.rescueRate)}],cssVar("--bar"),-1,chartH);
+ // scatter decomposition by MarkPos (DL rescued)
+ const mpList=uniq(filtered,"markpos");
+ const mpColor={};mpList.forEach((m,i)=>mpColor[m]=MP_COLORS[i%MP_COLORS.length]);
+ const scatPts=filtered.filter(r=>r.outcome==="rescued"&&r.hasDL).slice(0,4000)
+  .map(r=>[r.dlx-r.markx,r.dly-r.marky,mpColor[r.markpos]||"#2563EB",(r.devDL||0)>100]);
+ scatterChart($("#cScatOv"),scatPts,chartH-6);
+ $("#scatLegend").innerHTML=mpList.slice(0,8).map(m=>`<span><i style="background:${mpColor[m]}"></i>${esc(m)}</span>`).join("");
+ // worst-deviation DL-rescued thumbnails
+ const worstRescued=filtered.filter(r=>r.outcome==="rescued"&&(r.devDL||0)>0)
+  .sort((a,b)=>((b.img?1:0)-(a.img?1:0))||((b.devDL||0)-(a.devDL||0))).slice(0,4);
+ const qAll=queue(filtered);
+ $("#wTiles").innerHTML=worstRescued.length?worstRescued.map(r=>`
+  <button class="wtile" data-cell="${esc(r.cell)}" data-dt="${r.dt.getTime()}">
+   <div class="wthumb">${r.img?`<img src="${imgUrl(r.img)}" alt="" data-mx="${r.markx}" data-my="${r.marky}" data-dx="${r.dlx}" data-dy="${r.dly}">`:`<div class="noimg">${L.noImg}</div>`}
+   <span class="dev">Δ ${r.devDL.toFixed(1)} px</span></div>
+   <div class="meta"><b>${esc(r.cell||"—")}</b><div>${esc(r.markpos)} · DL Success</div>
+   <div>Vision (${r.markx}, ${r.marky}) → DL (${r.dlx}, ${r.dly})</div></div></button>`).join("")
+  :`<div class="note">Chưa có ca DL Success nào trong bộ lọc hiện tại.</div>`;
+ $$("#wTiles .wtile").forEach(b=>b.onclick=()=>{
+  const i=qAll.findIndex(r=>r.cell===b.dataset.cell&&r.dt.getTime()===+b.dataset.dt);
+  if(i>=0)selQueue=i;view="overlay";ovZoom=1;ovPan={x:0,y:0};render()});
+ $$("#wTiles .wthumb img").forEach(img=>{
+  const place=()=>{const W=img.naturalWidth,H=img.naturalHeight;if(!W)return;
+   const dot=(x,y,c)=>{const fx=(x>=0&&x<=1&&y>=0&&y<=1)?x:x/W,fy=(x>=0&&x<=1&&y>=0&&y<=1)?y:y/H;
+    if(fx<0||fx>1||fy<0||fy>1)return;
+    const d=document.createElement("span");d.className="dot";
+    d.style.cssText=`left:${fx*100}%;top:${fy*100}%;background:${c};width:12px;height:12px;margin:-6px`;
+    img.parentElement.appendChild(d)};
+   dot(+img.dataset.mx,+img.dataset.my,"#DC2626");dot(+img.dataset.dx,+img.dataset.dy,"#2563EB")};
+  if(img.complete&&img.naturalWidth)place();else img.onload=place});
 }
 function tileHtml(r,i){
  const L=t(),dev=Math.max(r.devMan||0,r.devDL||0);
