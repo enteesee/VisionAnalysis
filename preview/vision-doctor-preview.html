@@ -155,7 +155,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .wtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .wtile{border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;background:var(--panel);text-align:left;padding:0;color:var(--ink)}
 .wtile:hover{border-color:var(--accent)}
-.wthumb{height:74px;background:#111;position:relative;overflow:hidden}
+.wthumb{height:92px;background:#1a1a20;position:relative;overflow:hidden}
 .wthumb img{width:100%;height:100%;object-fit:cover;display:block}
 .wthumb .dev{position:absolute;left:6px;top:6px;background:rgba(15,15,22,.85);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px}
 .wthumb .noimg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9CA3AF;font-size:12px;font-weight:600;background:var(--stage)}
@@ -219,7 +219,9 @@ td,th{overflow:hidden;text-overflow:ellipsis}
 @media(max-width:1380px){
  .an-row1{grid-template-columns:minmax(0,1fr)}
  .hero{grid-template-columns:repeat(3,minmax(0,1fr))}
- .hero .big .n{font-size:32px}
+ .hero .big .n{font-size:27px}
+ .hero .kpi{padding:9px 12px}.hero .kpi .n{font-size:19px;margin:2px 0}
+ .panel{padding:12px 14px}
  .ov-row1{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.9fr)}
  .an-row2{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -263,11 +265,11 @@ td,th{overflow:hidden;text-overflow:ellipsis}
 
 .rectwrap{position:relative}
 .rectwrap canvas{width:100%;display:block;cursor:pointer}
-.rectlegend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:2px}
+.rectlegend{display:flex;gap:8px 12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:2px}
 .rectlegend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
 .rectfoot{font-size:11.5px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .devbuckets{margin-top:5px;display:grid;gap:3px}
-.devbucket{display:grid;grid-template-columns:58px minmax(0,1fr) 74px;gap:7px;align-items:center;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.devbucket{white-space:nowrap;display:grid;grid-template-columns:74px minmax(0,1fr) 74px;gap:7px;align-items:center;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .devbucket .bar{height:7px;background:var(--stage);border-radius:99px;overflow:hidden}
 .devbucket .bar i{display:block;height:100%;border-radius:99px;background:#2563EB}
 .devbucket.hot .bar i{background:#DC2626}
@@ -589,24 +591,25 @@ function axes(ctx,w,h,padL,padB,maxY,fmtY){
   ctx.textAlign="right";ctx.fillText(fmtY(maxY*(1-i/4)),padL-5,y+3)}
 }
 function barLineChart(cv,labels,bars,lines,barColor,peakIdx,ch){
- const {ctx,w,h}=setupCanvas(cv,ch||180),padL=44,padB=26,plotH=h-padB-10;
+ const {ctx,w,h}=setupCanvas(cv,ch||180),padL=44,padB=24,top=34,plotH=h-padB-top;
  const maxB=Math.max(...bars,1);
- axes(ctx,w,h,padL,padB,maxB,v=>fmt(v));
- const step=(w-padL-12)/Math.max(labels.length,1),bw=Math.min(38,step*0.62);
- labels.forEach((lb,i)=>{const x=padL+step*i+(step-bw)/2,bh=plotH*bars[i]/maxB;
-  ctx.fillStyle=i===peakIdx?"#DC2626":barColor;rr(ctx,x,10+plotH-bh,bw,Math.max(bh,2),6);ctx.fill();
-  if(lines.length){ctx.fillStyle=cssVar("--muted");ctx.textAlign="center";ctx.font="600 10px sans-serif";
-   ctx.fillText(fmt(bars[i]),x+bw/2,10+plotH-8)}
-  if(labels.length<=8||i%3===0){ctx.fillStyle=cssVar("--muted");ctx.textAlign="center";ctx.font="10.5px sans-serif";ctx.fillText(lb,x+bw/2,h-8)}});
+ ctx.strokeStyle=cssVar("--line");ctx.fillStyle=cssVar("--muted");ctx.font="10.5px sans-serif";ctx.lineWidth=1;
+ for(let i=0;i<=4;i++){const y=top+plotH*i/4;ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(w-6,y);ctx.stroke();
+  ctx.textAlign="right";ctx.fillText(fmt(maxB*(1-i/4)),padL-5,y+3)}
+ const step=(w-padL-12)/Math.max(labels.length,1),bw=Math.min(40,step*0.6);
+ labels.forEach((lb,i)=>{const x=padL+step*i+(step-bw)/2,bh=plotH*bars[i]/maxB,by=top+plotH-bh;
+  ctx.fillStyle=i===peakIdx?"#DC2626":barColor;rr(ctx,x,by,bw,Math.max(bh,2),6);ctx.fill();
+  if(labels.length<=8||i%3===0){ctx.fillStyle=cssVar("--muted");ctx.textAlign="center";ctx.font="10.5px sans-serif";
+   ctx.fillText(lines.length?lb+" · "+fmt(bars[i]):lb,x+bw/2,h-7)}});
  lines.forEach((ln,li)=>{
-  const pts=ln.data.map((v,i)=>[padL+step*i+step/2,10+plotH*(1-Math.min(v,ln.max)/ln.max)]);
+  const pts=ln.data.map((v,i)=>[padL+step*i+step/2,top+plotH*(1-Math.min(v,ln.max)/ln.max)]);
   smoothLine(ctx,pts,ln.color,2.5);
   pts.forEach((p,i)=>{ctx.beginPath();ctx.arc(p[0],p[1],3,0,7);ctx.fillStyle=ln.color;ctx.fill();
    ctx.fillStyle=ln.color;ctx.textAlign="center";ctx.font="700 10.5px sans-serif";
-   const dy=ln.labelDy||(li===0?14:-8);
-   ctx.fillText((ln.data[i]*100).toFixed(1)+"%",Math.min(Math.max(p[0],padL+18),w-24),Math.min(Math.max(p[1]+dy,12),h-padB+2))});
+   const dy=ln.labelDy||(li===0?-10:16);
+   ctx.fillText((ln.data[i]*100).toFixed(1)+"%",Math.min(Math.max(p[0],padL+20),w-26),Math.min(Math.max(p[1]+dy,top-16),h-padB-2))});
   if(ln.name){ctx.fillStyle=ln.color;ctx.textAlign="left";ctx.font="700 10.5px sans-serif";
-   ctx.fillText("— "+ln.name,padL+8+li*Math.min(150,(w-padL-20)/Math.max(lines.length,1)),14)}
+   ctx.fillText("— "+ln.name,padL+6+li*Math.min(150,(w-padL-20)/Math.max(lines.length,1)),15)}
  });
 }
 function donut(cv,parts){
@@ -863,8 +866,8 @@ function scatterChart(cv,pts,hgt){
  ctx.fillText("ΔX (px) →",w-62,cy-5);ctx.fillText("ΔY (px) ↓",cx+5,14);
  ctx.fillText("0",cx+4,cy+12);
  for(const p of pts){const cl=v=>Math.max(-max,Math.min(max,v));
-  ctx.beginPath();ctx.arc(cx+cl(p[0])*sc,cy+cl(p[1])*sc,p[3]?3.2:2.2,0,7);
-  ctx.fillStyle=p[2];ctx.globalAlpha=p[3]?0.95:0.55;ctx.fill();ctx.globalAlpha=1}
+  ctx.beginPath();ctx.arc(cx+cl(p[0])*sc,cy+cl(p[1])*sc,p[3]?4:3,0,7);
+  ctx.fillStyle=p[2];ctx.globalAlpha=p[3]?0.95:0.75;ctx.fill();ctx.globalAlpha=1}
  ctx.fillStyle=cssVar("--muted");ctx.textAlign="left";ctx.font="600 10.5px sans-serif";
  ctx.fillText("±"+max.toFixed(0)+" px"+(scatZoom>1?" · zoom "+scatZoom+"×":""),8,14);
 }
@@ -898,7 +901,7 @@ function alignLinked(){
 let rectNodes=[];
 function alignRect(){
  const title=tr("Align rectangle map — Vision vs DL by MarkPos","Align 직사각형 맵 — MarkPos별 Vision vs DL");
- const note=tr("Real Align positions · 3840×2748 · click node to filter","실제 Align 위치 · 3840×2748 · 노드 클릭 시 필터");
+ const note=tr("Schematic layout · correct order & orientation · click node to filter","도식 레이아웃 · 순서/방향 정확 · 노드 클릭 시 필터");
  return `<div class="panel"><h3>${title}</h3><div class="note">${note}</div>
   <div class="rectwrap"><canvas class="chart" id="cRect"></canvas><div class="recttip" id="rectTip"></div></div>
   <div class="rectlegend">
@@ -911,54 +914,46 @@ function alignRect(){
 }
 function drawAlignRect(hgt){
  const cv=$("#cRect");if(!cv)return;
- const {ctx,w,h}=setupCanvas(cv,hgt||190);
- // node positions: avg Align CamPos PixelX/Y, fallback schematic
+ const {ctx,w,h}=setupCanvas(cv,hgt||200);
  const pos={};
  for(const r of alignRows)for(const c of r.cams){
   if(c.px||c.py){(pos[c.name]=pos[c.name]||[]).push(c)}}
- // Measured geometry (image 3840x2748, x right, y down). Use actual Align
- // CamPos PixelX/PixelY averages normalized by image size; fallback = measured
- // relative positions. No schematic blend (it distorted order/spacing).
- const IMG_W=3840,IMG_H=2748;
- const measured={TARGET_0:[328,212],OBJECT_1:[1497,199],OBJECT_0:[2069,287],TARGET_1:[3557,309],
-  TARGET_2:[308,2385],OBJECT_3:[1539,2495],OBJECT_2:[2100,2564],TARGET_3:[3535,2485]};
+ // Schematic-but-correct-order layout: generous spacing, labels outside.
+ // Top: TARGET_0 OBJECT_1 OBJECT_0 TARGET_1 · Bottom: TARGET_2 OBJECT_3 OBJECT_2 TARGET_3
+ const schematic={TARGET_0:[.08,.20],OBJECT_1:[.37,.13],OBJECT_0:[.63,.13],TARGET_1:[.92,.20],
+  TARGET_2:[.08,.80],OBJECT_3:[.37,.87],OBJECT_2:[.63,.87],TARGET_3:[.92,.80]};
  const names=[...new Set([...Object.keys(pos),...uniq(filtered,"markpos")])];
- // Aspect-preserving plot area (3840/2748), room for labels top/bottom
- const padTop=34,padBot=34,padSide=16;
- const availW=Math.max(80,w-2*padSide),availH=Math.max(60,h-padTop-padBot);
- const plotW=Math.min(availW,availH*IMG_W/IMG_H),plotH=plotW*IMG_H/IMG_W;
- const ox=(w-plotW)/2,oy=padTop+(availH-plotH)/2;
- const X=v=>ox+plotW*Math.max(0,Math.min(1,v)), Y=v=>oy+plotH*Math.max(0,Math.min(1,v));
+ const padX=36,padTop=30,padBot=30;
+ const plotW=Math.max(120,w-2*padX),plotH=Math.max(80,h-padTop-padBot);
+ const X=v=>padX+plotW*v, Y=v=>padTop+plotH*v;
+ let extra=0;
  rectNodes=names.map(nm=>{
-  const cs=pos[nm],m=measured[shortMp(nm)];
-  let fx,fy;
-  if(cs&&cs.length){fx=avg(cs.map(c=>c.px))/IMG_W;fy=avg(cs.map(c=>c.py))/IMG_H;}
-  else if(m){fx=m[0]/IMG_W;fy=m[1]/IMG_H;}
-  else{fx=.5;fy=.5;}
+  const s=schematic[shortMp(nm)]||[.5,.5];
+  const fx=s[0],fy=s[1];
   const rs=filtered.filter(r=>r.markpos===nm),x=stats(rs);
   const outliers=rs.filter(r=>(r.devDL||0)>100).length;
   const sc=(pos[nm]||[]).map(c=>c.score).filter(v=>v>0);
   return {nm,x:X(fx),y:Y(fy),fx,fy,rs,st:x,outliers,score:sc.length?avg(sc):null};
- }).sort((a,b)=>a.fy-b.fy||a.fx-b.fx);
- // rectangle outline through corner nodes (TARGET_*) else bounds
- const corners=rectNodes.filter(n=>/TARGET/.test(n.nm));
- ctx.strokeStyle=cssVar("--line");ctx.lineWidth=1.5;
- ctx.beginPath();
- if(corners.length>=4){
-  const tl=corners.reduce((a,b)=>a.x+a.y<b.x+b.y?a:b),trr=corners.reduce((a,b)=>a.x-a.y>b.x-b.y?a:b);
-  const bl=corners.reduce((a,b)=>a.x-a.y<b.x-b.y?a:b),br=corners.reduce((a,b)=>a.x+a.y>b.x+b.y?a:b);
-  ctx.moveTo(tl.x,tl.y);ctx.lineTo(trr.x,trr.y);ctx.lineTo(br.x,br.y);ctx.lineTo(bl.x,bl.y);ctx.closePath();
- }else ctx.rect(ox,oy,plotW,plotH);
- ctx.stroke();
- ctx.strokeStyle=cssVar("--line");ctx.globalAlpha=.45;ctx.lineWidth=1;ctx.strokeRect(ox,oy,plotW,plotH);ctx.globalAlpha=1;
- // points: all DL/manual/fail + sampled Vision OK, cap ~3000
+ });
+ // rectangle outline through the 8 nodes in order
+ const order=["TARGET_0","OBJECT_1","OBJECT_0","TARGET_1","TARGET_3","OBJECT_2","OBJECT_3","TARGET_2"];
+ const byShort={};rectNodes.forEach(n=>byShort[shortMp(n.nm)]=n);
+ ctx.strokeStyle=cssVar("--line");ctx.lineWidth=1.5;ctx.beginPath();
+ let started=false;
+ for(const k of order){const n=byShort[k];if(!n)continue;
+  if(!started){ctx.moveTo(n.x,n.y);started=true}else ctx.lineTo(n.x,n.y)}
+ ctx.closePath();ctx.stroke();
+ // faint inner frame
+ ctx.globalAlpha=.35;ctx.lineWidth=1;
+ ctx.strokeRect(X(.08),Y(.13),plotW*.84,plotH*.74);ctx.globalAlpha=1;
+ // points: all DL/manual/fail + sampled Vision OK, cap ~4000, big clouds
  const hash=s=>{let v=2166136261;for(let i=0;i<s.length;i++){v^=s.charCodeAt(i);v=Math.imul(v,16777619)}return ((v>>>0)%10000)/10000};
- let budget=3000;
+ let budget=4000;
  const okTotal=rectNodes.reduce((s,n)=>s+n.st.ok,0);
  const okStep=Math.max(1,Math.ceil(okTotal/Math.max(1,budget-rectNodes.reduce((s,n)=>s+n.st.ng+n.st.manual,0))));
+ const spreadX=Math.max(34,plotW*0.12),spreadY=Math.max(24,plotH*0.19);
  for(const n of rectNodes){
   let okSeen=0;
-  // grey first, then blue/red on top: two passes
   for(const pass of [0,1])for(const r of n.rs){
    const isOk=r.outcome==="ok";
    if(pass===0&&!isOk)continue; if(pass===1&&isOk)continue;
@@ -967,37 +962,42 @@ function drawAlignRect(hgt){
    const a=hash(r.cell+r.dt.getTime())*Math.PI*2;
    const rad=Math.sqrt(hash(r.cell+"r"+r.dt.getTime()));
    let ox,oy;
-   if(r.hasDL){ // offset in deviation direction, capped
+   if(r.hasDL){
     const dx=r.dlx-r.markx,dy=r.dly-r.marky,d=Math.hypot(dx,dy)||1;
-    const m=Math.min(d*0.22,Math.max(14,plotW*0.075));ox=dx/d*m;oy=dy/d*m*0.72;
-   }else{const sp=Math.max(12,plotW*0.062);ox=Math.cos(a)*rad*sp;oy=Math.sin(a)*rad*sp*0.68}
-   const px=Math.max(4,Math.min(w-4,n.x+ox)),py=Math.max(4,Math.min(h-4,n.y+oy));
+    const m=Math.min(14+d*0.16,spreadX*1.15);ox=dx/d*m;oy=dy/d*m*0.7;
+   }else{ox=Math.cos(a)*rad*spreadX;oy=Math.sin(a)*rad*spreadY}
+   const px=Math.max(5,Math.min(w-5,n.x+ox)),py=Math.max(5,Math.min(h-5,n.y+oy));
    const outlier=(r.devDL||0)>100;
-   ctx.beginPath();ctx.arc(px,py,isOk?1.7:(outlier?3.4:2.7),0,7);
+   ctx.beginPath();ctx.arc(px,py,isOk?2.4:(outlier?4.2:3.6),0,7);
    ctx.fillStyle=isOk?"#9CA3AF":r.outcome==="rescued"?"#2563EB":"#DC2626";
-   ctx.globalAlpha=isOk?0.34:0.92;ctx.fill();ctx.globalAlpha=1;
-   if(outlier){ctx.beginPath();ctx.arc(px,py,5.2,0,7);ctx.strokeStyle="#DC2626";ctx.lineWidth=1.2;ctx.stroke()}
+   ctx.globalAlpha=isOk?0.42:0.95;ctx.fill();ctx.globalAlpha=1;
+   if(outlier){ctx.beginPath();ctx.arc(px,py,6.4,0,7);ctx.strokeStyle="#DC2626";ctx.lineWidth=1.3;ctx.stroke()}
   }
  }
- // nodes + labels
+ // nodes + single-line labels outside rectangle, no overlap
  const maxOut=Math.max(...rectNodes.map(n=>n.outliers),0);
  for(const n of rectNodes){
   const hot=maxOut>0&&n.outliers===maxOut;
   const sel=filters.markpos===n.nm;
-  ctx.beginPath();ctx.arc(n.x,n.y,hot?10:8,0,7);
+  ctx.beginPath();ctx.arc(n.x,n.y,hot?11:9,0,7);
   ctx.fillStyle=cssVar("--panel");ctx.fill();
   ctx.lineWidth=sel?3:2;ctx.strokeStyle=hot?"#DC2626":sel?"#2563EB":cssVar("--muted");
   if(hot)ctx.setLineDash([4,3]);ctx.stroke();ctx.setLineDash([]);
-  ctx.beginPath();ctx.arc(n.x,n.y,2.6,0,7);
+  ctx.beginPath();ctx.arc(n.x,n.y,3,0,7);
   ctx.fillStyle=n.st.ngRate>0.05?"#DC2626":n.st.ng?"#2563EB":"#9CA3AF";ctx.fill();
   const above=n.fy<0.5;
-  // stagger inner-edge OBJECT labels outward so neighbours don't collide
-  const inner=/OBJECT/.test(n.nm);
-  const lx=Math.max(38,Math.min(w-38,n.x+(inner?(n.fx<0.5?-16:16):0)));
-  ctx.textAlign="center";ctx.fillStyle=cssVar("--ink");ctx.font="700 10.5px sans-serif";
-  ctx.fillText(shortMp(n.nm),lx,above?n.y-15:n.y+22);
-  ctx.fillStyle=n.st.ngRate>0.05?"#DC2626":cssVar("--muted");ctx.font="600 10px sans-serif";
-  ctx.fillText(n.st.n?`NG ${pct(n.st.ngRate)}`:"—",lx,above?n.y-26:n.y+33);
+  const l1=shortMp(n.nm),l2=n.st.n?`NG ${pct(n.st.ngRate)}`:"—";
+  ctx.font="700 10px sans-serif";
+  const tw=Math.max(ctx.measureText(l1).width,ctx.measureText(l2).width);
+  const lx=Math.max(tw/2+6,Math.min(w-tw/2-6,n.x));
+  const ly=above?Math.max(24,n.y-26):Math.min(h-26,n.y+26);
+  ctx.fillStyle=cssVar("--panel");ctx.globalAlpha=.92;
+  rr(ctx,lx-tw/2-6,ly-12,tw+12,25,8);ctx.fill();ctx.globalAlpha=1;
+  ctx.strokeStyle=cssVar("--line");ctx.lineWidth=1;rr(ctx,lx-tw/2-6,ly-12,tw+12,25,8);ctx.stroke();
+  ctx.textAlign="center";ctx.fillStyle=cssVar("--ink");
+  ctx.fillText(l1,lx,ly-1);
+  ctx.font="600 9.5px sans-serif";ctx.fillStyle=n.st.ngRate>0.05?"#DC2626":cssVar("--muted");
+  ctx.fillText(l2,lx,ly+10);
  }
  const foot=$("#rectFoot");
  if(foot){const hot=rectNodes.find(n=>maxOut>0&&n.outliers===maxOut);
@@ -1006,11 +1006,10 @@ function drawAlignRect(hgt){
     `Vision 최약: ${shortMp(weak.nm)} NG ${pct(weak.st.ngRate)} · DL Success ${weak.st.ng?pct(weak.st.rescueRate):"—"}`):"")
    +(hot?tr(` · most outliers: ${shortMp(hot.nm)} (${fmt(hot.outliers)} Δ>100px)`,` · 이상치 최다: ${shortMp(hot.nm)} (${fmt(hot.outliers)} Δ>100px)`):"");
   foot.title=foot.textContent;}
- // hover tooltip + click filter
  const tip=$("#rectTip");
  const nodeAt=e=>{const b=cv.getBoundingClientRect();
   const mx=e.clientX-b.left,my=e.clientY-b.top;
-  return rectNodes.find(n=>Math.hypot(n.x-mx,n.y-my)<16)};
+  return rectNodes.find(n=>Math.hypot(n.x-mx,n.y-my)<18)};
  cv.onmousemove=e=>{const n=nodeAt(e);
   if(!n||!tip){if(tip)tip.style.display="none";cv.style.cursor="default";return}
   cv.style.cursor="pointer";tip.style.display="block";
@@ -1066,7 +1065,7 @@ function renderOverview(s){
  </div>`;
  const chartH=Math.max(120,Math.min(220,(el.clientHeight-360)/2));
  barLineChart($("#cTrend"),dkeys.map(k=>k.slice(8,10)+"/"+k.slice(5,7)),dStats.map(x=>x.n),
-  [{data:dStats.map(x=>x.ngRate),max:Math.max(...dStats.map(x=>x.ngRate),0.05)*1.3,color:"#DC2626",name:"Vision NG %",labelDy:30},
+  [{data:dStats.map(x=>x.ngRate),max:Math.max(...dStats.map(x=>x.ngRate),0.05)*1.3,color:"#DC2626",name:"Vision NG %",labelDy:-10},
    {data:dStats.map(x=>x.rescueRate),max:1.18,color:dlColor(s.rescueRate),name:"DL Success %",labelDy:16},
    {data:dStats.map(x=>x.finalOkRate),max:1.18,color:"#2563EB",name:"Final OK %",labelDy:-9}],cssVar("--bar"),-1,chartH);
  // scatter decomposition by MarkPos (DL rescued)
@@ -1074,13 +1073,13 @@ function renderOverview(s){
  const mpColor={};mpList.forEach((m,i)=>mpColor[m]=MP_COLORS[i%MP_COLORS.length]);
  const scatPts=filtered.filter(r=>r.outcome==="rescued"&&r.hasDL).slice(0,4000)
   .map(r=>[r.dlx-r.markx,r.dly-r.marky,mpColor[r.markpos]||"#2563EB",(r.devDL||0)>100]);
- scatterChart($("#cScatOv"),scatPts,Math.max(92,chartH-58));
+ scatterChart($("#cScatOv"),scatPts,Math.max(84,chartH-86));
  (()=>{const devs=filtered.filter(r=>r.outcome==="rescued"&&(r.devDL||0)>0).map(r=>r.devDL);
   const bk=[[0,10,"0–10"],[10,25,"10–25"],[25,50,"25–50"],[50,100,"50–100"],[100,1e9,">100"]];
   const counts=bk.map(([a,b])=>devs.filter(d=>d>=a&&d<b).length);
   const mx=Math.max(...counts,1);
   $("#devBuckets").innerHTML=bk.map(([a,b,lb],i)=>`<div class="devbucket${a>=100?" hot":""}"><span>Δ ${lb}px</span><span class="bar"><i style="width:${counts[i]/mx*100}%"></i></span><b>${fmt(counts[i])} · ${devs.length?pct(counts[i]/devs.length):"—"}</b></div>`).join("");})();
- drawAlignRect(Math.max(188,chartH+16));
+ drawAlignRect(Math.max(160,chartH+2));
  $("#scatLegend").innerHTML=mpList.slice(0,8).map(m=>`<span><i style="background:${mpColor[m]}"></i>${esc(shortMp(m))}</span>`).join("");
  // worst-deviation DL-rescued thumbnails
  const worstRescued=filtered.filter(r=>r.outcome==="rescued"&&(r.devDL||0)>0)
@@ -1107,14 +1106,18 @@ function renderOverview(s){
    const px=v=>v>=0&&v<=1?v*W:v, py=v=>v>=0&&v<=1?v*H:v;
    const mx=px(+img.dataset.mx),my=py(+img.dataset.my),dx=px(+img.dataset.dx),dy=py(+img.dataset.dy);
    const midX=(mx+dx)/2,midY=(my+dy)/2;
-   const cropW=Math.min(W,Math.max(Math.abs(dx-mx)*2.6,560));
+   const cropW=Math.min(W,Math.max(Math.abs(dx-mx)*1.7+150,340));
    const sc=tw/cropW,cropH=thh/sc;
    let left=-(midX-cropW/2)*sc, top=-(midY-cropH/2)*sc;
    left=Math.min(0,Math.max(tw-W*sc,left)); top=Math.min(0,Math.max(thh-H*sc,top));
    if(H*sc<thh)top=(thh-H*sc)/2;
-   img.style.cssText=`position:absolute;width:${W*sc}px;height:${H*sc}px;left:${left}px;top:${top}px;max-width:none;filter:brightness(1.3) contrast(1.06)`;
+   img.style.cssText=`position:absolute;width:${W*sc}px;height:${H*sc}px;left:${left}px;top:${top}px;max-width:none;filter:brightness(1.65) contrast(1.05)`;
+   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+   svg.setAttribute("style",`position:absolute;inset:0;width:${tw}px;height:${thh}px;z-index:1;pointer-events:none`);
+   svg.innerHTML=`<line x1="${mx*sc+left}" y1="${my*sc+top}" x2="${dx*sc+left}" y2="${dy*sc+top}" stroke="#fff" stroke-width="2" stroke-dasharray="5 4" opacity=".9"/>`;
+   th.appendChild(svg);
    const dot=(x,y,c)=>{const d=document.createElement("span");d.className="dot";
-    d.style.cssText=`left:${x*sc+left}px;top:${y*sc+top}px;background:${c};width:12px;height:12px;margin:-6px;z-index:2`;
+    d.style.cssText=`left:${x*sc+left}px;top:${y*sc+top}px;background:${c};width:16px;height:16px;margin:-8px;z-index:2;border:3px solid #fff`;
     th.appendChild(d)};
    dot(mx,my,"#DC2626");dot(dx,dy,"#2563EB")};
   if(img.complete&&img.naturalWidth)place();else img.onload=place});
