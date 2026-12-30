@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -28,12 +29,14 @@ namespace VisionDoctor
         private List<ImageMatch> _candidates = new List<ImageMatch>();
         private double _zoom = 1.0;
         private string _language = "vi";
-        private string _theme = "dark";
+        private string _theme = "light";
 
         public MainWindow()
         {
             InitializeComponent();
+            Palette.IsDark = false; // Concept C default: navy sidebar + light content
             UpdateToggleStyles();
+            UpdateNav();
             NoImageText.Text = S("EmptyHint");
             // Auto-load the root folder (default D:\Vision_Log) on startup.
             Loaded += delegate { LoadRootAsync(); };
@@ -231,6 +234,7 @@ namespace VisionDoctor
         {
             Summary sum = Statistics.Summarize(_filtered);
             List<DayStat> days = Statistics.ByDay(_filtered);
+            UpdateSummaryCard(sum);
             BuildKpis(sum, days);
             BuildOverview(sum, days);
             BuildAnalysis();
@@ -280,26 +284,27 @@ namespace VisionDoctor
             KpiGrid.Children.Clear();
             string verdict = sum.Total == 0
                 ? S("EmptyHint")
-                : sum.VisionNg.ToString("N0") + "/" + sum.Total.ToString("N0") +
-                  " · DL " + sum.RescueRate.ToString("0.0") + "% · Manual " +
+                : "DL " + sum.RescueRate.ToString("0.0") + "% · Manual " +
                   sum.ManualRate.ToString("0.0") + "%";
-            KpiGrid.Children.Add(KpiCard(S("KpiNg"), sum.NgRate.ToString("0.0") + "%", Palette.Magenta,
-                ngSpark, verdict, Palette.Muted));
-            KpiGrid.Children.Add(KpiCard(S("KpiTotal"), sum.Total.ToString("N0"), Palette.Text,
-                totSpark, DeltaText(firstHalf, secondHalf, s => s.Total, "0"),
+            // Color discipline: numerals ink, only Vision NG red; sparklines
+            // accent blue / red / grey. Delta green/red stays small text.
+            KpiGrid.Children.Add(KpiCard(S("KpiNg"), sum.NgRate.ToString("0.0"), "%", Palette.Magenta,
+                ngSpark, Palette.Magenta, verdict, Palette.Muted));
+            KpiGrid.Children.Add(KpiCard(S("KpiTotal"), sum.Total.ToString("N0"), "", Palette.Text,
+                totSpark, Palette.Accent, DeltaText(firstHalf, secondHalf, s => s.Total, "0"),
                 DeltaColor(firstHalf, secondHalf, s => s.Total, true)));
-            KpiGrid.Children.Add(KpiCard(S("KpiRescue"), sum.RescueRate.ToString("0.0") + "%", Palette.Cyan,
-                ngSpark, DeltaText(firstHalf, secondHalf, s => s.RescueRate, "0.0"),
+            KpiGrid.Children.Add(KpiCard(S("KpiRescue"), sum.RescueRate.ToString("0.0"), "%", Palette.Text,
+                ngSpark, Palette.Accent, DeltaText(firstHalf, secondHalf, s => s.RescueRate, "0.0"),
                 DeltaColor(firstHalf, secondHalf, s => s.RescueRate, true)));
-            KpiGrid.Children.Add(KpiCard(S("KpiManual"), sum.ManualRate.ToString("0.0") + "%", Palette.Amber,
-                manSpark, DeltaText(firstHalf, secondHalf, s => s.ManualRate, "0.0"),
+            KpiGrid.Children.Add(KpiCard(S("KpiManual"), sum.ManualRate.ToString("0.0"), "%", Palette.Text,
+                manSpark, Palette.Muted, DeltaText(firstHalf, secondHalf, s => s.ManualRate, "0.0"),
                 DeltaColor(firstHalf, secondHalf, s => s.ManualRate, false)));
-            KpiGrid.Children.Add(KpiCard(S("KpiFinalDl"), sum.FinalDlRate.ToString("0.0") + "%", Palette.Cyan,
-                totSpark, DeltaText(firstHalf, secondHalf, s => s.FinalDlRate, "0.0"),
+            KpiGrid.Children.Add(KpiCard(S("KpiFinalDl"), sum.FinalDlRate.ToString("0.0"), "%", Palette.Text,
+                totSpark, Palette.Accent, DeltaText(firstHalf, secondHalf, s => s.FinalDlRate, "0.0"),
                 DeltaColor(firstHalf, secondHalf, s => s.FinalDlRate, true)));
-            string dev = double.IsNaN(sum.MedianDeviation) ? "—" : sum.MedianDeviation.ToString("0.0") + " px";
-            KpiGrid.Children.Add(KpiCard(S("KpiDeviation"), dev, Palette.Lime, manSpark, "",
-                Palette.Muted));
+            string dev = double.IsNaN(sum.MedianDeviation) ? "—" : sum.MedianDeviation.ToString("0.0");
+            KpiGrid.Children.Add(KpiCard(S("KpiDeviation"), dev, " px", Palette.Text,
+                manSpark, Palette.Muted, "", Palette.Muted));
         }
 
         private string DeltaText(Summary first, Summary second,
@@ -318,11 +323,11 @@ namespace VisionDoctor
             double diff = pick(second) - pick(first);
             if (Math.Abs(diff) < 0.0001) return Palette.Muted;
             bool good = upIsGood ? diff > 0 : diff < 0;
-            return good ? Palette.Lime : Palette.Magenta;
+            return good ? Palette.C("#16A34A") : Palette.Magenta;
         }
 
-        private Border KpiCard(string label, string value, Color color, double[] spark,
-            string delta, Color deltaColor)
+        private Border KpiCard(string label, string value, string unit, Color color,
+            double[] spark, Color sparkColor, string delta, Color deltaColor)
         {
             var panel = new StackPanel();
             panel.Children.Add(new TextBlock
@@ -331,31 +336,64 @@ namespace VisionDoctor
                 Style = (Style)TryFindResource("HudLabel"),
                 TextWrapping = TextWrapping.Wrap
             });
-            panel.Children.Add(new TextBlock
+            var numeral = new TextBlock { Margin = new Thickness(0, 6, 0, 0) };
+            numeral.Inlines.Add(new Run(value)
             {
-                Text = value,
                 FontFamily = new FontFamily("Segoe UI, Malgun Gothic"),
-                FontSize = 30,
+                FontSize = 28,
                 FontWeight = FontWeights.SemiBold,
-                Foreground = Palette.B(color),
-                Margin = new Thickness(0, 6, 0, 0)
+                Foreground = Palette.B(color)
             });
+            if (unit.Length > 0 && value != "—")
+            {
+                numeral.Inlines.Add(new Run(unit)
+                {
+                    FontFamily = new FontFamily("Segoe UI, Malgun Gothic"),
+                    FontSize = 15,
+                    FontWeight = FontWeights.SemiBold,
+                    Foreground = Palette.B(Palette.Muted)
+                });
+            }
+            panel.Children.Add(numeral);
             if (delta.Length > 0)
             {
-                panel.Children.Add(new TextBlock
+                // Delta as a soft pill: grey text, tiny green/red arrow only.
+                var pillText = new TextBlock { FontSize = 11 };
+                string arrow = delta.Substring(0, 1);
+                string rest = delta.Substring(1);
+                pillText.Inlines.Add(new Run(arrow)
                 {
-                    Text = delta,
                     FontFamily = new FontFamily("Segoe UI, Malgun Gothic"),
-                    FontSize = 12,
-                    Foreground = Palette.B(deltaColor),
-                    TextWrapping = TextWrapping.Wrap,
-                    Margin = new Thickness(0, 4, 0, 0)
+                    FontWeight = FontWeights.SemiBold,
+                    Foreground = Palette.B(deltaColor)
+                });
+                pillText.Inlines.Add(new Run(rest)
+                {
+                    FontFamily = new FontFamily("Segoe UI, Malgun Gothic"),
+                    Foreground = Palette.B(Palette.Muted)
+                });
+                bool isDelta = arrow == "▲" || arrow == "▼" || arrow == "■";
+                panel.Children.Add(new Border
+                {
+                    Background = isDelta ? Palette.B(deltaColor, 26) : Brushes.Transparent,
+                    CornerRadius = new CornerRadius(999),
+                    Padding = isDelta ? new Thickness(8, 2, 8, 3) : new Thickness(0),
+                    HorizontalAlignment = HorizontalAlignment.Left,
+                    Margin = new Thickness(0, 6, 0, 0),
+                    Child = isDelta ? (UIElement)pillText : new TextBlock
+                    {
+                        Text = delta,
+                        FontFamily = new FontFamily("Segoe UI, Malgun Gothic"),
+                        FontSize = 12,
+                        Foreground = Palette.B(Palette.Muted),
+                        TextWrapping = TextWrapping.Wrap
+                    }
                 });
             }
             panel.Children.Add(new Sparkline
             {
                 Values = spark,
-                LineColor = color,
+                LineColor = sparkColor,
                 Height = 26,
                 Margin = new Thickness(0, 8, 0, 0)
             });
@@ -379,8 +417,8 @@ namespace VisionDoctor
                 Slice(S("FnTotal"), sum.Total, Palette.Steel),
                 Slice(S("FnNg"), sum.VisionNg, Palette.Magenta),
                 Slice(S("FnDlOk"), sum.DlRescued, Palette.Cyan),
-                Slice(S("FnManual"), sum.Manual, Palette.Amber),
-                Slice(S("FnFail"), sum.DlNoResult, Palette.Magenta)
+                Slice(S("FnManual"), sum.Manual, Palette.Muted),
+                Slice(S("FnFail"), sum.DlNoResult, Palette.Muted)
             };
             Funnel.InvalidateVisual();
 
@@ -399,20 +437,22 @@ namespace VisionDoctor
 
             OutcomeDonut.Slices = new List<DonutSlice>
             {
-                Slice(S("VisionOk"), sum.VisionOk, Palette.Lime),
-                Slice(S("DlRescued"), sum.DlRescued, Palette.Cyan),
-                Slice(S("Manual"), sum.Manual, Palette.Amber),
-                Slice(S("DlNoResult"), sum.DlNoResult, Palette.Magenta)
+                Slice(S("VisionOk"), sum.VisionOk, Palette.Steel),
+                Slice(S("DlRescued"), sum.DlRescued, Palette.Accent),
+                Slice(S("Manual"), sum.Manual, Palette.Magenta),
+                Slice(S("DlNoResult"), sum.DlNoResult, Palette.Muted)
             };
             OutcomeDonut.CenterText = sum.Total.ToString("N0");
+            OutcomeDonut.CenterLabel = S("RecordsCount");
             OutcomeDonut.InvalidateVisual();
 
             FinalDonut.Slices = new List<DonutSlice>
             {
                 Slice("Vision_Mark", sum.FinalVisionMark, Palette.Steel),
-                Slice("Deep_Learning", sum.FinalDeepLearning, Palette.Cyan)
+                Slice("Deep_Learning", sum.FinalDeepLearning, Palette.Accent)
             };
-            FinalDonut.CenterText = sum.FinalDlRate.ToString("0") + "% DL";
+            FinalDonut.CenterText = sum.FinalDlRate.ToString("0.0") + "%";
+            FinalDonut.CenterLabel = "Deep_Learning";
             FinalDonut.InvalidateVisual();
 
             FillBars(EqpBars, Statistics.GroupBy(_filtered, r => r.EqpId, 8, true));
@@ -474,7 +514,7 @@ namespace VisionDoctor
                 labels[i] = i % 2 == 0 ? (i * bucketWidth).ToString("0") : null;
             DevHistogram.Values = values;
             DevHistogram.Labels = labels;
-            DevHistogram.BarColor = Palette.Cyan;
+            DevHistogram.BarColor = Palette.Steel;
             DevHistogram.InvalidateVisual();
         }
 
@@ -507,7 +547,7 @@ namespace VisionDoctor
                     FontFamily = new FontFamily("Segoe UI, Malgun Gothic"),
                     FontWeight = FontWeights.SemiBold,
                     FontSize = 14,
-                    Foreground = Palette.B(counts[i] > 0 ? Palette.Amber : Palette.Lime),
+                    Foreground = Palette.B(counts[i] > 0 ? Palette.Magenta : Palette.Muted),
                     HorizontalAlignment = HorizontalAlignment.Right
                 };
                 DockPanel.SetDock(count, Dock.Right);
@@ -538,13 +578,27 @@ namespace VisionDoctor
                 var header = new DockPanel();
                 var figures = new TextBlock
                 {
-                    Text = string.Format("NG {0:0.0}% · {1} {2:0}% · Manual {3:0.0}% · {4:N0}",
-                        g.NgRate, S("RescueShort"), g.RescueRate, g.ManualRate, g.Total),
-                    FontFamily = new FontFamily("Segoe UI, Malgun Gothic"),
                     FontSize = 11.5,
-                    Foreground = Palette.B(Palette.Muted),
                     HorizontalAlignment = HorizontalAlignment.Right
                 };
+                figures.Inlines.Add(new Run("NG ")
+                {
+                    FontFamily = new FontFamily("Segoe UI, Malgun Gothic"),
+                    Foreground = Palette.B(Palette.Muted)
+                });
+                figures.Inlines.Add(new Run(g.NgRate.ToString("0.0") + "%")
+                {
+                    FontFamily = new FontFamily("Segoe UI, Malgun Gothic"),
+                    FontWeight = FontWeights.SemiBold,
+                    Foreground = Palette.B(g.NgRate > 20 ? Palette.Magenta : Palette.Text)
+                });
+                figures.Inlines.Add(new Run(string.Format(
+                    " · {0} {1:0}% · Manual {2:0.0}% · {3:N0}",
+                    S("RescueShort"), g.RescueRate, g.ManualRate, g.Total))
+                {
+                    FontFamily = new FontFamily("Segoe UI, Malgun Gothic"),
+                    Foreground = Palette.B(Palette.Muted)
+                });
                 DockPanel.SetDock(figures, Dock.Right);
                 header.Children.Add(figures);
                 header.Children.Add(new TextBlock
@@ -566,7 +620,7 @@ namespace VisionDoctor
                 track.Children.Add(trackBg);
                 var fill = new Border
                 {
-                    Background = Palette.B(Palette.Magenta),
+                    Background = Palette.B(Palette.Accent),
                     CornerRadius = new CornerRadius(4),
                     HorizontalAlignment = HorizontalAlignment.Stretch
                 };
@@ -634,8 +688,8 @@ namespace VisionDoctor
             CaseList.Items.Clear();
             foreach (MatchingRecord r in PriorityCases())
             {
-                Color color = r.Outcome == Outcome.Manual ? Palette.Amber
-                    : r.Outcome == Outcome.DlNoResult ? Palette.Magenta : Palette.Cyan;
+                Color color = r.Outcome == Outcome.Manual ? Palette.Magenta
+                    : r.Outcome == Outcome.DlNoResult ? Palette.Muted : Palette.Accent;
                 var panel = new StackPanel { Margin = new Thickness(2, 4, 2, 4) };
                 panel.Children.Add(new TextBlock
                 {
@@ -679,7 +733,7 @@ namespace VisionDoctor
         {
             _selected = record;
             ShowInspector(record);
-            if (switchTab) MainTabs.SelectedIndex = 2;
+            if (switchTab) { MainTabs.SelectedIndex = 2; UpdateNav(); }
         }
 
         private void ShowInspector(MatchingRecord r)
@@ -804,13 +858,13 @@ namespace VisionDoctor
             Point? manual = r.HasManual ? map(r.ManualX, r.ManualY) : (Point?)null;
 
             if (mark.HasValue && dl.HasValue)
-                AddConnector(mark.Value, dl.Value, Palette.Cyan, FormatDist(r.DeviationMarkDl));
+                AddConnector(mark.Value, dl.Value, Palette.Accent, FormatDist(r.DeviationMarkDl));
             if (mark.HasValue && manual.HasValue)
                 AddConnector(mark.Value, manual.Value, Palette.Amber, FormatDist(r.DeviationMarkManual));
 
             bool outside = false;
             if (mark.HasValue) outside |= AddCrosshair(mark.Value, Palette.Magenta, "VISION NG", imgW * scale, imgH * scale);
-            if (dl.HasValue) outside |= AddDiamond(dl.Value, Palette.Cyan, "DL / AI", imgW * scale, imgH * scale);
+            if (dl.HasValue) outside |= AddDiamond(dl.Value, Palette.Accent, "DL / AI", imgW * scale, imgH * scale);
             if (manual.HasValue) outside |= AddSquare(manual.Value, Palette.Amber, "MANUAL", imgW * scale, imgH * scale);
 
             if (outside)
@@ -981,6 +1035,42 @@ namespace VisionDoctor
                 : value;
         }
 
+        // ---------------- Sidebar navigation ----------------
+
+        private static readonly string[] TabTitleKeys =
+            { "TabOverview", "TabAnalysis", "TabInspector", "TabRecords" };
+
+        private void Nav_Click(object sender, RoutedEventArgs e)
+        {
+            int index = int.Parse((string)((Button)sender).Tag);
+            MainTabs.SelectedIndex = index;
+            UpdateNav();
+        }
+
+        /// <summary>Sync sidebar selection + page title with the current tab.</summary>
+        private void UpdateNav()
+        {
+            Style on = (Style)TryFindResource("NavButtonSelected");
+            Style off = (Style)TryFindResource("NavButton");
+            Button[] navs = { NavOverview, NavAnalysis, NavInspector, NavRecords };
+            for (int i = 0; i < navs.Length; i++)
+                navs[i].Style = i == MainTabs.SelectedIndex ? on : off;
+            PageTitle.Text = S(TabTitleKeys[MainTabs.SelectedIndex]);
+        }
+
+        private void UpdateSummaryCard(Summary sum)
+        {
+            if (sum.Total == 0)
+            {
+                SummaryNgText.Text = "—";
+                SummarySubText.Text = "";
+                return;
+            }
+            SummaryNgText.Text = sum.NgRate.ToString("0.0") + "%";
+            SummarySubText.Text = string.Format(S("SummarySub"),
+                sum.VisionNg.ToString("N0"), sum.RescueRate.ToString("0"));
+        }
+
         // ---------------- Language / theme ----------------
 
         private void Lang_Click(object sender, RoutedEventArgs e)
@@ -988,6 +1078,7 @@ namespace VisionDoctor
             _language = (string)((Button)sender).Tag;
             App.SetLanguage("Strings." + _language + ".xaml");
             UpdateToggleStyles();
+            UpdateNav();
             PopulateFilters();
             ApplyFilters();
             if (_selected == null) NoImageText.Text = S("EmptyHint");
@@ -997,7 +1088,7 @@ namespace VisionDoctor
         {
             _theme = (string)((Button)sender).Tag;
             Palette.IsDark = _theme == "dark";
-            App.SetTheme(Palette.IsDark ? "DarkNeon.xaml" : "Light.xaml"); // DarkNeon.xaml now holds the modern dark theme
+            App.SetTheme(Palette.IsDark ? "DarkNeon.xaml" : "Light.xaml"); // DarkNeon.xaml holds the Concept C dark theme (legacy filename)
             UpdateToggleStyles();
             ApplyFilters(); // redraw charts/KPIs with new palette
         }
@@ -1018,6 +1109,17 @@ namespace VisionDoctor
             base.OnRenderSizeChanged(sizeInfo);
             // Responsive KPI strip: 6 / 3 / 2 columns by window width.
             KpiGrid.Columns = ActualWidth >= 1400 ? 6 : (ActualWidth >= 1050 ? 3 : 2);
+            // Sidebar collapses to a 64px icon rail under ~1100px.
+            bool rail = ActualWidth < 1100;
+            SidebarColumn.Width = new GridLength(rail ? 64 : 224);
+            Visibility labelVis = rail ? Visibility.Collapsed : Visibility.Visible;
+            BrandText.Visibility = labelVis;
+            SidebarSection.Visibility = labelVis;
+            NavLabel0.Visibility = labelVis;
+            NavLabel1.Visibility = labelVis;
+            NavLabel2.Visibility = labelVis;
+            NavLabel3.Visibility = labelVis;
+            SummaryCard.Visibility = labelVis;
             // Charts redraw themselves on resize; inspector image refits.
             if (_selected != null && MainTabs.SelectedIndex == 2)
                 ShowInspector(_selected);

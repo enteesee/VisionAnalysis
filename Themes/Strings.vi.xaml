@@ -31,7 +31,7 @@
   <sys:String x:Key="S.KpiDeviation">Lệch Mark → DL (trung vị)</sys:String>
   <sys:String x:Key="S.VsFirstHalf">so với nửa đầu kỳ</sys:String>
   <sys:String x:Key="S.Trend">Xu hướng theo ngày</sys:String>
-  <sys:String x:Key="S.TrendNote">Cột: tổng · Đỏ: NG% · Vàng: Manual%</sys:String>
+  <sys:String x:Key="S.TrendNote">Cột: tổng · Đỏ: NG% · Xám nét đứt: Manual%</sys:String>
   <sys:String x:Key="S.Hourly">Theo giờ trong ngày</sys:String>
   <sys:String x:Key="S.Funnel">Phễu xử lý Mark</sys:String>
   <sys:String x:Key="S.OutcomeMix">Phân bố kết quả</sys:String>
@@ -53,7 +53,7 @@
   <sys:String x:Key="S.ByPpid">PPID phát sinh NG nhiều nhất</sys:String>
   <sys:String x:Key="S.Heatmap">Bản đồ nhiệt NG% — Thiết bị × Giờ</sys:String>
   <sys:String x:Key="S.Scatter">Độ lệch tọa độ Mark → DL / Manual</sys:String>
-  <sys:String x:Key="S.ScatterNote">Xanh dương: DL · Vàng: Manual · Vòng: 10/25/50 px</sys:String>
+  <sys:String x:Key="S.ScatterNote">Xanh dương: DL · Xám: Manual · Vòng: 10/25/50 px</sys:String>
   <sys:String x:Key="S.DevHist">Phân bố khoảng lệch Mark → DL</sys:String>
   <sys:String x:Key="S.DevStats">Thống kê lệch (pixel)</sys:String>
   <sys:String x:Key="S.Avg">Trung bình</sys:String>
@@ -96,4 +96,7 @@
   <sys:String x:Key="S.Light">Sáng</sys:String>
   <sys:String x:Key="S.RecordsCount">bản ghi</sys:String>
   <sys:String x:Key="S.RescueShort">cứu</sys:String>
+  <sys:String x:Key="S.NavSection">PHÂN TÍCH</sys:String>
+  <sys:String x:Key="S.SummaryNg">Vision NG</sys:String>
+  <sys:String x:Key="S.SummarySub">{0} gọi DL · cứu {1}%</sys:String>
 </ResourceDictionary>

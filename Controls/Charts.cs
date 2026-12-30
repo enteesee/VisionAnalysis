@@ -9,21 +9,24 @@ using VisionDoctor.Services;
 namespace VisionDoctor.Controls
 {
     /// <summary>
-    /// Shared modern palette; MainWindow flips IsDark on theme change.
-    /// Legacy property names kept: Cyan = DL blue, Magenta = Vision NG red,
-    /// Amber = Manual, Lime = OK green, Steel = neutral bars.
+    /// Near-monochrome palette: ink/greys, ONE blue accent #2563EB,
+    /// red only for Vision NG. No violet, amber or green fills anywhere.
+    /// Legacy property names kept: Cyan = accent blue (DL), Magenta = NG red,
+    /// Amber/Lime = neutral grey (legacy callers), Steel = light grey-blue bars.
+    /// MainWindow flips IsDark on theme change; default is Light.
     /// </summary>
     public static class Palette
     {
-        public static bool IsDark = true;
-        public static Color Cyan { get { return IsDark ? C("#53B1FD") : C("#1570CD"); } }
-        public static Color Magenta { get { return IsDark ? C("#F97066") : C("#D92D20"); } }
-        public static Color Amber { get { return IsDark ? C("#FDB022") : C("#DC6803"); } }
-        public static Color Lime { get { return IsDark ? C("#32D583") : C("#039855"); } }
-        public static Color Steel { get { return IsDark ? C("#2B4257") : C("#B9C6D6"); } }
-        public static Color Text { get { return IsDark ? C("#F2F4F7") : C("#101828"); } }
-        public static Color Muted { get { return IsDark ? C("#98A2B3") : C("#667085"); } }
-        public static Color Grid { get { return IsDark ? Color.FromArgb(15, 255, 255, 255) : Color.FromArgb(16, 16, 24, 40); } }
+        public static bool IsDark = false;
+        public static Color Accent { get { return IsDark ? C("#5B8DEF") : C("#2563EB"); } }
+        public static Color Cyan { get { return Accent; } }
+        public static Color Magenta { get { return IsDark ? C("#F87171") : C("#DC2626"); } }
+        public static Color Amber { get { return C("#8A8A96"); } }
+        public static Color Lime { get { return IsDark ? C("#8E8E9C") : C("#71717E"); } }
+        public static Color Steel { get { return IsDark ? C("#2E3444") : C("#D6DEEB"); } }
+        public static Color Text { get { return IsDark ? C("#F4F4F6") : C("#17171C"); } }
+        public static Color Muted { get { return IsDark ? C("#8E8E9C") : C("#71717E"); } }
+        public static Color Grid { get { return IsDark ? Color.FromArgb(18, 255, 255, 255) : Color.FromArgb(16, 23, 23, 28); } }
 
         public static Color C(string hex)
         {
@@ -93,8 +96,27 @@ namespace VisionDoctor.Controls
         public static void SmoothLine(DrawingContext dc, IList<Point> points, Color color,
             double thickness)
         {
+            SmoothLine(dc, points, color, thickness, false);
+        }
+
+        public static void SmoothLine(DrawingContext dc, IList<Point> points, Color color,
+            double thickness, bool dashed)
+        {
             if (points.Count < 2) return;
-            dc.DrawGeometry(null, Palette.P(color, thickness), SmoothPath(points));
+            Pen pen = Palette.P(color, thickness);
+            if (dashed)
+            {
+                // Pen from Palette.P is frozen; rebuild unfrozen for the dash.
+                pen = new Pen(Palette.B(color), thickness)
+                {
+                    StartLineCap = PenLineCap.Round,
+                    EndLineCap = PenLineCap.Round,
+                    LineJoin = PenLineJoin.Round,
+                    DashStyle = new DashStyle(new double[] { 1.2, 2.2 }, 0)
+                };
+                pen.Freeze();
+            }
+            dc.DrawGeometry(null, pen, SmoothPath(points));
         }
 
         /// <summary>Bar with rounded top corners, square bottom (sits on axis).</summary>
@@ -156,7 +178,7 @@ namespace VisionDoctor.Controls
         }
     }
 
-    /// <summary>Daily trend: rounded total bars + smooth NG% red / Manual% amber curves.</summary>
+    /// <summary>Daily trend: soft blue-grey rounded bars + NG% red curve + Manual% grey dashed curve.</summary>
     public class TrendChart : FrameworkElement
     {
         public List<DayStat> Data;
@@ -200,14 +222,14 @@ namespace VisionDoctor.Controls
                     new Rect(cx - barW / 2, top + plotH - barH, barW, barH), 5);
                 ngPoints.Add(new Point(cx, top + plotH - plotH * d.NgRate / maxRate));
                 manPoints.Add(new Point(cx, top + plotH - plotH * d.ManualRate / maxRate));
-                if (Data.Count <= 16 || i % 2 == 0)
+                if (i % 2 == 0 || i == Data.Count - 1)
                 {
-                    var label = Palette.TextOf(d.Date.ToString("MM-dd"), 9.5, Palette.Muted, false);
+                    var label = Palette.TextOf(d.Date.ToString("dd/MM"), 9.5, Palette.Muted, false);
                     dc.DrawText(label, new Point(cx - label.Width / 2, top + plotH + 6));
                 }
             }
             Draw.AreaUnder(dc, ngPoints, top + plotH, Palette.Magenta);
-            Draw.SmoothLine(dc, manPoints, Palette.Amber, 2.5);
+            Draw.SmoothLine(dc, manPoints, Palette.Muted, 2.2, true);
             Draw.SmoothLine(dc, ngPoints, Palette.Magenta, 2.5);
             foreach (Point p in ngPoints)
                 dc.DrawEllipse(Palette.B(Palette.Magenta), null, p, 3, 3);
@@ -215,7 +237,7 @@ namespace VisionDoctor.Controls
             DayStat last = Data[Data.Count - 1];
             var ngEnd = Palette.TextOf(NgLabel + " " + last.NgRate.ToString("0.0"), 10.5, Palette.Magenta, true);
             dc.DrawText(ngEnd, new Point(left + plotW + 6, ngPoints[ngPoints.Count - 1].Y - 7));
-            var manEnd = Palette.TextOf(ManualLabel + " " + last.ManualRate.ToString("0.0"), 10.5, Palette.Amber, true);
+            var manEnd = Palette.TextOf(ManualLabel + " " + last.ManualRate.ToString("0.0"), 10.5, Palette.Muted, true);
             dc.DrawText(manEnd, new Point(left + plotW + 6, manPoints[manPoints.Count - 1].Y - 7));
         }
     }
@@ -253,12 +275,12 @@ namespace VisionDoctor.Controls
                 double cx = left + step * i + step / 2;
                 double barH = plotH * Values[i] / max;
                 bool isPeak = HighlightPeak && i == peak;
-                Color c = isPeak ? Palette.Magenta : BarColor;
+                Color c = isPeak ? Palette.Accent : BarColor;
                 Draw.RoundedTopBar(dc, Palette.B(c),
                     new Rect(cx - barW / 2, top + plotH - barH, barW, Math.Max(1, barH)), 5);
                 if (isPeak)
                 {
-                    var v = Palette.TextOf(Values[i].ToString("0"), 10.5, Palette.Magenta, true);
+                    var v = Palette.TextOf(Values[i].ToString("0"), 10.5, Palette.Accent, true);
                     dc.DrawText(v, new Point(cx - v.Width / 2, top + plotH - barH - 16));
                 }
                 if (Labels != null && i < Labels.Length && Labels[i] != null)
@@ -281,6 +303,7 @@ namespace VisionDoctor.Controls
     {
         public List<DonutSlice> Slices;
         public string CenterText = "";
+        public string CenterLabel = "";
 
         protected override void OnRender(DrawingContext dc)
         {
@@ -303,8 +326,14 @@ namespace VisionDoctor.Controls
                     DrawArc(dc, center, ringRadius, ringThickness, angle, sweep, s.Color);
                 angle += sweep;
             }
-            var ct = Palette.TextOf(CenterText, 17, Palette.Text, true);
-            dc.DrawText(ct, new Point(center.X - ct.Width / 2, center.Y - ct.Height / 2));
+            var ct = Palette.TextOf(CenterText, 20, Palette.Text, true);
+            double centerY = CenterLabel.Length > 0 ? center.Y - ct.Height / 2 - 7 : center.Y - ct.Height / 2;
+            dc.DrawText(ct, new Point(center.X - ct.Width / 2, centerY));
+            if (CenterLabel.Length > 0)
+            {
+                var cl = Palette.TextOf(CenterLabel, 10.5, Palette.Muted, false);
+                dc.DrawText(cl, new Point(center.X - cl.Width / 2, centerY + ct.Height + 1));
+            }
 
             double lx = size + 26;
             double ly = Math.Max(8, h / 2 - Slices.Count * 13);
@@ -360,10 +389,11 @@ namespace VisionDoctor.Controls
             {
                 var label = Palette.TextOf(s.Label, 12.5, Palette.Text, false);
                 dc.DrawText(label, new Point(0, y));
-                string val = s.Value.ToString("N0") + "  ·  " +
-                    (100.0 * s.Value / max).ToString("0.0") + "%";
-                var vt = Palette.TextOf(val, 12.5, Palette.Text, true);
-                dc.DrawText(vt, new Point(w - vt.Width, y));
+                string pct = (100.0 * s.Value / max).ToString("0.0") + "%";
+                var pt = Palette.TextOf(pct, 11, Palette.Muted, false);
+                dc.DrawText(pt, new Point(w - pt.Width, y + 1.5));
+                var vt = Palette.TextOf(s.Value.ToString("N0"), 13, Palette.Text, true);
+                dc.DrawText(vt, new Point(w - pt.Width - vt.Width - 8, y));
                 double barY = y + 22;
                 double barH = 10;
                 // Pill track + pill fill (fully rounded ends).
@@ -381,7 +411,7 @@ namespace VisionDoctor.Controls
         }
     }
 
-    /// <summary>Deviation scatter: ΔX/ΔY Mark→DL (blue dots) and Mark→Manual (amber squares).</summary>
+    /// <summary>Deviation scatter: ΔX/ΔY Mark→DL (blue dots) and Mark→Manual (grey squares).</summary>
     public class ScatterChart : FrameworkElement
     {
         public List<Point> DlPoints = new List<Point>();
@@ -410,7 +440,7 @@ namespace VisionDoctor.Controls
             foreach (Point p in ManualPoints)
             {
                 var pt = new Point(center.X + Clamp(p.X) * scale, center.Y + Clamp(p.Y) * scale);
-                dc.DrawRoundedRectangle(Palette.B(Palette.Amber, 220), null,
+                dc.DrawRoundedRectangle(Palette.B(Palette.Muted, 220), null,
                     new Rect(pt.X - 2.6, pt.Y - 2.6, 5.2, 5.2), 1.6, 1.6);
             }
             dc.DrawEllipse(Palette.B(Palette.Magenta), null, center, 3, 3);

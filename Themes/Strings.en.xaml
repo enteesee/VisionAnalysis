@@ -31,7 +31,7 @@
   <sys:String x:Key="S.KpiDeviation">Mark → DL deviation (median)</sys:String>
   <sys:String x:Key="S.VsFirstHalf">vs first half</sys:String>
   <sys:String x:Key="S.Trend">Daily trend</sys:String>
-  <sys:String x:Key="S.TrendNote">Bars: total · Red: NG% · Amber: Manual%</sys:String>
+  <sys:String x:Key="S.TrendNote">Bars: total · Red: NG% · Grey dashed: Manual%</sys:String>
   <sys:String x:Key="S.Hourly">By hour of day</sys:String>
   <sys:String x:Key="S.Funnel">Mark handling funnel</sys:String>
   <sys:String x:Key="S.OutcomeMix">Outcome mix</sys:String>
@@ -53,7 +53,7 @@
   <sys:String x:Key="S.ByPpid">PPIDs with most NG</sys:String>
   <sys:String x:Key="S.Heatmap">NG% heatmap — Equipment × Hour</sys:String>
   <sys:String x:Key="S.Scatter">Deviation Mark → DL / Manual</sys:String>
-  <sys:String x:Key="S.ScatterNote">Blue: DL · Amber: Manual · Rings: 10/25/50 px</sys:String>
+  <sys:String x:Key="S.ScatterNote">Blue: DL · Grey: Manual · Rings: 10/25/50 px</sys:String>
   <sys:String x:Key="S.DevHist">Mark → DL deviation distribution</sys:String>
   <sys:String x:Key="S.DevStats">Deviation statistics (pixels)</sys:String>
   <sys:String x:Key="S.Avg">Average</sys:String>
@@ -96,4 +96,7 @@
   <sys:String x:Key="S.Light">Light</sys:String>
   <sys:String x:Key="S.RecordsCount">records</sys:String>
   <sys:String x:Key="S.RescueShort">rescue</sys:String>
+  <sys:String x:Key="S.NavSection">ANALYSIS</sys:String>
+  <sys:String x:Key="S.SummaryNg">Vision NG</sys:String>
+  <sys:String x:Key="S.SummarySub">{0} DL requests · rescue {1}%</sys:String>
 </ResourceDictionary>

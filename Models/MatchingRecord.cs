@@ -94,7 +94,7 @@ namespace VisionDoctor.Models
         }
 
         // Display helpers for the Records grid.
-        public string TimeText { get { return DateTime.ToString("yyyy-MM-dd HH:mm:ss"); } }
+        public string TimeText { get { return DateTime.ToString("dd/MM/yyyy HH:mm:ss"); } }
         public string MarkText { get { return string.Format("{0:0.#}, {1:0.#}", MarkX, MarkY); } }
         public string DlText { get { return HasDl ? string.Format("{0:0.#}, {1:0.#}", DlX, DlY) : "—"; } }
         public string ManualText { get { return HasManual ? string.Format("{0:0.#}, {1:0.#}", ManualX, ManualY) : "—"; } }

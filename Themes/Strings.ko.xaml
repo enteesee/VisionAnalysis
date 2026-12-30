@@ -31,7 +31,7 @@
   <sys:String x:Key="S.KpiDeviation">Mark → DL 편차 (중앙값)</sys:String>
   <sys:String x:Key="S.VsFirstHalf">기간 전반부 대비</sys:String>
   <sys:String x:Key="S.Trend">일별 추이</sys:String>
-  <sys:String x:Key="S.TrendNote">막대: 전체 · 빨강: NG% · 노랑: 수동%</sys:String>
+  <sys:String x:Key="S.TrendNote">막대: 전체 · 빨강: NG% · 회색 점선: 수동%</sys:String>
   <sys:String x:Key="S.Hourly">시간대별</sys:String>
   <sys:String x:Key="S.Funnel">마크 처리 퍼널</sys:String>
   <sys:String x:Key="S.OutcomeMix">결과 분포</sys:String>
@@ -53,7 +53,7 @@
   <sys:String x:Key="S.ByPpid">NG가 많은 PPID</sys:String>
   <sys:String x:Key="S.Heatmap">NG% 히트맵 — 설비 × 시간</sys:String>
   <sys:String x:Key="S.Scatter">좌표 편차 Mark → DL / 수동</sys:String>
-  <sys:String x:Key="S.ScatterNote">파랑: DL · 노랑: 수동 · 원: 10/25/50 px</sys:String>
+  <sys:String x:Key="S.ScatterNote">파랑: DL · 회색: 수동 · 원: 10/25/50 px</sys:String>
   <sys:String x:Key="S.DevHist">Mark → DL 편차 분포</sys:String>
   <sys:String x:Key="S.DevStats">편차 통계 (픽셀)</sys:String>
   <sys:String x:Key="S.Avg">평균</sys:String>
@@ -96,4 +96,7 @@
   <sys:String x:Key="S.Light">라이트</sys:String>
   <sys:String x:Key="S.RecordsCount">레코드</sys:String>
   <sys:String x:Key="S.RescueShort">복구</sys:String>
+  <sys:String x:Key="S.NavSection">분석</sys:String>
+  <sys:String x:Key="S.SummaryNg">Vision NG</sys:String>
+  <sys:String x:Key="S.SummarySub">DL 요청 {0} · 복구 {1}%</sys:String>
 </ResourceDictionary>

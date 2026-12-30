@@ -1,34 +1,37 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
-  <!-- Vision Doctor theme: Light (modern premium). Modern premium (Linear/Raycast/Stripe direction):
-       flat surfaces, hairline borders, rounded panels, Segoe UI, one blue accent,
-       muted semantic colors. No glow, no grid background, no HUD labels. -->
-  <SolidColorBrush x:Key="Brush.Bg" Color="#F9FAFB"/>
+  <!-- Vision Doctor theme: near-monochrome Concept C. Navy sidebar, ink/greys, ONE blue accent #2563EB, red only for Vision NG. No violet/amber/green fills. -->
+  <SolidColorBrush x:Key="Brush.Bg" Color="#F7F7F9"/>
   <SolidColorBrush x:Key="Brush.Panel" Color="#FFFFFF"/>
-  <SolidColorBrush x:Key="Brush.PanelAlt" Color="#F2F4F7"/>
-  <SolidColorBrush x:Key="Brush.Border" Color="#EAECF0"/>
-  <SolidColorBrush x:Key="Brush.Text" Color="#101828"/>
-  <SolidColorBrush x:Key="Brush.Secondary" Color="#344054"/>
-  <SolidColorBrush x:Key="Brush.Muted" Color="#667085"/>
-  <SolidColorBrush x:Key="Brush.Accent" Color="#175CD3"/>
-  <SolidColorBrush x:Key="Brush.AccentHover" Color="#1849A9"/>
+  <SolidColorBrush x:Key="Brush.PanelAlt" Color="#F0F0F4"/>
+  <SolidColorBrush x:Key="Brush.Border" Color="#E6E6EC"/>
+  <SolidColorBrush x:Key="Brush.Text" Color="#17171C"/>
+  <SolidColorBrush x:Key="Brush.Secondary" Color="#3F3F4A"/>
+  <SolidColorBrush x:Key="Brush.Muted" Color="#71717E"/>
+  <SolidColorBrush x:Key="Brush.Accent" Color="#2563EB"/>
+  <SolidColorBrush x:Key="Brush.AccentHover" Color="#1D4FD0"/>
   <!-- Semantic colors (legacy key names kept for compatibility):
        Cyan = DL/AI blue, Magenta = Vision NG red, Amber = Manual, Lime = OK green -->
-  <SolidColorBrush x:Key="Brush.Cyan" Color="#1570CD"/>
-  <SolidColorBrush x:Key="Brush.Magenta" Color="#D92D20"/>
-  <SolidColorBrush x:Key="Brush.Amber" Color="#DC6803"/>
-  <SolidColorBrush x:Key="Brush.Lime" Color="#039855"/>
-  <SolidColorBrush x:Key="Brush.Steel" Color="#B9C6D6"/>
+  <SolidColorBrush x:Key="Brush.Cyan" Color="#2563EB"/>
+  <SolidColorBrush x:Key="Brush.Magenta" Color="#DC2626"/>
+  <SolidColorBrush x:Key="Brush.Amber" Color="#8A8A96"/>
+  <SolidColorBrush x:Key="Brush.Lime" Color="#71717E"/>
+  <SolidColorBrush x:Key="Brush.Steel" Color="#D6DEEB"/>
   <SolidColorBrush x:Key="Brush.Input" Color="#FFFFFF"/>
-  <SolidColorBrush x:Key="Brush.InputBorder" Color="#D0D5DD"/>
-  <SolidColorBrush x:Key="Brush.Hover" Color="#F2F4F7"/>
-  <SolidColorBrush x:Key="Brush.Segmented" Color="#EAECF0"/>
+  <SolidColorBrush x:Key="Brush.InputBorder" Color="#DCDCE4"/>
+  <SolidColorBrush x:Key="Brush.Hover" Color="#F0F0F5"/>
+  <SolidColorBrush x:Key="Brush.Segmented" Color="#ECECF1"/>
   <SolidColorBrush x:Key="Brush.SegmentedSelected" Color="#FFFFFF"/>
-  <SolidColorBrush x:Key="Brush.Stage" Color="#101828"/>
+  <SolidColorBrush x:Key="Brush.Stage" Color="#17172E"/>
   <SolidColorBrush x:Key="Brush.Popup" Color="#FFFFFF"/>
   <!-- Flat background (legacy key; previously a blueprint grid) -->
-  <SolidColorBrush x:Key="Brush.GridBg" Color="#F9FAFB"/>
+  <SolidColorBrush x:Key="Brush.GridBg" Color="#F7F7F9"/>
+  <SolidColorBrush x:Key="Brush.Sidebar" Color="#17172E"/>
+  <SolidColorBrush x:Key="Brush.SidebarCard" Color="#23233E"/>
+  <SolidColorBrush x:Key="Brush.SidebarHover" Color="#1F1F38"/>
+  <SolidColorBrush x:Key="Brush.SidebarText" Color="#C9C9D6"/>
+  <SolidColorBrush x:Key="Brush.SidebarMuted" Color="#7E7E96"/>
   <FontFamily x:Key="Font.Body">Segoe UI, Malgun Gothic</FontFamily>
   <!-- Legacy key: numerals now use Segoe UI too (tabular figures), not Consolas -->
   <FontFamily x:Key="Font.Mono">Segoe UI, Malgun Gothic</FontFamily>
@@ -314,7 +317,7 @@
     <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
   </Style>
 
-  <!-- Segmented-control tabs -->
+  <!-- Tabs: headers hidden, sidebar navigation drives SelectedIndex -->
   <Style TargetType="TabControl">
     <Setter Property="Background" Value="Transparent"/>
     <Setter Property="BorderThickness" Value="0"/>
@@ -322,18 +325,7 @@
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="TabControl">
-          <Grid>
-            <Grid.RowDefinitions>
-              <RowDefinition Height="Auto"/>
-              <RowDefinition Height="*"/>
-            </Grid.RowDefinitions>
-            <Border Grid.Row="0" Background="{DynamicResource Brush.Segmented}"
-                    BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
-                    CornerRadius="11" Padding="4" HorizontalAlignment="Left">
-              <TabPanel IsItemsHost="True"/>
-            </Border>
-            <ContentPresenter Grid.Row="1" ContentSource="SelectedContent" Margin="0,12,0,0"/>
-          </Grid>
+          <ContentPresenter ContentSource="SelectedContent"/>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
@@ -449,5 +441,58 @@
         </ControlTemplate>
       </Setter.Value>
     </Setter>
+  </Style>
+
+  <!-- Sidebar navigation (Concept C) -->
+  <Style x:Key="SidebarSectionLabel" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Body}"/>
+    <Setter Property="FontSize" Value="11"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.SidebarMuted}"/>
+  </Style>
+  <Style x:Key="NavButton" TargetType="Button">
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Body}"/>
+    <Setter Property="FontSize" Value="13.5"/>
+    <Setter Property="Foreground" Value="{DynamicResource Brush.SidebarText}"/>
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Padding" Value="12,10"/>
+    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="9"
+                  Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.SidebarHover}"/>
+              <Setter Property="Foreground" Value="#FFFFFF"/>
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="Bd" Property="Opacity" Value="0.85"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <Style x:Key="NavButtonSelected" TargetType="Button" BasedOn="{StaticResource NavButton}">
+    <Setter Property="Background" Value="{DynamicResource Brush.SidebarCard}"/>
+    <Setter Property="Foreground" Value="#FFFFFF"/>
+    <Setter Property="FontWeight" Value="SemiBold"/>
+  </Style>
+
+  <!-- Right-aligned tabular numbers in tables -->
+  <Style x:Key="NumText" TargetType="TextBlock">
+    <Setter Property="TextAlignment" Value="Right"/>
+    <Setter Property="FontFamily" Value="{DynamicResource Font.Body}"/>
+  </Style>
+  <Style x:Key="NumHeader" TargetType="DataGridColumnHeader"
+         BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
+    <Setter Property="HorizontalContentAlignment" Value="Right"/>
   </Style>
 </ResourceDictionary>

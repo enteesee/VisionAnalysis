@@ -1,15 +1,19 @@
 # Vision Doctor
 
 Ứng dụng desktop WPF phân tích log Matching của hệ thống Machine Vision:
-Vision NG → Deep Learning cứu → Manual. Giao diện modern premium
-(kiểu Linear/Raycast/Stripe): nền phẳng, panel bo góc 16, font Segoe UI,
-một màu xanh accent, biểu đồ bo tròn/mượt. 3 ngôn ngữ VN/EN/KR,
-Dark/Light, chạy trên Windows 7 SP1 / Windows 11.
+Vision NG → Deep Learning cứu → Manual. Giao diện Concept C "sidebar navy
+analytics": thanh điều hướng trái xanh navy đậm, nội dung sáng (mặc định)
+hoặc tối, gần đơn sắc — một accent xanh dương #2563EB duy nhất, đỏ chỉ
+dành cho Vision NG, còn lại mực/xám/xanh xám nhạt, không tím/vàng/xanh lá; panel bo góc 16, font Segoe UI,
+biểu đồ bo tròn/mượt, icon vector vẽ tay (không phụ thuộc font icon,
+chạy tốt trên Windows 7). Sidebar tự thu thành rail icon 64px khi cửa sổ
+hẹp dưới ~1100px, đáy sidebar có thẻ tóm tắt Vision NG theo bộ lọc.
+3 ngôn ngữ VN/EN/KR, Dark/Light, chạy trên Windows 7 SP1 / Windows 11.
 
 - **Nền tảng:** WPF, .NET Framework **4.6.1**, project kiểu cũ (non-SDK)
 - **Không dùng NuGet** — chỉ thư viện BCL/WPF có sẵn, build offline được
 - Mở lên app **tự nạp `D:\Vision_Log`**; đổi thư mục bằng nút **Chọn thư mục…**
-  hoặc sửa đường dẫn rồi Enter / bấm nút tải lại (↻)
+  hoặc sửa đường dẫn rồi Enter / bấm nút tải lại (↻). Không có dữ liệu mẫu.
 
 ## Mở và build trong Visual Studio 2022
 
@@ -56,7 +60,7 @@ nhiều định dạng DateTime; EQPID/PCID lấy dự phòng từ tên file.
 
 Độ lệch Mark→DL / Mark→Manual / DL→Manual tính theo pixel (Euclidean).
 Trên ảnh Overlay: **đỏ** = Mark_X/Y (VISION NG), **xanh dương** = DL_X/Y (DL/AI),
-**vàng** = Manual_X/Y, kèm đường nối và khoảng cách. Tọa độ chuẩn hóa 0–1 cũng
+**xám** = Manual_X/Y, kèm đường nối và khoảng cách. Tọa độ chuẩn hóa 0–1 cũng
 được nhận diện; tọa độ nằm ngoài ảnh sẽ có cảnh báo.
 
 ## Tính năng
@@ -80,8 +84,8 @@ Services/LogLoader.cs        Quét thư mục + parser CSV
 Services/ImageMatcher.cs     Ghép ảnh theo DateTime/MarkPos/CellID
 Services/Statistics.cs       KPI, nhóm, heatmap, kiểm tra chất lượng
 Controls/Charts.cs           Trend/Bar/Donut/Funnel/Scatter/Heatmap/Sparkline (DrawingContext)
-Themes/DarkNeon.xaml         Theme tối modern (mặc định; tên file giữ từ bản cũ)
-Themes/Light.xaml            Theme sáng modern
+Themes/Light.xaml            Theme sáng Concept C (mặc định): sidebar navy + nội dung sáng
+Themes/DarkNeon.xaml         Theme tối Concept C (tên file giữ từ bản cũ)
 Themes/Strings.vi/en/ko.xaml Chuỗi 3 ngôn ngữ, đổi lúc chạy
 MainWindow.xaml(.cs)         Giao diện chính
 ```
