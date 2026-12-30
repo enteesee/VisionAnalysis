@@ -8,18 +8,22 @@ using VisionDoctor.Services;
 
 namespace VisionDoctor.Controls
 {
-    /// <summary>Shared neon palette; MainWindow flips IsDark on theme change.</summary>
-    public static class Neon
+    /// <summary>
+    /// Shared modern palette; MainWindow flips IsDark on theme change.
+    /// Legacy property names kept: Cyan = DL blue, Magenta = Vision NG red,
+    /// Amber = Manual, Lime = OK green, Steel = neutral bars.
+    /// </summary>
+    public static class Palette
     {
         public static bool IsDark = true;
-        public static Color Cyan { get { return IsDark ? C("#00E5FF") : C("#0090B3"); } }
-        public static Color Magenta { get { return IsDark ? C("#FF2E88") : C("#D6006D"); } }
-        public static Color Amber { get { return IsDark ? C("#FFC400") : C("#B97F16"); } }
-        public static Color Lime { get { return IsDark ? C("#8DFF3A") : C("#3E8E1F"); } }
-        public static Color Steel { get { return IsDark ? C("#3D5A73") : C("#9DB4C4"); } }
-        public static Color Text { get { return IsDark ? C("#D9F6FF") : C("#14222C"); } }
-        public static Color Muted { get { return IsDark ? C("#6E8CA3") : C("#5A7182"); } }
-        public static Color Grid { get { return IsDark ? Color.FromArgb(28, 0, 229, 255) : Color.FromArgb(30, 20, 60, 90); } }
+        public static Color Cyan { get { return IsDark ? C("#53B1FD") : C("#1570CD"); } }
+        public static Color Magenta { get { return IsDark ? C("#F97066") : C("#D92D20"); } }
+        public static Color Amber { get { return IsDark ? C("#FDB022") : C("#DC6803"); } }
+        public static Color Lime { get { return IsDark ? C("#32D583") : C("#039855"); } }
+        public static Color Steel { get { return IsDark ? C("#2B4257") : C("#B9C6D6"); } }
+        public static Color Text { get { return IsDark ? C("#F2F4F7") : C("#101828"); } }
+        public static Color Muted { get { return IsDark ? C("#98A2B3") : C("#667085"); } }
+        public static Color Grid { get { return IsDark ? Color.FromArgb(15, 255, 255, 255) : Color.FromArgb(16, 16, 24, 40); } }
 
         public static Color C(string hex)
         {
@@ -32,7 +36,12 @@ namespace VisionDoctor.Controls
         }
         public static Pen P(Color c, double thickness)
         {
-            var pen = new Pen(B(c), thickness);
+            var pen = new Pen(B(c), thickness)
+            {
+                StartLineCap = PenLineCap.Round,
+                EndLineCap = PenLineCap.Round,
+                LineJoin = PenLineJoin.Round
+            };
             pen.Freeze();
             return pen;
         }
@@ -40,8 +49,8 @@ namespace VisionDoctor.Controls
         {
             var ft = new FormattedText(s, CultureInfo.CurrentCulture,
                 FlowDirection.LeftToRight,
-                new Typeface(new FontFamily("Consolas"),
-                    FontStyles.Normal, bold ? FontWeights.Bold : FontWeights.Normal,
+                new Typeface(new FontFamily("Segoe UI, Malgun Gothic"),
+                    FontStyles.Normal, bold ? FontWeights.SemiBold : FontWeights.Normal,
                     FontStretches.Normal),
                 size, B(color));
             return ft;
@@ -50,18 +59,63 @@ namespace VisionDoctor.Controls
 
     internal static class Draw
     {
-        public static void GlowLine(DrawingContext dc, IList<Point> points, Color color)
+        /// <summary>Smooth curve through points (Catmull-Rom to Bezier), round joins/caps.</summary>
+        public static StreamGeometry SmoothPath(IList<Point> points)
         {
-            if (points.Count < 2) return;
             var geo = new StreamGeometry();
             using (StreamGeometryContext ctx = geo.Open())
             {
                 ctx.BeginFigure(points[0], false, false);
-                for (int i = 1; i < points.Count; i++) ctx.LineTo(points[i], true, false);
+                if (points.Count == 2)
+                {
+                    ctx.LineTo(points[1], true, false);
+                }
+                else
+                {
+                    for (int i = 0; i < points.Count - 1; i++)
+                    {
+                        Point p0 = points[Math.Max(0, i - 1)];
+                        Point p1 = points[i];
+                        Point p2 = points[i + 1];
+                        Point p3 = points[Math.Min(points.Count - 1, i + 2)];
+                        var c1 = new Point(p1.X + (p2.X - p0.X) / 6.0,
+                                           p1.Y + (p2.Y - p0.Y) / 6.0);
+                        var c2 = new Point(p2.X - (p3.X - p1.X) / 6.0,
+                                           p2.Y - (p3.Y - p1.Y) / 6.0);
+                        ctx.BezierTo(c1, c2, p2, true, false);
+                    }
+                }
             }
             geo.Freeze();
-            dc.DrawGeometry(null, Neon.P(Color.FromArgb(60, color.R, color.G, color.B), 5), geo);
-            dc.DrawGeometry(null, Neon.P(color, 2), geo);
+            return geo;
+        }
+
+        public static void SmoothLine(DrawingContext dc, IList<Point> points, Color color,
+            double thickness)
+        {
+            if (points.Count < 2) return;
+            dc.DrawGeometry(null, Palette.P(color, thickness), SmoothPath(points));
+        }
+
+        /// <summary>Bar with rounded top corners, square bottom (sits on axis).</summary>
+        public static void RoundedTopBar(DrawingContext dc, Brush brush, Rect rect, double radius)
+        {
+            if (rect.Height <= 0 || rect.Width <= 0) return;
+            double r = Math.Min(radius, Math.Min(rect.Width / 2, rect.Height));
+            var geo = new StreamGeometry();
+            using (StreamGeometryContext ctx = geo.Open())
+            {
+                ctx.BeginFigure(new Point(rect.Left, rect.Bottom), true, true);
+                ctx.LineTo(new Point(rect.Left, rect.Top + r), true, false);
+                ctx.ArcTo(new Point(rect.Left + r, rect.Top), new Size(r, r), 0,
+                    false, SweepDirection.Clockwise, true, false);
+                ctx.LineTo(new Point(rect.Right - r, rect.Top), true, false);
+                ctx.ArcTo(new Point(rect.Right, rect.Top + r), new Size(r, r), 0,
+                    false, SweepDirection.Clockwise, true, false);
+                ctx.LineTo(new Point(rect.Right, rect.Bottom), true, false);
+            }
+            geo.Freeze();
+            dc.DrawGeometry(brush, null, geo);
         }
 
         public static void AreaUnder(DrawingContext dc, IList<Point> points, double baseY, Color color)
@@ -71,18 +125,38 @@ namespace VisionDoctor.Controls
             using (StreamGeometryContext ctx = geo.Open())
             {
                 ctx.BeginFigure(new Point(points[0].X, baseY), true, true);
-                foreach (Point p in points) ctx.LineTo(p, true, false);
+                ctx.LineTo(points[0], true, false);
+                // Replay the smooth curve segments under the line.
+                if (points.Count == 2)
+                {
+                    ctx.LineTo(points[1], true, false);
+                }
+                else
+                {
+                    for (int i = 0; i < points.Count - 1; i++)
+                    {
+                        Point p0 = points[Math.Max(0, i - 1)];
+                        Point p1 = points[i];
+                        Point p2 = points[i + 1];
+                        Point p3 = points[Math.Min(points.Count - 1, i + 2)];
+                        var c1 = new Point(p1.X + (p2.X - p0.X) / 6.0,
+                                           p1.Y + (p2.Y - p0.Y) / 6.0);
+                        var c2 = new Point(p2.X - (p3.X - p1.X) / 6.0,
+                                           p2.Y - (p3.Y - p1.Y) / 6.0);
+                        ctx.BezierTo(c1, c2, p2, true, false);
+                    }
+                }
                 ctx.LineTo(new Point(points[points.Count - 1].X, baseY), true, false);
             }
             geo.Freeze();
             var brush = new LinearGradientBrush(
-                Color.FromArgb(70, color.R, color.G, color.B),
+                Color.FromArgb(38, color.R, color.G, color.B),
                 Color.FromArgb(0, color.R, color.G, color.B), 90);
             dc.DrawGeometry(brush, null, geo);
         }
     }
 
-    /// <summary>Daily trend: total bars + NG% magenta line + Manual% amber line.</summary>
+    /// <summary>Daily trend: rounded total bars + smooth NG% red / Manual% amber curves.</summary>
     public class TrendChart : FrameworkElement
     {
         public List<DayStat> Data;
@@ -108,8 +182,8 @@ namespace VisionDoctor.Controls
             for (int i = 0; i <= 4; i++)
             {
                 double y = top + plotH - plotH * i / 4;
-                dc.DrawLine(Neon.P(Neon.Grid, 1), new Point(left, y), new Point(left + plotW, y));
-                var label = Neon.TextOf((maxRate * i / 4).ToString("0") + "%", 10, Neon.Muted, false);
+                dc.DrawLine(Palette.P(Palette.Grid, 1), new Point(left, y), new Point(left + plotW, y));
+                var label = Palette.TextOf((maxRate * i / 4).ToString("0") + "%", 10, Palette.Muted, false);
                 dc.DrawText(label, new Point(left - label.Width - 6, y - label.Height / 2));
             }
 
@@ -122,26 +196,26 @@ namespace VisionDoctor.Controls
                 DayStat d = Data[i];
                 double cx = left + step * i + step / 2;
                 double barH = plotH * d.Total / maxTotal;
-                dc.DrawRectangle(Neon.B(Neon.Steel, 150), Neon.P(Neon.Steel, 1),
-                    new Rect(cx - barW / 2, top + plotH - barH, barW, barH));
+                Draw.RoundedTopBar(dc, Palette.B(Palette.Steel),
+                    new Rect(cx - barW / 2, top + plotH - barH, barW, barH), 5);
                 ngPoints.Add(new Point(cx, top + plotH - plotH * d.NgRate / maxRate));
                 manPoints.Add(new Point(cx, top + plotH - plotH * d.ManualRate / maxRate));
                 if (Data.Count <= 16 || i % 2 == 0)
                 {
-                    var label = Neon.TextOf(d.Date.ToString("MM-dd"), 9.5, Neon.Muted, false);
+                    var label = Palette.TextOf(d.Date.ToString("MM-dd"), 9.5, Palette.Muted, false);
                     dc.DrawText(label, new Point(cx - label.Width / 2, top + plotH + 6));
                 }
             }
-            Draw.AreaUnder(dc, ngPoints, top + plotH, Neon.Magenta);
-            Draw.GlowLine(dc, manPoints, Neon.Amber);
-            Draw.GlowLine(dc, ngPoints, Neon.Magenta);
+            Draw.AreaUnder(dc, ngPoints, top + plotH, Palette.Magenta);
+            Draw.SmoothLine(dc, manPoints, Palette.Amber, 2.5);
+            Draw.SmoothLine(dc, ngPoints, Palette.Magenta, 2.5);
             foreach (Point p in ngPoints)
-                dc.DrawEllipse(Neon.B(Neon.Magenta), null, p, 2.6, 2.6);
+                dc.DrawEllipse(Palette.B(Palette.Magenta), null, p, 3, 3);
 
             DayStat last = Data[Data.Count - 1];
-            var ngEnd = Neon.TextOf(NgLabel + " " + last.NgRate.ToString("0.0"), 10.5, Neon.Magenta, true);
+            var ngEnd = Palette.TextOf(NgLabel + " " + last.NgRate.ToString("0.0"), 10.5, Palette.Magenta, true);
             dc.DrawText(ngEnd, new Point(left + plotW + 6, ngPoints[ngPoints.Count - 1].Y - 7));
-            var manEnd = Neon.TextOf(ManualLabel + " " + last.ManualRate.ToString("0.0"), 10.5, Neon.Amber, true);
+            var manEnd = Palette.TextOf(ManualLabel + " " + last.ManualRate.ToString("0.0"), 10.5, Palette.Amber, true);
             dc.DrawText(manEnd, new Point(left + plotW + 6, manPoints[manPoints.Count - 1].Y - 7));
         }
     }
@@ -151,7 +225,7 @@ namespace VisionDoctor.Controls
     {
         public double[] Values;
         public string[] Labels;
-        public Color BarColor = Neon.Steel;
+        public Color BarColor = Palette.Steel;
         public bool HighlightPeak = true;
 
         protected override void OnRender(DrawingContext dc)
@@ -170,7 +244,7 @@ namespace VisionDoctor.Controls
             for (int i = 0; i <= 3; i++)
             {
                 double y = top + plotH - plotH * i / 3;
-                dc.DrawLine(Neon.P(Neon.Grid, 1), new Point(left, y), new Point(left + plotW, y));
+                dc.DrawLine(Palette.P(Palette.Grid, 1), new Point(left, y), new Point(left + plotW, y));
             }
             double step = plotW / Values.Length;
             double barW = Math.Max(3, step * 0.62);
@@ -179,17 +253,17 @@ namespace VisionDoctor.Controls
                 double cx = left + step * i + step / 2;
                 double barH = plotH * Values[i] / max;
                 bool isPeak = HighlightPeak && i == peak;
-                Color c = isPeak ? Neon.Magenta : BarColor;
-                dc.DrawRectangle(Neon.B(c, isPeak ? (byte)220 : (byte)150), Neon.P(c, 1),
-                    new Rect(cx - barW / 2, top + plotH - barH, barW, Math.Max(1, barH)));
+                Color c = isPeak ? Palette.Magenta : BarColor;
+                Draw.RoundedTopBar(dc, Palette.B(c),
+                    new Rect(cx - barW / 2, top + plotH - barH, barW, Math.Max(1, barH)), 5);
                 if (isPeak)
                 {
-                    var v = Neon.TextOf(Values[i].ToString("0"), 10.5, Neon.Magenta, true);
+                    var v = Palette.TextOf(Values[i].ToString("0"), 10.5, Palette.Magenta, true);
                     dc.DrawText(v, new Point(cx - v.Width / 2, top + plotH - barH - 16));
                 }
                 if (Labels != null && i < Labels.Length && Labels[i] != null)
                 {
-                    var label = Neon.TextOf(Labels[i], 9.5, Neon.Muted, false);
+                    var label = Palette.TextOf(Labels[i], 9.5, Palette.Muted, false);
                     dc.DrawText(label, new Point(cx - label.Width / 2, top + plotH + 5));
                 }
             }
@@ -219,52 +293,53 @@ namespace VisionDoctor.Controls
 
             double size = Math.Min(w * 0.52, h - 16);
             var center = new Point(size / 2 + 8, h / 2);
-            double radius = size / 2 - 6;
-            double inner = radius * 0.62;
+            double ringRadius = size / 2 - 16;
+            double ringThickness = Math.Max(14, size * 0.16);
             double angle = -90;
             foreach (DonutSlice s in Slices)
             {
                 double sweep = 360.0 * s.Value / total;
                 if (sweep > 0.4)
-                    DrawSlice(dc, center, radius, inner, angle + 1, sweep - 2, s.Color);
+                    DrawArc(dc, center, ringRadius, ringThickness, angle, sweep, s.Color);
                 angle += sweep;
             }
-            var ct = Neon.TextOf(CenterText, 15, Neon.Cyan, true);
+            var ct = Palette.TextOf(CenterText, 17, Palette.Text, true);
             dc.DrawText(ct, new Point(center.X - ct.Width / 2, center.Y - ct.Height / 2));
 
             double lx = size + 26;
             double ly = Math.Max(8, h / 2 - Slices.Count * 13);
             foreach (DonutSlice s in Slices)
             {
-                dc.DrawRectangle(Neon.B(s.Color), null, new Rect(lx, ly + 3, 9, 9));
+                dc.DrawRoundedRectangle(Palette.B(s.Color), null,
+                    new Rect(lx, ly + 3, 10, 10), 3, 3);
                 string text = s.Label + "  " + s.Value.ToString("0") +
                     " (" + (100.0 * s.Value / total).ToString("0.0") + "%)";
-                var ft = Neon.TextOf(text, 11, Neon.Text, false);
+                var ft = Palette.TextOf(text, 11, Palette.Text, false);
                 dc.DrawText(ft, new Point(lx + 16, ly));
                 ly += 26;
             }
         }
 
-        private static void DrawSlice(DrawingContext dc, Point center, double radius,
-            double inner, double startDeg, double sweepDeg, Color color)
+        /// <summary>Donut segment as a stroked arc with round caps and a small gap.</summary>
+        private static void DrawArc(DrawingContext dc, Point center, double radius,
+            double thickness, double startDeg, double sweepDeg, Color color)
         {
-            double a0 = startDeg * Math.PI / 180.0;
-            double a1 = (startDeg + sweepDeg) * Math.PI / 180.0;
+            // Shrink each segment a touch so round caps leave a clean gap.
+            double gapDeg = Math.Min(3.0, sweepDeg * 0.25);
+            double a0 = (startDeg + gapDeg / 2) * Math.PI / 180.0;
+            double a1 = (startDeg + sweepDeg - gapDeg / 2) * Math.PI / 180.0;
             var p0 = new Point(center.X + radius * Math.Cos(a0), center.Y + radius * Math.Sin(a0));
             var p1 = new Point(center.X + radius * Math.Cos(a1), center.Y + radius * Math.Sin(a1));
-            var p2 = new Point(center.X + inner * Math.Cos(a1), center.Y + inner * Math.Sin(a1));
-            var p3 = new Point(center.X + inner * Math.Cos(a0), center.Y + inner * Math.Sin(a0));
-            bool large = sweepDeg > 180;
+            bool large = (a1 - a0) > Math.PI;
             var geo = new StreamGeometry();
             using (StreamGeometryContext ctx = geo.Open())
             {
-                ctx.BeginFigure(p0, true, true);
-                ctx.ArcTo(p1, new Size(radius, radius), 0, large, SweepDirection.Clockwise, true, false);
-                ctx.LineTo(p2, true, false);
-                ctx.ArcTo(p3, new Size(inner, inner), 0, large, SweepDirection.Counterclockwise, true, false);
+                ctx.BeginFigure(p0, false, false);
+                ctx.ArcTo(p1, new Size(radius, radius), 0, large,
+                    SweepDirection.Clockwise, true, false);
             }
             geo.Freeze();
-            dc.DrawGeometry(Neon.B(color, 225), Neon.P(color, 1), geo);
+            dc.DrawGeometry(null, Palette.P(color, thickness), geo);
         }
     }
 
@@ -279,26 +354,34 @@ namespace VisionDoctor.Controls
             double w = ActualWidth, h = ActualHeight;
             if (w < 80 || h < 60 || Steps == null || Steps.Count == 0) return;
             double max = Steps[0].Value <= 0 ? 1 : Steps[0].Value;
-            double rowH = Math.Min(44, (h - 8) / Steps.Count);
+            double rowH = Math.Min(52, (h - 8) / Steps.Count);
             double y = 4;
             foreach (DonutSlice s in Steps)
             {
-                double barW = Math.Max(4, (w - 170) * s.Value / max);
-                var label = Neon.TextOf(s.Label, 11, Neon.Text, false);
-                dc.DrawText(label, new Point(0, y + 2));
-                double barY = y + 18;
-                dc.DrawRectangle(Neon.B(s.Color, 170), Neon.P(s.Color, 1),
-                    new Rect(0, barY, barW, 13));
-                string val = s.Value.ToString("0") + "  (" +
-                    (100.0 * s.Value / max).ToString("0.0") + "%)";
-                var vt = Neon.TextOf(val, 11, s.Color, true);
-                dc.DrawText(vt, new Point(barW + 8, barY - 1));
+                var label = Palette.TextOf(s.Label, 12.5, Palette.Text, false);
+                dc.DrawText(label, new Point(0, y));
+                string val = s.Value.ToString("N0") + "  ·  " +
+                    (100.0 * s.Value / max).ToString("0.0") + "%";
+                var vt = Palette.TextOf(val, 12.5, Palette.Text, true);
+                dc.DrawText(vt, new Point(w - vt.Width, y));
+                double barY = y + 22;
+                double barH = 10;
+                // Pill track + pill fill (fully rounded ends).
+                dc.DrawRoundedRectangle(Palette.B(Palette.Steel, 70), null,
+                    new Rect(0, barY, w, barH), barH / 2, barH / 2);
+                double fillW = w * s.Value / max;
+                if (fillW > 0)
+                {
+                    fillW = Math.Max(barH, fillW);
+                    dc.DrawRoundedRectangle(Palette.B(s.Color), null,
+                        new Rect(0, barY, fillW, barH), barH / 2, barH / 2);
+                }
                 y += rowH;
             }
         }
     }
 
-    /// <summary>Deviation scatter: ΔX/ΔY Mark→DL (cyan) and Mark→Manual (amber).</summary>
+    /// <summary>Deviation scatter: ΔX/ΔY Mark→DL (blue dots) and Mark→Manual (amber squares).</summary>
     public class ScatterChart : FrameworkElement
     {
         public List<Point> DlPoints = new List<Point>();
@@ -313,24 +396,24 @@ namespace VisionDoctor.Controls
             var center = new Point(w / 2, h / 2);
             foreach (double ring in new[] { 10.0, 25.0, 50.0 })
             {
-                dc.DrawEllipse(null, Neon.P(Neon.Grid, 1), center, ring * scale, ring * scale);
-                var t = Neon.TextOf(ring.ToString("0"), 9, Neon.Muted, false);
+                dc.DrawEllipse(null, Palette.P(Palette.Grid, 1), center, ring * scale, ring * scale);
+                var t = Palette.TextOf(ring.ToString("0"), 9, Palette.Muted, false);
                 dc.DrawText(t, new Point(center.X + ring * scale + 3, center.Y - 6));
             }
-            dc.DrawLine(Neon.P(Neon.Grid, 1), new Point(0, center.Y), new Point(w, center.Y));
-            dc.DrawLine(Neon.P(Neon.Grid, 1), new Point(center.X, 0), new Point(center.X, h));
+            dc.DrawLine(Palette.P(Palette.Grid, 1), new Point(0, center.Y), new Point(w, center.Y));
+            dc.DrawLine(Palette.P(Palette.Grid, 1), new Point(center.X, 0), new Point(center.X, h));
             foreach (Point p in DlPoints)
             {
                 var pt = new Point(center.X + Clamp(p.X) * scale, center.Y + Clamp(p.Y) * scale);
-                dc.DrawEllipse(Neon.B(Neon.Cyan, 170), null, pt, 2.2, 2.2);
+                dc.DrawEllipse(Palette.B(Palette.Cyan, 200), null, pt, 2.6, 2.6);
             }
             foreach (Point p in ManualPoints)
             {
                 var pt = new Point(center.X + Clamp(p.X) * scale, center.Y + Clamp(p.Y) * scale);
-                dc.DrawRectangle(Neon.B(Neon.Amber, 210), null,
-                    new Rect(pt.X - 2.4, pt.Y - 2.4, 4.8, 4.8));
+                dc.DrawRoundedRectangle(Palette.B(Palette.Amber, 220), null,
+                    new Rect(pt.X - 2.6, pt.Y - 2.6, 5.2, 5.2), 1.6, 1.6);
             }
-            dc.DrawEllipse(Neon.B(Neon.Magenta), null, center, 3, 3);
+            dc.DrawEllipse(Palette.B(Palette.Magenta), null, center, 3, 3);
         }
 
         private static double Clamp(double v)
@@ -355,13 +438,13 @@ namespace VisionDoctor.Controls
             double cellH = Math.Min(30, (h - top - 4) / Rows.Count);
             for (int hour = 0; hour < 24; hour += 2)
             {
-                var t = Neon.TextOf(hour.ToString("00"), 9.5, Neon.Muted, false);
+                var t = Palette.TextOf(hour.ToString("00"), 9.5, Palette.Muted, false);
                 dc.DrawText(t, new Point(labelW + hour * cellW + cellW / 2 - t.Width / 2, 2));
             }
             for (int r = 0; r < Rows.Count; r++)
             {
                 double y = top + r * cellH;
-                var name = Neon.TextOf(Rows[r], 10.5, Neon.Text, false);
+                var name = Palette.TextOf(Rows[r], 10.5, Palette.Text, false);
                 dc.DrawText(name, new Point(0, y + cellH / 2 - name.Height / 2));
                 for (int hour = 0; hour < 24; hour++)
                 {
@@ -370,17 +453,18 @@ namespace VisionDoctor.Controls
                         Math.Max(2, cellW - 2), Math.Max(2, cellH - 2));
                     if (pct < 0)
                     {
-                        dc.DrawRectangle(Neon.B(Neon.Steel, 36), null, rect);
+                        dc.DrawRoundedRectangle(Palette.B(Palette.Steel, 45), null, rect, 4, 4);
                     }
                     else
                     {
                         double intensity = Math.Min(1, pct / 40.0);
-                        Color c = Blend(Neon.Steel, Neon.Magenta, intensity);
-                        dc.DrawRectangle(Neon.B(c, (byte)(70 + 185 * intensity)), null, rect);
+                        Color c = Blend(Palette.Steel, Palette.Magenta, intensity);
+                        dc.DrawRoundedRectangle(
+                            Palette.B(c, (byte)(80 + 175 * intensity)), null, rect, 4, 4);
                         if (cellW >= 26 && pct >= 1)
                         {
-                            var t = Neon.TextOf(pct.ToString("0"), 9,
-                                intensity > 0.45 ? Colors.White : Neon.Text, false);
+                            var t = Palette.TextOf(pct.ToString("0"), 9,
+                                intensity > 0.45 ? Colors.White : Palette.Text, false);
                             dc.DrawText(t, new Point(rect.X + rect.Width / 2 - t.Width / 2,
                                 rect.Y + rect.Height / 2 - t.Height / 2));
                         }
@@ -402,7 +486,7 @@ namespace VisionDoctor.Controls
     public class Sparkline : FrameworkElement
     {
         public double[] Values;
-        public Color LineColor = Neon.Cyan;
+        public Color LineColor = Palette.Cyan;
 
         protected override void OnRender(DrawingContext dc)
         {
@@ -424,7 +508,7 @@ namespace VisionDoctor.Controls
                 points.Add(new Point(x, y));
             }
             Draw.AreaUnder(dc, points, h - 1, LineColor);
-            Draw.GlowLine(dc, points, LineColor);
+            Draw.SmoothLine(dc, points, LineColor, 2);
         }
     }
 }

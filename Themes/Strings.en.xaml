@@ -4,11 +4,10 @@
   <sys:String x:Key="S.AppTitle">VISION DOCTOR</sys:String>
   <sys:String x:Key="S.Subtitle">Matching analytics · Mark finder / Deep learning</sys:String>
   <sys:String x:Key="S.RootFolder">Root folder</sys:String>
-  <sys:String x:Key="S.Load">LOAD LOG</sys:String>
-  <sys:String x:Key="S.Demo">Demo data</sys:String>
+  <sys:String x:Key="S.Browse">Browse…</sys:String>
+  <sys:String x:Key="S.Refresh">Refresh</sys:String>
+  <sys:String x:Key="S.EmptyHint">No data yet. Check the root folder, then refresh.</sys:String>
   <sys:String x:Key="S.ExportCsv">Export CSV</sys:String>
-  <sys:String x:Key="S.DemoBadge">DEMO</sys:String>
-  <sys:String x:Key="S.RealBadge">REAL</sys:String>
   <sys:String x:Key="S.FromDate">From</sys:String>
   <sys:String x:Key="S.ToDate">To</sys:String>
   <sys:String x:Key="S.Equipment">Equipment</sys:String>
@@ -20,10 +19,10 @@
   <sys:String x:Key="S.Search">Search CellID / PPID</sys:String>
   <sys:String x:Key="S.All">All</sys:String>
   <sys:String x:Key="S.Reset">Reset</sys:String>
-  <sys:String x:Key="S.TabOverview">01 · Overview</sys:String>
-  <sys:String x:Key="S.TabAnalysis">02 · Analysis</sys:String>
-  <sys:String x:Key="S.TabInspector">03 · Overlay Inspector</sys:String>
-  <sys:String x:Key="S.TabRecords">04 · Records</sys:String>
+  <sys:String x:Key="S.TabOverview">Overview</sys:String>
+  <sys:String x:Key="S.TabAnalysis">Analysis</sys:String>
+  <sys:String x:Key="S.TabInspector">Overlay Inspector</sys:String>
+  <sys:String x:Key="S.TabRecords">Records</sys:String>
   <sys:String x:Key="S.KpiTotal">Total records</sys:String>
   <sys:String x:Key="S.KpiNg">Vision NG → DL request</sys:String>
   <sys:String x:Key="S.KpiRescue">DL rescue rate</sys:String>
@@ -32,7 +31,7 @@
   <sys:String x:Key="S.KpiDeviation">Mark → DL deviation (median)</sys:String>
   <sys:String x:Key="S.VsFirstHalf">vs first half</sys:String>
   <sys:String x:Key="S.Trend">Daily trend</sys:String>
-  <sys:String x:Key="S.TrendNote">Bars: total · Pink: NG% · Amber: Manual%</sys:String>
+  <sys:String x:Key="S.TrendNote">Bars: total · Red: NG% · Amber: Manual%</sys:String>
   <sys:String x:Key="S.Hourly">By hour of day</sys:String>
   <sys:String x:Key="S.Funnel">Mark handling funnel</sys:String>
   <sys:String x:Key="S.OutcomeMix">Outcome mix</sys:String>
@@ -54,7 +53,7 @@
   <sys:String x:Key="S.ByPpid">PPIDs with most NG</sys:String>
   <sys:String x:Key="S.Heatmap">NG% heatmap — Equipment × Hour</sys:String>
   <sys:String x:Key="S.Scatter">Deviation Mark → DL / Manual</sys:String>
-  <sys:String x:Key="S.ScatterNote">Cyan: DL · Amber: Manual · Rings: 10/25/50 px</sys:String>
+  <sys:String x:Key="S.ScatterNote">Blue: DL · Amber: Manual · Rings: 10/25/50 px</sys:String>
   <sys:String x:Key="S.DevHist">Mark → DL deviation distribution</sys:String>
   <sys:String x:Key="S.DevStats">Deviation statistics (pixels)</sys:String>
   <sys:String x:Key="S.Avg">Average</sys:String>
@@ -88,8 +87,6 @@
   <sys:String x:Key="S.CsvFiles">CSV files</sys:String>
   <sys:String x:Key="S.Images">images</sys:String>
   <sys:String x:Key="S.Rows">rows</sys:String>
-  <sys:String x:Key="S.DemoMode">Viewing demo data — press LOAD LOG for real logs</sys:String>
-  <sys:String x:Key="S.RealMode">Real data from the selected folder</sys:String>
   <sys:String x:Key="S.RootNotFound">Root folder not found. Check the D:\Vision_Log path.</sys:String>
   <sys:String x:Key="S.Loading">Loading…</sys:String>
   <sys:String x:Key="S.NoData">No data matches the current filters.</sys:String>

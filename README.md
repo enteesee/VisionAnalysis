@@ -1,12 +1,15 @@
 # Vision Doctor
 
 Ứng dụng desktop WPF phân tích log Matching của hệ thống Machine Vision:
-Vision NG → Deep Learning cứu → Manual. Giao diện neon cyberpunk HUD,
-3 ngôn ngữ VN/EN/KR, Dark/Light, chạy trên Windows 7 SP1 / Windows 11.
+Vision NG → Deep Learning cứu → Manual. Giao diện modern premium
+(kiểu Linear/Raycast/Stripe): nền phẳng, panel bo góc 16, font Segoe UI,
+một màu xanh accent, biểu đồ bo tròn/mượt. 3 ngôn ngữ VN/EN/KR,
+Dark/Light, chạy trên Windows 7 SP1 / Windows 11.
 
 - **Nền tảng:** WPF, .NET Framework **4.6.1**, project kiểu cũ (non-SDK)
 - **Không dùng NuGet** — chỉ thư viện BCL/WPF có sẵn, build offline được
-- Mở lên là có **dữ liệu mẫu 14 ngày** (badge `MẪU/DEMO`) để xem giao diện ngay
+- Mở lên app **tự nạp `D:\Vision_Log`**; đổi thư mục bằng nút **Chọn thư mục…**
+  hoặc sửa đường dẫn rồi Enter / bấm nút tải lại (↻)
 
 ## Mở và build trong Visual Studio 2022
 
@@ -18,7 +21,7 @@ Vision NG → Deep Learning cứu → Manual. Giao diện neon cyberpunk HUD,
 
 Máy chạy chỉ cần .NET Framework 4.6.1 trở lên (Win7 SP1 cài thêm, Win10/11 có sẵn bản mới hơn).
 
-## Dữ liệu thật
+## Dữ liệu
 
 Thư mục gốc mặc định `D:\Vision_Log` (sửa được trên thanh trên cùng), cấu trúc:
 
@@ -30,7 +33,9 @@ D:\Vision_Log
 ```
 
 - Cả thư mục ngày thường và thư mục `_Done` đều được gộp khi nạp, cho cả CSV và ảnh.
-- Bấm **NẠP LOG** để đọc dữ liệu thật (badge chuyển sang `THẬT/REAL`).
+- App tự nạp khi mở; nút **↻** tải lại sau khi đổi đường dẫn, Enter trong ô
+  đường dẫn cũng tải lại. Chưa có dữ liệu thì màn hình hiện trạng thái trống
+  kèm dòng hướng dẫn, không có số liệu giả.
 - Ảnh Overlay được ghép theo **DateTime + MarkPos + CellID** trong tên file,
   có điểm khớp và danh sách ứng viên để chọn lại nếu ghép sai.
 
@@ -50,20 +55,20 @@ nhiều định dạng DateTime; EQPID/PCID lấy dự phòng từ tên file.
 | DL không kết quả | Đã gọi DL nhưng `DL_X/Y` và `Manual_X/Y` đều `0,0` |
 
 Độ lệch Mark→DL / Mark→Manual / DL→Manual tính theo pixel (Euclidean).
-Trên ảnh Overlay: **hồng** = Mark_X/Y (VISION NG), **cyan** = DL_X/Y (DL/AI),
+Trên ảnh Overlay: **đỏ** = Mark_X/Y (VISION NG), **xanh dương** = DL_X/Y (DL/AI),
 **vàng** = Manual_X/Y, kèm đường nối và khoảng cách. Tọa độ chuẩn hóa 0–1 cũng
 được nhận diện; tọa độ nằm ngoài ảnh sẽ có cảnh báo.
 
 ## Tính năng
 
-- **01 Tổng quan:** 6 KPI + sparkline + delta so nửa đầu kỳ, xu hướng theo ngày,
+- **Tổng quan:** 6 KPI + sparkline + delta so nửa đầu kỳ, xu hướng theo ngày,
   phễu xử lý, biểu đồ giờ, donut kết quả / Final Mark Finder, NG theo thiết bị.
-- **02 Phân tích:** phân rã NG%/cứu%/Manual% theo EQPID, công đoạn, MarkPos,
+- **Phân tích:** phân rã NG%/cứu%/Manual% theo EQPID, công đoạn, MarkPos,
   phiên bản DL Model (kể cả `No Version`), top PPID; heatmap NG% thiết bị × giờ;
   scatter độ lệch ΔX/ΔY; histogram + thống kê lệch; 6 kiểm tra bất thường dữ liệu.
-- **03 Ảnh Overlay:** hàng đợi ưu tiên Manual → DL không kết quả → lệch lớn,
+- **Ảnh Overlay:** hàng đợi ưu tiên Manual → DL không kết quả → lệch lớn,
   soi ảnh + marker, vừa khung/phóng to 2×, chi tiết bản ghi.
-- **04 Bản ghi:** bảng sắp xếp được, double-click để soi ảnh, xuất CSV theo bộ lọc.
+- **Bản ghi:** bảng sắp xếp được, double-click để soi ảnh, xuất CSV theo bộ lọc.
 - Bộ lọc chung: khoảng ngày, EQPID, công đoạn, MarkPos, Final, kết quả,
   phiên bản model, tìm CellID/PPID.
 
@@ -74,10 +79,9 @@ Models/MatchingRecord.cs     Model + quy tắc phân loại
 Services/LogLoader.cs        Quét thư mục + parser CSV
 Services/ImageMatcher.cs     Ghép ảnh theo DateTime/MarkPos/CellID
 Services/Statistics.cs       KPI, nhóm, heatmap, kiểm tra chất lượng
-Services/DemoData.cs         Dữ liệu mẫu xác định (seed cố định)
 Controls/Charts.cs           Trend/Bar/Donut/Funnel/Scatter/Heatmap/Sparkline (DrawingContext)
-Themes/DarkNeon.xaml         Theme tối neon (mặc định)
-Themes/Light.xaml            Theme sáng daylight neon
+Themes/DarkNeon.xaml         Theme tối modern (mặc định; tên file giữ từ bản cũ)
+Themes/Light.xaml            Theme sáng modern
 Themes/Strings.vi/en/ko.xaml Chuỗi 3 ngôn ngữ, đổi lúc chạy
 MainWindow.xaml(.cs)         Giao diện chính
 ```

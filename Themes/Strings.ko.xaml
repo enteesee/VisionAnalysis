@@ -4,11 +4,10 @@
   <sys:String x:Key="S.AppTitle">VISION DOCTOR</sys:String>
   <sys:String x:Key="S.Subtitle">매칭 분석 · Mark finder / 딥러닝</sys:String>
   <sys:String x:Key="S.RootFolder">루트 폴더</sys:String>
-  <sys:String x:Key="S.Load">로그 불러오기</sys:String>
-  <sys:String x:Key="S.Demo">샘플 데이터</sys:String>
+  <sys:String x:Key="S.Browse">폴더 선택…</sys:String>
+  <sys:String x:Key="S.Refresh">새로고침</sys:String>
+  <sys:String x:Key="S.EmptyHint">아직 데이터가 없습니다. 루트 폴더를 확인한 후 새로고침하세요.</sys:String>
   <sys:String x:Key="S.ExportCsv">CSV 내보내기</sys:String>
-  <sys:String x:Key="S.DemoBadge">샘플</sys:String>
-  <sys:String x:Key="S.RealBadge">실제</sys:String>
   <sys:String x:Key="S.FromDate">시작일</sys:String>
   <sys:String x:Key="S.ToDate">종료일</sys:String>
   <sys:String x:Key="S.Equipment">설비</sys:String>
@@ -20,10 +19,10 @@
   <sys:String x:Key="S.Search">CellID / PPID 검색</sys:String>
   <sys:String x:Key="S.All">전체</sys:String>
   <sys:String x:Key="S.Reset">초기화</sys:String>
-  <sys:String x:Key="S.TabOverview">01 · 개요</sys:String>
-  <sys:String x:Key="S.TabAnalysis">02 · 분석</sys:String>
-  <sys:String x:Key="S.TabInspector">03 · 오버레이 검사</sys:String>
-  <sys:String x:Key="S.TabRecords">04 · 레코드</sys:String>
+  <sys:String x:Key="S.TabOverview">개요</sys:String>
+  <sys:String x:Key="S.TabAnalysis">분석</sys:String>
+  <sys:String x:Key="S.TabInspector">오버레이 검사</sys:String>
+  <sys:String x:Key="S.TabRecords">레코드</sys:String>
   <sys:String x:Key="S.KpiTotal">전체 레코드</sys:String>
   <sys:String x:Key="S.KpiNg">Vision NG → DL 요청</sys:String>
   <sys:String x:Key="S.KpiRescue">DL 복구 성공률</sys:String>
@@ -32,7 +31,7 @@
   <sys:String x:Key="S.KpiDeviation">Mark → DL 편차 (중앙값)</sys:String>
   <sys:String x:Key="S.VsFirstHalf">기간 전반부 대비</sys:String>
   <sys:String x:Key="S.Trend">일별 추이</sys:String>
-  <sys:String x:Key="S.TrendNote">막대: 전체 · 분홍: NG% · 노랑: 수동%</sys:String>
+  <sys:String x:Key="S.TrendNote">막대: 전체 · 빨강: NG% · 노랑: 수동%</sys:String>
   <sys:String x:Key="S.Hourly">시간대별</sys:String>
   <sys:String x:Key="S.Funnel">마크 처리 퍼널</sys:String>
   <sys:String x:Key="S.OutcomeMix">결과 분포</sys:String>
@@ -54,7 +53,7 @@
   <sys:String x:Key="S.ByPpid">NG가 많은 PPID</sys:String>
   <sys:String x:Key="S.Heatmap">NG% 히트맵 — 설비 × 시간</sys:String>
   <sys:String x:Key="S.Scatter">좌표 편차 Mark → DL / 수동</sys:String>
-  <sys:String x:Key="S.ScatterNote">시안: DL · 노랑: 수동 · 원: 10/25/50 px</sys:String>
+  <sys:String x:Key="S.ScatterNote">파랑: DL · 노랑: 수동 · 원: 10/25/50 px</sys:String>
   <sys:String x:Key="S.DevHist">Mark → DL 편차 분포</sys:String>
   <sys:String x:Key="S.DevStats">편차 통계 (픽셀)</sys:String>
   <sys:String x:Key="S.Avg">평균</sys:String>
@@ -88,8 +87,6 @@
   <sys:String x:Key="S.CsvFiles">CSV 파일</sys:String>
   <sys:String x:Key="S.Images">이미지</sys:String>
   <sys:String x:Key="S.Rows">행</sys:String>
-  <sys:String x:Key="S.DemoMode">샘플 데이터 보는 중 — 실제 로그는 불러오기를 누르세요</sys:String>
-  <sys:String x:Key="S.RealMode">선택한 폴더의 실제 데이터</sys:String>
   <sys:String x:Key="S.RootNotFound">루트 폴더를 찾을 수 없습니다. D:\Vision_Log 경로를 확인하세요.</sys:String>
   <sys:String x:Key="S.Loading">불러오는 중…</sys:String>
   <sys:String x:Key="S.NoData">현재 필터에 맞는 데이터가 없습니다.</sys:String>

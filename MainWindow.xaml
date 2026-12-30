@@ -5,7 +5,7 @@
         Title="Vision Doctor — Matching Analytics"
         Width="1600" Height="980" MinWidth="980" MinHeight="640"
         WindowStartupLocation="CenterScreen"
-        Background="{DynamicResource Brush.GridBg}"
+        Background="{DynamicResource Brush.Bg}"
         FontFamily="{DynamicResource Font.Body}">
   <Grid>
     <Grid.RowDefinitions>
@@ -17,8 +17,7 @@
     </Grid.RowDefinitions>
 
     <!-- ===== Top bar ===== -->
-    <Border Grid.Row="0" Background="{DynamicResource Brush.Panel}"
-            BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="16,10">
+    <Border Grid.Row="0" Background="Transparent" Padding="20,16,20,8">
       <Grid>
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="Auto"/>
@@ -26,90 +25,89 @@
           <ColumnDefinition Width="Auto"/>
         </Grid.ColumnDefinitions>
         <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-          <Border Width="38" Height="38" BorderBrush="{DynamicResource Brush.Magenta}" BorderThickness="2" Margin="0,0,12,0">
+          <Border Width="40" Height="40" Background="{DynamicResource Brush.Accent}"
+                  CornerRadius="10" Margin="0,0,12,0">
             <Grid>
-              <Line X1="19" Y1="4" X2="19" Y2="34" Stroke="{DynamicResource Brush.Cyan}" StrokeThickness="1"/>
-              <Line X1="4" Y1="19" X2="34" Y2="19" Stroke="{DynamicResource Brush.Cyan}" StrokeThickness="1"/>
-              <Ellipse Width="11" Height="11" Stroke="{DynamicResource Brush.Amber}" StrokeThickness="2"
+              <Line X1="20" Y1="7" X2="20" Y2="33" Stroke="#FFFFFF" StrokeThickness="1.6"/>
+              <Line X1="7" Y1="20" X2="33" Y2="20" Stroke="#FFFFFF" StrokeThickness="1.6"/>
+              <Ellipse Width="12" Height="12" Stroke="#FFFFFF" StrokeThickness="1.8"
                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Grid>
           </Border>
           <StackPanel VerticalAlignment="Center">
             <StackPanel Orientation="Horizontal">
-              <TextBlock Text="VISION " FontFamily="{DynamicResource Font.Mono}" FontSize="20"
-                         FontWeight="Bold" Foreground="{DynamicResource Brush.Text}"/>
-              <TextBlock Text="DOCTOR" FontFamily="{DynamicResource Font.Mono}" FontSize="20"
-                         FontWeight="Bold" Foreground="{DynamicResource Brush.Cyan}"/>
-              <Border x:Name="BadgeBorder" BorderBrush="{DynamicResource Brush.Amber}" BorderThickness="1"
-                      Padding="6,1" Margin="12,4,0,0" VerticalAlignment="Center">
-                <TextBlock x:Name="BadgeText" Text="{DynamicResource S.DemoBadge}"
-                           FontFamily="{DynamicResource Font.Mono}" FontSize="10"
-                           Foreground="{DynamicResource Brush.Amber}"/>
-              </Border>
+              <TextBlock Text="VISION DOCTOR" FontFamily="{DynamicResource Font.Body}" FontSize="19"
+                         FontWeight="SemiBold" Foreground="{DynamicResource Brush.Text}"/>
             </StackPanel>
-            <TextBlock Text="{DynamicResource S.Subtitle}" Style="{StaticResource HudLabel}" Margin="0,2,0,0"/>
+            <TextBlock Text="{DynamicResource S.Subtitle}" Style="{StaticResource MutedText}" Margin="0,2,0,0"/>
           </StackPanel>
         </StackPanel>
 
         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-          <TextBlock Text="{DynamicResource S.RootFolder}" Style="{StaticResource HudLabel}"
+          <TextBlock Text="{DynamicResource S.RootFolder}" Style="{StaticResource FieldLabel}"
                      VerticalAlignment="Center" Margin="0,0,8,0"/>
-          <TextBox x:Name="RootPathBox" Width="210" Text="D:\Vision_Log" VerticalAlignment="Center"/>
-          <Button x:Name="LoadButton" Content="{DynamicResource S.Load}" Style="{StaticResource PrimaryButton}"
-                  Margin="8,0,0,0" Click="LoadButton_Click"/>
-          <Button Content="{DynamicResource S.Demo}" Margin="6,0,0,0" Click="DemoButton_Click"/>
+          <TextBox x:Name="RootPathBox" Width="210" Text="D:\Vision_Log" VerticalAlignment="Center"
+                   KeyDown="RootPathBox_KeyDown"/>
+          <Button x:Name="BrowseButton" Content="{DynamicResource S.Browse}"
+                  Margin="8,0,0,0" Click="BrowseButton_Click"/>
+          <Button x:Name="RefreshButton" Content="&#x21BB;" Style="{StaticResource PrimaryButton}"
+                  FontSize="15" Padding="12,5" Margin="6,0,0,0" Click="RefreshButton_Click"
+                  ToolTip="{DynamicResource S.Refresh}"/>
           <Button Content="{DynamicResource S.ExportCsv}" Margin="6,0,0,0" Click="ExportButton_Click"/>
-          <StackPanel Orientation="Horizontal" Margin="16,0,0,0" VerticalAlignment="Center">
-            <Button x:Name="LangVi" Content="VN" Padding="9,5" Click="Lang_Click" Tag="vi"/>
-            <Button x:Name="LangEn" Content="EN" Padding="9,5" Margin="4,0,0,0" Click="Lang_Click" Tag="en"/>
-            <Button x:Name="LangKo" Content="KR" Padding="9,5" Margin="4,0,0,0" Click="Lang_Click" Tag="ko"/>
-          </StackPanel>
-          <StackPanel Orientation="Horizontal" Margin="10,0,0,0" VerticalAlignment="Center">
-            <Button x:Name="ThemeDark" Content="{DynamicResource S.Dark}" Padding="9,5" Click="Theme_Click" Tag="dark"/>
-            <Button x:Name="ThemeLight" Content="{DynamicResource S.Light}" Padding="9,5" Margin="4,0,0,0" Click="Theme_Click" Tag="light"/>
-          </StackPanel>
+          <Border Style="{StaticResource SegmentedContainer}" Margin="16,0,0,0" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal">
+              <Button x:Name="LangVi" Content="VN" Style="{StaticResource SegmentButton}" Click="Lang_Click" Tag="vi"/>
+              <Button x:Name="LangEn" Content="EN" Style="{StaticResource SegmentButton}" Click="Lang_Click" Tag="en"/>
+              <Button x:Name="LangKo" Content="KR" Style="{StaticResource SegmentButton}" Click="Lang_Click" Tag="ko"/>
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource SegmentedContainer}" Margin="10,0,0,0" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal">
+              <Button x:Name="ThemeDark" Content="{DynamicResource S.Dark}" Style="{StaticResource SegmentButton}" Click="Theme_Click" Tag="dark"/>
+              <Button x:Name="ThemeLight" Content="{DynamicResource S.Light}" Style="{StaticResource SegmentButton}" Click="Theme_Click" Tag="light"/>
+            </StackPanel>
+          </Border>
         </StackPanel>
       </Grid>
     </Border>
 
     <!-- ===== Filter bar ===== -->
-    <Border Grid.Row="1" Background="{DynamicResource Brush.PanelAlt}"
-            BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,0,1" Padding="16,8">
+    <Border Grid.Row="1" Background="Transparent" Padding="20,8,20,4">
       <WrapPanel Orientation="Horizontal">
-        <StackPanel Margin="0,0,10,4">
-          <TextBlock Text="{DynamicResource S.FromDate}" Style="{StaticResource HudLabel}"/>
+        <StackPanel Margin="0,0,12,6">
+          <TextBlock Text="{DynamicResource S.FromDate}" Style="{StaticResource FieldLabel}"/>
           <DatePicker x:Name="FromDate" Width="128" SelectedDateChanged="Filter_Changed"/>
         </StackPanel>
-        <StackPanel Margin="0,0,10,4">
-          <TextBlock Text="{DynamicResource S.ToDate}" Style="{StaticResource HudLabel}"/>
+        <StackPanel Margin="0,0,12,6">
+          <TextBlock Text="{DynamicResource S.ToDate}" Style="{StaticResource FieldLabel}"/>
           <DatePicker x:Name="ToDate" Width="128" SelectedDateChanged="Filter_Changed"/>
         </StackPanel>
-        <StackPanel Margin="0,0,10,4">
-          <TextBlock Text="{DynamicResource S.Equipment}" Style="{StaticResource HudLabel}"/>
+        <StackPanel Margin="0,0,12,6">
+          <TextBlock Text="{DynamicResource S.Equipment}" Style="{StaticResource FieldLabel}"/>
           <ComboBox x:Name="EqpFilter" Width="132" SelectionChanged="Filter_Changed"/>
         </StackPanel>
-        <StackPanel Margin="0,0,10,4">
-          <TextBlock Text="{DynamicResource S.Process}" Style="{StaticResource HudLabel}"/>
+        <StackPanel Margin="0,0,12,6">
+          <TextBlock Text="{DynamicResource S.Process}" Style="{StaticResource FieldLabel}"/>
           <ComboBox x:Name="ProcessFilter" Width="132" SelectionChanged="Filter_Changed"/>
         </StackPanel>
-        <StackPanel Margin="0,0,10,4">
-          <TextBlock Text="{DynamicResource S.MarkPos}" Style="{StaticResource HudLabel}"/>
+        <StackPanel Margin="0,0,12,6">
+          <TextBlock Text="{DynamicResource S.MarkPos}" Style="{StaticResource FieldLabel}"/>
           <ComboBox x:Name="MarkPosFilter" Width="112" SelectionChanged="Filter_Changed"/>
         </StackPanel>
-        <StackPanel Margin="0,0,10,4">
-          <TextBlock Text="{DynamicResource S.Final}" Style="{StaticResource HudLabel}"/>
+        <StackPanel Margin="0,0,12,6">
+          <TextBlock Text="{DynamicResource S.Final}" Style="{StaticResource FieldLabel}"/>
           <ComboBox x:Name="FinalFilter" Width="140" SelectionChanged="Filter_Changed"/>
         </StackPanel>
-        <StackPanel Margin="0,0,10,4">
-          <TextBlock Text="{DynamicResource S.Outcome}" Style="{StaticResource HudLabel}"/>
+        <StackPanel Margin="0,0,12,6">
+          <TextBlock Text="{DynamicResource S.Outcome}" Style="{StaticResource FieldLabel}"/>
           <ComboBox x:Name="OutcomeFilter" Width="140" SelectionChanged="Filter_Changed"/>
         </StackPanel>
-        <StackPanel Margin="0,0,10,4">
-          <TextBlock Text="{DynamicResource S.ModelVer}" Style="{StaticResource HudLabel}"/>
+        <StackPanel Margin="0,0,12,6">
+          <TextBlock Text="{DynamicResource S.ModelVer}" Style="{StaticResource FieldLabel}"/>
           <ComboBox x:Name="ModelFilter" Width="132" SelectionChanged="Filter_Changed"/>
         </StackPanel>
-        <StackPanel Margin="0,0,10,4">
-          <TextBlock Text="{DynamicResource S.Search}" Style="{StaticResource HudLabel}"/>
+        <StackPanel Margin="0,0,12,6">
+          <TextBlock Text="{DynamicResource S.Search}" Style="{StaticResource FieldLabel}"/>
           <TextBox x:Name="SearchBox" Width="170" TextChanged="SearchBox_TextChanged"/>
         </StackPanel>
         <Button Content="{DynamicResource S.Reset}" VerticalAlignment="Bottom" Margin="0,0,0,4"
@@ -118,11 +116,11 @@
     </Border>
 
     <!-- ===== Tabs ===== -->
-    <TabControl x:Name="MainTabs" Grid.Row="3" Margin="12,4,12,8">
+    <TabControl x:Name="MainTabs" Grid.Row="3" Margin="20,8,20,16">
       <!-- Overview -->
       <TabItem Header="{DynamicResource S.TabOverview}">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
-          <StackPanel Margin="2,8,2,4">
+          <StackPanel Margin="0,0,0,4">
             <UniformGrid x:Name="KpiGrid" Columns="6" Margin="0,0,0,12"/>
             <Grid Margin="0,0,0,12">
               <Grid.ColumnDefinitions>
@@ -187,7 +185,7 @@
       <!-- Analysis -->
       <TabItem Header="{DynamicResource S.TabAnalysis}">
         <ScrollViewer VerticalScrollBarVisibility="Auto">
-          <StackPanel Margin="2,8,2,4">
+          <StackPanel Margin="0,0,0,4">
             <UniformGrid Columns="3" Margin="0,0,0,12">
               <Border Style="{StaticResource PanelBorder}" Margin="0,0,12,0">
                 <StackPanel>
@@ -265,7 +263,7 @@
 
       <!-- Inspector -->
       <TabItem Header="{DynamicResource S.TabInspector}">
-        <Grid Margin="2,8,2,4">
+        <Grid Margin="0,0,0,4">
           <Grid.ColumnDefinitions>
             <ColumnDefinition Width="330"/>
             <ColumnDefinition Width="12"/>
@@ -293,7 +291,7 @@
                 </StackPanel>
               </DockPanel>
               <TextBlock x:Name="ImageInfoText" DockPanel.Dock="Bottom" Style="{StaticResource MutedText}" Margin="0,8,0,0"/>
-              <Border Background="#04060A" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+              <Border Background="{DynamicResource Brush.Stage}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="16">
                 <ScrollViewer x:Name="ImageScroll" HorizontalScrollBarVisibility="Auto"
                               VerticalScrollBarVisibility="Auto">
                   <Grid x:Name="ImageStage" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -325,7 +323,7 @@
 
       <!-- Records -->
       <TabItem Header="{DynamicResource S.TabRecords}">
-        <DockPanel Margin="2,8,2,4">
+        <DockPanel Margin="0,0,0,4">
           <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
             <TextBlock Text="{DynamicResource S.Records}" Style="{StaticResource PanelTitle}"/>
             <TextBlock x:Name="RecordsCountText" Style="{StaticResource MutedText}" HorizontalAlignment="Right"/>
@@ -359,11 +357,11 @@
     </TabControl>
 
     <!-- ===== Status / footer ===== -->
-    <Border Grid.Row="4" Background="{DynamicResource Brush.Panel}"
-            BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="16,7">
+    <Border Grid.Row="4" Background="Transparent"
+            BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="20,8">
       <DockPanel>
-        <TextBlock x:Name="StatusText" FontFamily="{DynamicResource Font.Mono}" FontSize="11.5"
-                   Foreground="{DynamicResource Brush.Cyan}" VerticalAlignment="Center"/>
+        <TextBlock x:Name="StatusText" FontFamily="{DynamicResource Font.Body}" FontSize="12"
+                   Foreground="{DynamicResource Brush.Secondary}" VerticalAlignment="Center"/>
         <TextBlock Text="{DynamicResource S.Footer}" Style="{StaticResource MutedText}"
                    HorizontalAlignment="Right" VerticalAlignment="Center" Margin="24,0,0,0"/>
       </DockPanel>

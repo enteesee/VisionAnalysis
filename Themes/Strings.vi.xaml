@@ -4,11 +4,10 @@
   <sys:String x:Key="S.AppTitle">VISION DOCTOR</sys:String>
   <sys:String x:Key="S.Subtitle">Phân tích Matching · Mark finder / Deep learning</sys:String>
   <sys:String x:Key="S.RootFolder">Thư mục gốc</sys:String>
-  <sys:String x:Key="S.Load">NẠP LOG</sys:String>
-  <sys:String x:Key="S.Demo">Dữ liệu mẫu</sys:String>
+  <sys:String x:Key="S.Browse">Chọn thư mục…</sys:String>
+  <sys:String x:Key="S.Refresh">Tải lại</sys:String>
+  <sys:String x:Key="S.EmptyHint">Chưa có dữ liệu. Kiểm tra thư mục gốc rồi bấm tải lại.</sys:String>
   <sys:String x:Key="S.ExportCsv">Xuất CSV</sys:String>
-  <sys:String x:Key="S.DemoBadge">MẪU</sys:String>
-  <sys:String x:Key="S.RealBadge">THẬT</sys:String>
   <sys:String x:Key="S.FromDate">Từ ngày</sys:String>
   <sys:String x:Key="S.ToDate">Đến ngày</sys:String>
   <sys:String x:Key="S.Equipment">Thiết bị</sys:String>
@@ -20,10 +19,10 @@
   <sys:String x:Key="S.Search">Tìm CellID / PPID</sys:String>
   <sys:String x:Key="S.All">Tất cả</sys:String>
   <sys:String x:Key="S.Reset">Đặt lại</sys:String>
-  <sys:String x:Key="S.TabOverview">01 · Tổng quan</sys:String>
-  <sys:String x:Key="S.TabAnalysis">02 · Phân tích</sys:String>
-  <sys:String x:Key="S.TabInspector">03 · Ảnh Overlay</sys:String>
-  <sys:String x:Key="S.TabRecords">04 · Bản ghi</sys:String>
+  <sys:String x:Key="S.TabOverview">Tổng quan</sys:String>
+  <sys:String x:Key="S.TabAnalysis">Phân tích</sys:String>
+  <sys:String x:Key="S.TabInspector">Ảnh Overlay</sys:String>
+  <sys:String x:Key="S.TabRecords">Bản ghi</sys:String>
   <sys:String x:Key="S.KpiTotal">Tổng bản ghi</sys:String>
   <sys:String x:Key="S.KpiNg">Vision NG → gọi DL</sys:String>
   <sys:String x:Key="S.KpiRescue">DL cứu thành công</sys:String>
@@ -32,7 +31,7 @@
   <sys:String x:Key="S.KpiDeviation">Lệch Mark → DL (trung vị)</sys:String>
   <sys:String x:Key="S.VsFirstHalf">so với nửa đầu kỳ</sys:String>
   <sys:String x:Key="S.Trend">Xu hướng theo ngày</sys:String>
-  <sys:String x:Key="S.TrendNote">Cột: tổng · Hồng: NG% · Vàng: Manual%</sys:String>
+  <sys:String x:Key="S.TrendNote">Cột: tổng · Đỏ: NG% · Vàng: Manual%</sys:String>
   <sys:String x:Key="S.Hourly">Theo giờ trong ngày</sys:String>
   <sys:String x:Key="S.Funnel">Phễu xử lý Mark</sys:String>
   <sys:String x:Key="S.OutcomeMix">Phân bố kết quả</sys:String>
@@ -54,7 +53,7 @@
   <sys:String x:Key="S.ByPpid">PPID phát sinh NG nhiều nhất</sys:String>
   <sys:String x:Key="S.Heatmap">Bản đồ nhiệt NG% — Thiết bị × Giờ</sys:String>
   <sys:String x:Key="S.Scatter">Độ lệch tọa độ Mark → DL / Manual</sys:String>
-  <sys:String x:Key="S.ScatterNote">Cyan: DL · Vàng: Manual · Vòng: 10/25/50 px</sys:String>
+  <sys:String x:Key="S.ScatterNote">Xanh dương: DL · Vàng: Manual · Vòng: 10/25/50 px</sys:String>
   <sys:String x:Key="S.DevHist">Phân bố khoảng lệch Mark → DL</sys:String>
   <sys:String x:Key="S.DevStats">Thống kê lệch (pixel)</sys:String>
   <sys:String x:Key="S.Avg">Trung bình</sys:String>
@@ -88,8 +87,6 @@
   <sys:String x:Key="S.CsvFiles">file CSV</sys:String>
   <sys:String x:Key="S.Images">ảnh</sys:String>
   <sys:String x:Key="S.Rows">dòng</sys:String>
-  <sys:String x:Key="S.DemoMode">Đang xem dữ liệu mẫu — bấm NẠP LOG để nạp log thật</sys:String>
-  <sys:String x:Key="S.RealMode">Dữ liệu thật từ thư mục đã chọn</sys:String>
   <sys:String x:Key="S.RootNotFound">Không tìm thấy thư mục gốc. Kiểm tra đường dẫn D:\Vision_Log.</sys:String>
   <sys:String x:Key="S.Loading">Đang nạp…</sys:String>
   <sys:String x:Key="S.NoData">Chưa có dữ liệu khớp bộ lọc.</sys:String>

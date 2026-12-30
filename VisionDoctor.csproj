@@ -44,6 +44,7 @@
     <Reference Include="PresentationCore" />
     <Reference Include="PresentationFramework" />
     <Reference Include="System.Xaml" />
+    <Reference Include="System.Windows.Forms" />
   </ItemGroup>
   <ItemGroup>
     <ApplicationDefinition Include="App.xaml">
@@ -68,7 +69,6 @@
     <Compile Include="Services\LogLoader.cs" />
     <Compile Include="Services\ImageMatcher.cs" />
     <Compile Include="Services\Statistics.cs" />
-    <Compile Include="Services\DemoData.cs" />
     <Compile Include="Controls\Charts.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
