@@ -1,0 +1,1013 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Shapes;
+using Microsoft.Win32;
+using VisionDoctor.Controls;
+using VisionDoctor.Models;
+using VisionDoctor.Services;
+
+namespace VisionDoctor
+{
+    public partial class MainWindow : Window
+    {
+        private List<MatchingRecord> _all = new List<MatchingRecord>();
+        private List<MatchingRecord> _filtered = new List<MatchingRecord>();
+        private List<ImageEntry> _images = new List<ImageEntry>();
+        private bool _isDemo = true;
+        private bool _suppressFilter;
+        private MatchingRecord _selected;
+        private List<ImageMatch> _candidates = new List<ImageMatch>();
+        private double _zoom = 1.0;
+        private string _language = "vi";
+        private string _theme = "dark";
+
+        public MainWindow()
+        {
+            InitializeComponent();
+            LoadDemo();
+            UpdateToggleStyles();
+        }
+
+        private string S(string key)
+        {
+            object v = TryFindResource("S." + key);
+            return v == null ? key : v.ToString();
+        }
+
+        // ---------------- Data loading ----------------
+
+        private void LoadDemo()
+        {
+            _all = DemoData.Generate();
+            _images = new List<ImageEntry>();
+            _isDemo = true;
+            AfterDataLoaded(0, 0);
+        }
+
+        private async void LoadButton_Click(object sender, RoutedEventArgs e)
+        {
+            string root = RootPathBox.Text.Trim();
+            LoadButton.IsEnabled = false;
+            StatusText.Text = S("Loading") + " " + root;
+            try
+            {
+                LoadResult result = await Task.Run(() => LogLoader.Load(root, null));
+                if (result.Error == "RootNotFound")
+                {
+                    MessageBox.Show(S("RootNotFound"), "Vision Doctor",
+                        MessageBoxButton.OK, MessageBoxImage.Warning);
+                    StatusText.Text = S("RootNotFound");
+                    return;
+                }
+                _all = result.Records;
+                _images = result.Images;
+                _isDemo = false;
+                AfterDataLoaded(result.CsvFiles, result.Images.Count);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Vision Doctor",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                LoadButton.IsEnabled = true;
+            }
+        }
+
+        private void DemoButton_Click(object sender, RoutedEventArgs e)
+        {
+            LoadDemo();
+        }
+
+        private void AfterDataLoaded(int csvFiles, int imageCount)
+        {
+            BadgeText.Text = _isDemo ? S("DemoBadge") : S("RealBadge");
+            var badgeBrush = (Brush)TryFindResource(_isDemo ? "Brush.Amber" : "Brush.Lime");
+            BadgeText.Foreground = badgeBrush;
+            BadgeBorder.BorderBrush = badgeBrush;
+
+            PopulateFilters();
+            ApplyFilters();
+
+            if (_isDemo)
+            {
+                StatusText.Text = S("DemoMode") + "  ·  " + _all.Count.ToString("N0") + " " + S("Rows");
+            }
+            else
+            {
+                StatusText.Text = S("Loaded") + ": " + csvFiles + " " + S("CsvFiles") + " · " +
+                    imageCount + " " + S("Images") + " · " + _all.Count.ToString("N0") + " " +
+                    S("Rows") + "  —  " + S("RealMode");
+            }
+        }
+
+        // ---------------- Filters ----------------
+
+        private void PopulateFilters()
+        {
+            _suppressFilter = true;
+            FillCombo(EqpFilter, Distinct(r => r.EqpId));
+            FillCombo(ProcessFilter, Distinct(r => r.ProcessName));
+            FillCombo(MarkPosFilter, Distinct(r => r.MarkPos));
+            FillCombo(FinalFilter, Distinct(r => r.FinalMarkFinder));
+            FillCombo(ModelFilter, Distinct(r => r.DlModelVer));
+            OutcomeFilter.Items.Clear();
+            OutcomeFilter.Items.Add(S("All"));
+            OutcomeFilter.Items.Add(S("VisionOk"));
+            OutcomeFilter.Items.Add(S("DlRescued"));
+            OutcomeFilter.Items.Add(S("Manual"));
+            OutcomeFilter.Items.Add(S("DlNoResult"));
+            OutcomeFilter.SelectedIndex = 0;
+            if (_all.Count > 0)
+            {
+                FromDate.SelectedDate = _all.Min(r => r.DateTime).Date;
+                ToDate.SelectedDate = _all.Max(r => r.DateTime).Date;
+            }
+            _suppressFilter = false;
+        }
+
+        private List<string> Distinct(Func<MatchingRecord, string> selector)
+        {
+            return _all.Select(selector)
+                .Where(v => !string.IsNullOrWhiteSpace(v))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(v => v, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+
+        private void FillCombo(ComboBox combo, List<string> values)
+        {
+            combo.Items.Clear();
+            combo.Items.Add(S("All"));
+            foreach (string v in values) combo.Items.Add(v);
+            combo.SelectedIndex = 0;
+        }
+
+        private static string ComboValue(ComboBox combo, string allText)
+        {
+            string v = combo.SelectedItem as string;
+            return (v == null || v == allText) ? null : v;
+        }
+
+        private void ApplyFilters()
+        {
+            string all = S("All");
+            string eqp = ComboValue(EqpFilter, all);
+            string process = ComboValue(ProcessFilter, all);
+            string markPos = ComboValue(MarkPosFilter, all);
+            string final = ComboValue(FinalFilter, all);
+            string model = ComboValue(ModelFilter, all);
+            int outcomeIdx = OutcomeFilter.SelectedIndex; // 0 all,1 ok,2 rescued,3 manual,4 noresult
+            string search = (SearchBox.Text ?? "").Trim().ToLowerInvariant();
+            DateTime? from = FromDate.SelectedDate;
+            DateTime? to = ToDate.SelectedDate;
+
+            _filtered = _all.Where(r =>
+                (!from.HasValue || r.DateTime.Date >= from.Value.Date) &&
+                (!to.HasValue || r.DateTime.Date <= to.Value.Date) &&
+                (eqp == null || string.Equals(r.EqpId, eqp, StringComparison.OrdinalIgnoreCase)) &&
+                (process == null || string.Equals(r.ProcessName, process, StringComparison.OrdinalIgnoreCase)) &&
+                (markPos == null || string.Equals(r.MarkPos, markPos, StringComparison.OrdinalIgnoreCase)) &&
+                (final == null || string.Equals(r.FinalMarkFinder, final, StringComparison.OrdinalIgnoreCase)) &&
+                (model == null || string.Equals(r.DlModelVer, model, StringComparison.OrdinalIgnoreCase)) &&
+                (outcomeIdx <= 0 || (int)r.Outcome == OutcomeFromIndex(outcomeIdx)) &&
+                (search.Length == 0 ||
+                    (r.CellId ?? "").ToLowerInvariant().Contains(search) ||
+                    (r.PpId ?? "").ToLowerInvariant().Contains(search))
+            ).ToList();
+
+            RefreshAll();
+        }
+
+        private static int OutcomeFromIndex(int idx)
+        {
+            switch (idx)
+            {
+                case 1: return (int)Outcome.VisionOk;
+                case 2: return (int)Outcome.DlRescued;
+                case 3: return (int)Outcome.Manual;
+                case 4: return (int)Outcome.DlNoResult;
+                default: return -1;
+            }
+        }
+
+        private void Filter_Changed(object sender, EventArgs e)
+        {
+            if (_suppressFilter || !IsLoaded) return;
+            ApplyFilters();
+        }
+
+        private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_suppressFilter || !IsLoaded) return;
+            ApplyFilters();
+        }
+
+        private void ResetButton_Click(object sender, RoutedEventArgs e)
+        {
+            SearchBox.Text = "";
+            PopulateFilters();
+            ApplyFilters();
+        }
+
+        // ---------------- Refresh ----------------
+
+        private void RefreshAll()
+        {
+            Summary sum = Statistics.Summarize(_filtered);
+            List<DayStat> days = Statistics.ByDay(_filtered);
+            BuildKpis(sum, days);
+            BuildOverview(sum, days);
+            BuildAnalysis();
+            BuildCaseQueue();
+            RecordsGrid.ItemsSource = _filtered;
+            RecordsCountText.Text = _filtered.Count.ToString("N0") + " " + S("RecordsCount") +
+                "  ·  " + S("ClickRow");
+            if (_selected == null || !_filtered.Contains(_selected))
+            {
+                MatchingRecord first = PriorityCases().FirstOrDefault();
+                if (first != null) SelectRecord(first, false);
+            }
+            else
+            {
+                ShowInspector(_selected);
+            }
+        }
+
+        private void BuildKpis(Summary sum, List<DayStat> days)
+        {
+            // Delta vs first half of the filtered period.
+            Summary firstHalf = null, secondHalf = null;
+            if (_filtered.Count > 4)
+            {
+                DateTime mid = _filtered[_filtered.Count / 2].DateTime;
+                firstHalf = Statistics.Summarize(_filtered.Where(r => r.DateTime < mid).ToList());
+                secondHalf = Statistics.Summarize(_filtered.Where(r => r.DateTime >= mid).ToList());
+            }
+            double[] ngSpark = days.Select(d => d.NgRate).ToArray();
+            double[] manSpark = days.Select(d => d.ManualRate).ToArray();
+            double[] totSpark = days.Select(d => (double)d.Total).ToArray();
+
+            KpiGrid.Children.Clear();
+            KpiGrid.Children.Add(KpiCard(S("KpiTotal"), sum.Total.ToString("N0"), Neon.Cyan,
+                totSpark, DeltaText(firstHalf, secondHalf, s => s.Total, "0")));
+            KpiGrid.Children.Add(KpiCard(S("KpiNg"), sum.NgRate.ToString("0.0") + "%", Neon.Magenta,
+                ngSpark, DeltaText(firstHalf, secondHalf, s => s.NgRate, "0.0")));
+            KpiGrid.Children.Add(KpiCard(S("KpiRescue"), sum.RescueRate.ToString("0.0") + "%", Neon.Cyan,
+                ngSpark, DeltaText(firstHalf, secondHalf, s => s.RescueRate, "0.0")));
+            KpiGrid.Children.Add(KpiCard(S("KpiManual"), sum.ManualRate.ToString("0.0") + "%", Neon.Amber,
+                manSpark, DeltaText(firstHalf, secondHalf, s => s.ManualRate, "0.0")));
+            KpiGrid.Children.Add(KpiCard(S("KpiFinalDl"), sum.FinalDlRate.ToString("0.0") + "%", Neon.Cyan,
+                totSpark, DeltaText(firstHalf, secondHalf, s => s.FinalDlRate, "0.0")));
+            string dev = double.IsNaN(sum.MedianDeviation) ? "—" : sum.MedianDeviation.ToString("0.0") + " px";
+            KpiGrid.Children.Add(KpiCard(S("KpiDeviation"), dev, Neon.Lime, manSpark, ""));
+        }
+
+        private string DeltaText(Summary first, Summary second,
+            Func<Summary, double> pick, string format)
+        {
+            if (first == null || second == null) return "";
+            double diff = pick(second) - pick(first);
+            string sign = diff > 0 ? "▲ +" : (diff < 0 ? "▼ " : "■ ");
+            return sign + diff.ToString(format) + " " + S("VsFirstHalf");
+        }
+
+        private Border KpiCard(string label, string value, Color color, double[] spark, string delta)
+        {
+            var panel = new StackPanel();
+            panel.Children.Add(new TextBlock
+            {
+                Text = label.ToUpperInvariant(),
+                Style = (Style)TryFindResource("HudLabel"),
+                TextWrapping = TextWrapping.Wrap
+            });
+            var valueBlock = new TextBlock
+            {
+                Text = value,
+                FontFamily = new FontFamily("Consolas"),
+                FontSize = 30,
+                FontWeight = FontWeights.Bold,
+                Foreground = Neon.B(color),
+                Margin = new Thickness(0, 4, 0, 0)
+            };
+            valueBlock.Effect = new System.Windows.Media.Effects.DropShadowEffect
+            {
+                Color = color, BlurRadius = 12, ShadowDepth = 0, Opacity = Neon.IsDark ? 0.55 : 0.0
+            };
+            panel.Children.Add(valueBlock);
+            if (delta.Length > 0)
+            {
+                panel.Children.Add(new TextBlock
+                {
+                    Text = delta,
+                    Style = (Style)TryFindResource("MutedText"),
+                    FontSize = 10.5
+                });
+            }
+            panel.Children.Add(new Sparkline
+            {
+                Values = spark,
+                LineColor = color,
+                Height = 30,
+                Margin = new Thickness(0, 6, 0, 0)
+            });
+            return new Border
+            {
+                Style = (Style)TryFindResource("PanelBorder"),
+                Margin = new Thickness(0, 0, 10, 0),
+                Child = panel
+            };
+        }
+
+        private void BuildOverview(Summary sum, List<DayStat> days)
+        {
+            Trend.Data = days;
+            Trend.NgLabel = "NG %";
+            Trend.ManualLabel = "Manual %";
+            Trend.InvalidateVisual();
+
+            Funnel.Steps = new List<DonutSlice>
+            {
+                Slice(S("FnTotal"), sum.Total, Neon.Steel),
+                Slice(S("FnNg"), sum.VisionNg, Neon.Magenta),
+                Slice(S("FnDlOk"), sum.DlRescued, Neon.Cyan),
+                Slice(S("FnManual"), sum.Manual, Neon.Amber),
+                Slice(S("FnFail"), sum.DlNoResult, Neon.Magenta)
+            };
+            Funnel.InvalidateVisual();
+
+            int[,] hours = Statistics.ByHour(_filtered);
+            var values = new double[24];
+            var labels = new string[24];
+            for (int h = 0; h < 24; h++)
+            {
+                values[h] = hours[h, 0];
+                labels[h] = h % 2 == 0 ? h.ToString("00") : null;
+            }
+            Hourly.Values = values;
+            Hourly.Labels = labels;
+            Hourly.BarColor = Neon.Steel;
+            Hourly.InvalidateVisual();
+
+            OutcomeDonut.Slices = new List<DonutSlice>
+            {
+                Slice(S("VisionOk"), sum.VisionOk, Neon.Lime),
+                Slice(S("DlRescued"), sum.DlRescued, Neon.Cyan),
+                Slice(S("Manual"), sum.Manual, Neon.Amber),
+                Slice(S("DlNoResult"), sum.DlNoResult, Neon.Magenta)
+            };
+            OutcomeDonut.CenterText = sum.Total.ToString("N0");
+            OutcomeDonut.InvalidateVisual();
+
+            FinalDonut.Slices = new List<DonutSlice>
+            {
+                Slice("Vision_Mark", sum.FinalVisionMark, Neon.Steel),
+                Slice("Deep_Learning", sum.FinalDeepLearning, Neon.Cyan)
+            };
+            FinalDonut.CenterText = sum.FinalDlRate.ToString("0") + "% DL";
+            FinalDonut.InvalidateVisual();
+
+            FillBars(EqpBars, Statistics.GroupBy(_filtered, r => r.EqpId, 8, true));
+        }
+
+        private static DonutSlice Slice(string label, double value, Color color)
+        {
+            return new DonutSlice { Label = label, Value = value, Color = color };
+        }
+
+        private void BuildAnalysis()
+        {
+            FillBars(ByEqpBars, Statistics.GroupBy(_filtered, r => r.EqpId, 10, true));
+            FillBars(ByProcessBars, Statistics.GroupBy(_filtered, r => r.ProcessName, 10, true));
+            FillBars(ByMarkPosBars, Statistics.GroupBy(_filtered, r => r.MarkPos, 10, true));
+            FillBars(ByModelBars, Statistics.GroupBy(_filtered, r => r.DlModelVer, 10, true));
+            FillBars(ByPpidBars, Statistics.GroupBy(_filtered, r => r.PpId, 10, true));
+
+            double[,] percent;
+            int[,] counts;
+            List<string> rows = Statistics.HeatmapRows(_filtered, out percent, out counts);
+            Heatmap.Rows = rows;
+            Heatmap.Percent = percent;
+            Heatmap.Height = Math.Max(120, 30 + rows.Count * 30);
+            Heatmap.InvalidateVisual();
+
+            var dlPoints = new List<Point>();
+            var manPoints = new List<Point>();
+            foreach (MatchingRecord r in _filtered)
+            {
+                if (r.HasMark && r.HasDl && dlPoints.Count < 4000)
+                    dlPoints.Add(new Point(r.DlX - r.MarkX, r.DlY - r.MarkY));
+                if (r.HasMark && r.HasManual && manPoints.Count < 4000)
+                    manPoints.Add(new Point(r.ManualX - r.MarkX, r.ManualY - r.MarkY));
+            }
+            Scatter.DlPoints = dlPoints;
+            Scatter.ManualPoints = manPoints;
+            Scatter.InvalidateVisual();
+
+            List<double> deviations = Statistics.Deviations(_filtered);
+            BuildHistogram(deviations);
+            BuildDevStats(deviations);
+            BuildQuality();
+        }
+
+        private void BuildHistogram(List<double> deviations)
+        {
+            const int buckets = 16;
+            const double bucketWidth = 8; // px per bucket, last bucket = overflow
+            var values = new double[buckets];
+            var labels = new string[buckets];
+            foreach (double d in deviations)
+            {
+                int idx = (int)(d / bucketWidth);
+                if (idx >= buckets) idx = buckets - 1;
+                values[idx]++;
+            }
+            for (int i = 0; i < buckets; i++)
+                labels[i] = i % 2 == 0 ? (i * bucketWidth).ToString("0") : null;
+            DevHistogram.Values = values;
+            DevHistogram.Labels = labels;
+            DevHistogram.BarColor = Neon.Cyan;
+            DevHistogram.InvalidateVisual();
+        }
+
+        private void BuildDevStats(List<double> deviations)
+        {
+            DevStatsPanel.Children.Clear();
+            if (deviations.Count == 0)
+            {
+                DevStatsPanel.Children.Add(Muted(S("NoData")));
+                return;
+            }
+            double avg = deviations.Average();
+            AddKv(DevStatsPanel, S("Samples"), deviations.Count.ToString("N0"));
+            AddKv(DevStatsPanel, S("Avg"), avg.ToString("0.0") + " px");
+            AddKv(DevStatsPanel, S("Median"), Statistics.Percentile(deviations, 50).ToString("0.0") + " px");
+            AddKv(DevStatsPanel, "P95", Statistics.Percentile(deviations, 95).ToString("0.0") + " px");
+            AddKv(DevStatsPanel, S("Max"), deviations.Max().ToString("0.0") + " px");
+        }
+
+        private void BuildQuality()
+        {
+            QualityPanel.Children.Clear();
+            int[] counts = Statistics.QualityChecks(_filtered);
+            for (int i = 0; i < 6; i++)
+            {
+                var row = new DockPanel { Margin = new Thickness(0, 0, 0, 7) };
+                var count = new TextBlock
+                {
+                    Text = counts[i].ToString("N0"),
+                    FontFamily = new FontFamily("Consolas"),
+                    FontWeight = FontWeights.Bold,
+                    FontSize = 14,
+                    Foreground = Neon.B(counts[i] > 0 ? Neon.Amber : Neon.Lime),
+                    HorizontalAlignment = HorizontalAlignment.Right
+                };
+                DockPanel.SetDock(count, Dock.Right);
+                row.Children.Add(count);
+                row.Children.Add(new TextBlock
+                {
+                    Text = S("Q" + (i + 1)),
+                    Style = (Style)TryFindResource("MutedText"),
+                    FontSize = 12,
+                    Foreground = (Brush)TryFindResource("Brush.Text")
+                });
+                QualityPanel.Children.Add(row);
+            }
+        }
+
+        /// <summary>Breakdown bars: NG% bar + rescue/Manual figures per group.</summary>
+        private void FillBars(StackPanel panel, List<GroupStat> groups)
+        {
+            panel.Children.Clear();
+            if (groups.Count == 0)
+            {
+                panel.Children.Add(Muted(S("NoData")));
+                return;
+            }
+            double maxRate = Math.Max(10, groups.Max(g => g.NgRate));
+            foreach (GroupStat g in groups)
+            {
+                var header = new DockPanel();
+                var figures = new TextBlock
+                {
+                    Text = string.Format("NG {0:0.0}% · {1} {2:0}% · Manual {3:0.0}% · {4:N0}",
+                        g.NgRate, S("RescueShort"), g.RescueRate, g.ManualRate, g.Total),
+                    FontFamily = new FontFamily("Consolas"),
+                    FontSize = 11,
+                    Foreground = Neon.B(Neon.Muted),
+                    HorizontalAlignment = HorizontalAlignment.Right
+                };
+                DockPanel.SetDock(figures, Dock.Right);
+                header.Children.Add(figures);
+                header.Children.Add(new TextBlock
+                {
+                    Text = g.Key,
+                    FontSize = 12.5,
+                    Foreground = (Brush)TryFindResource("Brush.Text"),
+                    TextTrimming = TextTrimming.CharacterEllipsis
+                });
+                panel.Children.Add(header);
+
+                var track = new Grid { Height = 9, Margin = new Thickness(0, 3, 0, 10) };
+                track.Background = Neon.B(Neon.Steel, 45);
+                var fill = new Border
+                {
+                    Background = Neon.B(Neon.Magenta, 200),
+                    BorderBrush = Neon.B(Neon.Magenta),
+                    BorderThickness = new Thickness(0, 0, 1, 0),
+                    HorizontalAlignment = HorizontalAlignment.Left
+                };
+                // Width set after layout via percentage of track using a star grid trick:
+                var cols = new Grid();
+                double fraction = Math.Max(0.01, g.NgRate / maxRate);
+                cols.ColumnDefinitions.Add(new ColumnDefinition
+                    { Width = new GridLength(fraction, GridUnitType.Star) });
+                cols.ColumnDefinitions.Add(new ColumnDefinition
+                    { Width = new GridLength(1 - fraction, GridUnitType.Star) });
+                Grid.SetColumn(fill, 0);
+                cols.Children.Add(fill);
+                track.Children.Add(cols);
+                panel.Children.Add(track);
+            }
+        }
+
+        private TextBlock Muted(string text)
+        {
+            return new TextBlock { Text = text, Style = (Style)TryFindResource("MutedText") };
+        }
+
+        private void AddKv(StackPanel panel, string key, string value)
+        {
+            var row = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
+            var val = new TextBlock
+            {
+                Text = value,
+                FontFamily = new FontFamily("Consolas"),
+                FontSize = 12.5,
+                Foreground = (Brush)TryFindResource("Brush.Text"),
+                HorizontalAlignment = HorizontalAlignment.Right,
+                TextWrapping = TextWrapping.Wrap
+            };
+            DockPanel.SetDock(val, Dock.Right);
+            row.Children.Add(val);
+            row.Children.Add(new TextBlock
+            {
+                Text = key,
+                Style = (Style)TryFindResource("HudLabel"),
+                VerticalAlignment = VerticalAlignment.Center
+            });
+            panel.Children.Add(row);
+        }
+
+        // ---------------- Inspector ----------------
+
+        private List<MatchingRecord> PriorityCases()
+        {
+            return _filtered
+                .Where(r => r.Outcome != Outcome.VisionOk)
+                .OrderBy(r => r.Outcome == Outcome.Manual ? 0
+                    : r.Outcome == Outcome.DlNoResult ? 1 : 2)
+                .ThenByDescending(r =>
+                {
+                    double d = r.DeviationMarkDl;
+                    return double.IsNaN(d) ? 0 : d;
+                })
+                .Take(120)
+                .ToList();
+        }
+
+        private void BuildCaseQueue()
+        {
+            CaseList.Items.Clear();
+            foreach (MatchingRecord r in PriorityCases())
+            {
+                Color color = r.Outcome == Outcome.Manual ? Neon.Amber
+                    : r.Outcome == Outcome.DlNoResult ? Neon.Magenta : Neon.Cyan;
+                var panel = new StackPanel { Margin = new Thickness(2, 4, 2, 4) };
+                panel.Children.Add(new TextBlock
+                {
+                    Text = r.CellId + "  ·  " + S(r.OutcomeKey),
+                    FontFamily = new FontFamily("Consolas"),
+                    FontSize = 12,
+                    Foreground = Neon.B(color)
+                });
+                panel.Children.Add(new TextBlock
+                {
+                    Text = r.TimeText + " · " + r.EqpId + " · " + r.MarkPos +
+                           " · Δ " + r.DeviationText,
+                    Style = (Style)TryFindResource("MutedText"),
+                    FontSize = 10.5
+                });
+                CaseList.Items.Add(new ListBoxItem { Content = panel, Tag = r });
+            }
+        }
+
+        private void CaseList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            var item = CaseList.SelectedItem as ListBoxItem;
+            if (item != null && item.Tag is MatchingRecord)
+                SelectRecord((MatchingRecord)item.Tag, false);
+        }
+
+        private void RecordsGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            var r = RecordsGrid.SelectedItem as MatchingRecord;
+            if (r != null) _selected = r;
+        }
+
+        private void RecordsGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            var r = RecordsGrid.SelectedItem as MatchingRecord;
+            if (r != null) SelectRecord(r, true);
+        }
+
+        private void SelectRecord(MatchingRecord record, bool switchTab)
+        {
+            _selected = record;
+            ShowInspector(record);
+            if (switchTab) MainTabs.SelectedIndex = 2;
+        }
+
+        private void ShowInspector(MatchingRecord r)
+        {
+            if (r == null) return;
+            BuildDetail(r);
+            _candidates = _isDemo
+                ? new List<ImageMatch>()
+                : ImageMatcher.FindCandidates(r, _images, 8);
+            CandidateList.Items.Clear();
+            foreach (ImageMatch match in _candidates)
+            {
+                CandidateList.Items.Add(new ListBoxItem
+                {
+                    Content = new TextBlock
+                    {
+                        Text = match.Score + " · " + match.Image.FileName,
+                        FontFamily = new FontFamily("Consolas"),
+                        FontSize = 11,
+                        TextWrapping = TextWrapping.Wrap,
+                        Foreground = (Brush)TryFindResource("Brush.Text")
+                    },
+                    Tag = match
+                });
+            }
+            if (_isDemo)
+            {
+                ShowDemoImage(r);
+            }
+            else if (_candidates.Count > 0)
+            {
+                CandidateList.SelectedIndex = 0; // triggers load via SelectionChanged
+                ShowImageFile(r, _candidates[0]);
+            }
+            else
+            {
+                OverlayImage.Source = null;
+                MarkerCanvas.Children.Clear();
+                NoImageText.Text = S("NoImage") + "\n" + S("NoImageHint");
+                NoImageText.Visibility = Visibility.Visible;
+                ImageInfoText.Text = "";
+            }
+        }
+
+        private void CandidateList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            var item = CandidateList.SelectedItem as ListBoxItem;
+            if (item != null && item.Tag is ImageMatch && _selected != null)
+                ShowImageFile(_selected, (ImageMatch)item.Tag);
+        }
+
+        private void BuildDetail(MatchingRecord r)
+        {
+            DetailPanel.Children.Clear();
+            AddKv(DetailPanel, "DateTime", r.TimeText);
+            AddKv(DetailPanel, "EQPID / PCID", r.EqpId + " / " + r.PcId);
+            AddKv(DetailPanel, "Process", r.ProcessName);
+            AddKv(DetailPanel, "MarkPos", r.MarkPos);
+            AddKv(DetailPanel, "CellID", r.CellId);
+            AddKv(DetailPanel, "PPID", r.PpId);
+            AddKv(DetailPanel, "Final", r.FinalMarkFinder);
+            AddKv(DetailPanel, "DL_USE / Model", r.DlUse + " / " + r.DlModelVer);
+            AddKv(DetailPanel, "DL_Request", r.DlRequest.ToString());
+            AddKv(DetailPanel, S("Outcome"), S(r.OutcomeKey));
+            AddKv(DetailPanel, "Mark X,Y", r.MarkText);
+            AddKv(DetailPanel, "DL X,Y", r.DlText);
+            AddKv(DetailPanel, "Manual X,Y", r.ManualText);
+            AddKv(DetailPanel, S("Distance") + " Mark→DL", FormatDist(r.DeviationMarkDl));
+            AddKv(DetailPanel, S("Distance") + " Mark→Manual", FormatDist(r.DeviationMarkManual));
+            AddKv(DetailPanel, S("Distance") + " DL→Manual", FormatDist(r.DeviationDlManual));
+        }
+
+        private static string FormatDist(double d)
+        {
+            return double.IsNaN(d) ? "—" : d.ToString("0.0") + " px";
+        }
+
+        private void ShowImageFile(MatchingRecord r, ImageMatch match)
+        {
+            try
+            {
+                var bitmap = new BitmapImage();
+                bitmap.BeginInit();
+                bitmap.UriSource = new Uri(match.Image.FullPath, UriKind.Absolute);
+                bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                bitmap.EndInit();
+                bitmap.Freeze();
+                SetStageImage(r, bitmap,
+                    S("MatchedImage") + ": " + match.Image.FullPath + "  ·  " +
+                    S("MatchScore") + " " + match.Score + "  ·  " +
+                    S("ImageSize") + " " + bitmap.PixelWidth + "×" + bitmap.PixelHeight);
+            }
+            catch (Exception ex)
+            {
+                NoImageText.Text = ex.Message;
+                NoImageText.Visibility = Visibility.Visible;
+            }
+        }
+
+        /// <summary>Synthetic overlay scene for demo mode (1920×1080).</summary>
+        private void ShowDemoImage(MatchingRecord r)
+        {
+            const int w = 1920, h = 1080;
+            var visual = new DrawingVisual();
+            using (DrawingContext dc = visual.RenderOpen())
+            {
+                dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(16, 20, 26)), null,
+                    new Rect(0, 0, w, h));
+                var gridPen = new Pen(new SolidColorBrush(Color.FromArgb(40, 0, 229, 255)), 1);
+                for (int x = 0; x <= w; x += 120)
+                    dc.DrawLine(gridPen, new Point(x, 0), new Point(x, h));
+                for (int y = 0; y <= h; y += 120)
+                    dc.DrawLine(gridPen, new Point(0, y), new Point(w, y));
+                // Cell outline + fiducial marks.
+                var cellPen = new Pen(new SolidColorBrush(Color.FromRgb(90, 120, 140)), 3);
+                dc.DrawRectangle(null, cellPen, new Rect(240, 160, 1440, 760));
+                foreach (Point corner in new[]
+                    { new Point(340, 260), new Point(1580, 260), new Point(340, 820), new Point(1580, 820) })
+                {
+                    dc.DrawEllipse(null, cellPen, corner, 46, 46);
+                    dc.DrawLine(cellPen, new Point(corner.X - 60, corner.Y), new Point(corner.X + 60, corner.Y));
+                    dc.DrawLine(cellPen, new Point(corner.X, corner.Y - 60), new Point(corner.X, corner.Y + 60));
+                }
+                var label = Neon.TextOf("DEMO OVERLAY · " + r.CellId, 26, Neon.Muted, false);
+                dc.DrawText(label, new Point(36, 30));
+            }
+            var bitmap = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
+            bitmap.Render(visual);
+            bitmap.Freeze();
+            SetStageImage(r, bitmap, S("DemoMode") + "  ·  " + S("ImageSize") + " " + w + "×" + h);
+        }
+
+        private void SetStageImage(MatchingRecord r, BitmapSource bitmap, string info)
+        {
+            NoImageText.Visibility = Visibility.Collapsed;
+            OverlayImage.Source = bitmap;
+            double stageW = Math.Max(320, ImageScroll.ActualWidth - 24);
+            double scale = stageW / bitmap.PixelWidth * _zoom;
+            double displayW = bitmap.PixelWidth * scale;
+            double displayH = bitmap.PixelHeight * scale;
+            ImageStage.Width = displayW;
+            ImageStage.Height = displayH;
+            OverlayImage.Width = displayW;
+            OverlayImage.Height = displayH;
+            MarkerCanvas.Width = displayW;
+            MarkerCanvas.Height = displayH;
+            DrawMarkers(r, bitmap.PixelWidth, bitmap.PixelHeight, scale);
+            ImageInfoText.Text = info;
+        }
+
+        private void DrawMarkers(MatchingRecord r, int imgW, int imgH, double scale)
+        {
+            MarkerCanvas.Children.Clear();
+            bool normalized = r.MarkX <= 1.5 && r.MarkY <= 1.5 && r.HasMark;
+            Func<double, double, Point> map = (x, y) => normalized
+                ? new Point(x * imgW * scale, y * imgH * scale)
+                : new Point(x * scale, y * scale);
+
+            Point? mark = r.HasMark ? map(r.MarkX, r.MarkY) : (Point?)null;
+            Point? dl = r.HasDl ? map(r.DlX, r.DlY) : (Point?)null;
+            Point? manual = r.HasManual ? map(r.ManualX, r.ManualY) : (Point?)null;
+
+            if (mark.HasValue && dl.HasValue)
+                AddConnector(mark.Value, dl.Value, Neon.Cyan, FormatDist(r.DeviationMarkDl));
+            if (mark.HasValue && manual.HasValue)
+                AddConnector(mark.Value, manual.Value, Neon.Amber, FormatDist(r.DeviationMarkManual));
+
+            bool outside = false;
+            if (mark.HasValue) outside |= AddCrosshair(mark.Value, Neon.Magenta, "VISION NG", imgW * scale, imgH * scale);
+            if (dl.HasValue) outside |= AddDiamond(dl.Value, Neon.Cyan, "DL / AI", imgW * scale, imgH * scale);
+            if (manual.HasValue) outside |= AddSquare(manual.Value, Neon.Amber, "MANUAL", imgW * scale, imgH * scale);
+
+            if (outside)
+                ImageInfoText.Text += "  ⚠ " + S("CoordWarn");
+        }
+
+        private void AddConnector(Point a, Point b, Color color, string label)
+        {
+            MarkerCanvas.Children.Add(new Line
+            {
+                X1 = a.X, Y1 = a.Y, X2 = b.X, Y2 = b.Y,
+                Stroke = Neon.B(color, 200),
+                StrokeThickness = 1.6,
+                StrokeDashArray = new DoubleCollection { 5, 4 }
+            });
+            var text = new TextBlock
+            {
+                Text = label,
+                FontFamily = new FontFamily("Consolas"),
+                FontSize = 12,
+                FontWeight = FontWeights.Bold,
+                Foreground = Neon.B(color),
+                Background = new SolidColorBrush(Color.FromArgb(170, 4, 8, 14)),
+                Padding = new Thickness(5, 1, 5, 1)
+            };
+            Canvas.SetLeft(text, (a.X + b.X) / 2 + 8);
+            Canvas.SetTop(text, (a.Y + b.Y) / 2 - 10);
+            MarkerCanvas.Children.Add(text);
+        }
+
+        private bool AddCrosshair(Point p, Color color, string label, double maxW, double maxH)
+        {
+            const double arm = 26;
+            MarkerCanvas.Children.Add(new Line
+            {
+                X1 = p.X - arm, Y1 = p.Y, X2 = p.X + arm, Y2 = p.Y,
+                Stroke = Neon.B(color), StrokeThickness = 2
+            });
+            MarkerCanvas.Children.Add(new Line
+            {
+                X1 = p.X, Y1 = p.Y - arm, X2 = p.X, Y2 = p.Y + arm,
+                Stroke = Neon.B(color), StrokeThickness = 2
+            });
+            var ring = new Ellipse
+            {
+                Width = 34, Height = 34,
+                Stroke = Neon.B(color), StrokeThickness = 2
+            };
+            Canvas.SetLeft(ring, p.X - 17);
+            Canvas.SetTop(ring, p.Y - 17);
+            MarkerCanvas.Children.Add(ring);
+            AddMarkerLabel(p, color, label);
+            return p.X < 0 || p.Y < 0 || p.X > maxW || p.Y > maxH;
+        }
+
+        private bool AddDiamond(Point p, Color color, string label, double maxW, double maxH)
+        {
+            const double s = 15;
+            var polygon = new Polygon
+            {
+                Points = new PointCollection
+                {
+                    new Point(p.X, p.Y - s), new Point(p.X + s, p.Y),
+                    new Point(p.X, p.Y + s), new Point(p.X - s, p.Y)
+                },
+                Stroke = Neon.B(color),
+                StrokeThickness = 2,
+                Fill = Neon.B(color, 60)
+            };
+            MarkerCanvas.Children.Add(polygon);
+            AddMarkerLabel(p, color, label);
+            return p.X < 0 || p.Y < 0 || p.X > maxW || p.Y > maxH;
+        }
+
+        private bool AddSquare(Point p, Color color, string label, double maxW, double maxH)
+        {
+            const double s = 26;
+            var rect = new Rectangle
+            {
+                Width = s, Height = s,
+                Stroke = Neon.B(color),
+                StrokeThickness = 2,
+                Fill = Neon.B(color, 60)
+            };
+            Canvas.SetLeft(rect, p.X - s / 2);
+            Canvas.SetTop(rect, p.Y - s / 2);
+            MarkerCanvas.Children.Add(rect);
+            AddMarkerLabel(p, color, label);
+            return p.X < 0 || p.Y < 0 || p.X > maxW || p.Y > maxH;
+        }
+
+        private void AddMarkerLabel(Point p, Color color, string label)
+        {
+            var text = new TextBlock
+            {
+                Text = label,
+                FontFamily = new FontFamily("Consolas"),
+                FontSize = 12,
+                FontWeight = FontWeights.Bold,
+                Foreground = Neon.B(color),
+                Background = new SolidColorBrush(Color.FromArgb(190, 4, 8, 14)),
+                Padding = new Thickness(6, 2, 6, 2)
+            };
+            Canvas.SetLeft(text, p.X + 22);
+            Canvas.SetTop(text, p.Y - 26);
+            MarkerCanvas.Children.Add(text);
+        }
+
+        private void FitButton_Click(object sender, RoutedEventArgs e)
+        {
+            _zoom = 1.0;
+            if (_selected != null) ShowInspector(_selected);
+        }
+
+        private void ZoomButton_Click(object sender, RoutedEventArgs e)
+        {
+            _zoom = _zoom >= 2.0 ? 1.0 : 2.0;
+            if (_selected != null) ShowInspector(_selected);
+        }
+
+        // ---------------- Export ----------------
+
+        private void ExportButton_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new SaveFileDialog
+            {
+                Filter = "CSV (*.csv)|*.csv",
+                FileName = "VisionDoctor_" + DateTime.Now.ToString("yyyyMMdd_HHmm") + ".csv"
+            };
+            if (dialog.ShowDialog() != true) return;
+            var sb = new StringBuilder();
+            sb.AppendLine("DateTime,EQPID,ProcessName,MarkPos,CellID,Final_MarkFinder,PPID," +
+                "DL_USE,DL_Model_Ver,DL_Request,Mark_X,Mark_Y,DL_X,DL_Y,Manual_X,Manual_Y,Outcome");
+            foreach (MatchingRecord r in _filtered)
+            {
+                sb.AppendLine(string.Join(",", new[]
+                {
+                    Csv(r.TimeText), Csv(r.EqpId), Csv(r.ProcessName), Csv(r.MarkPos),
+                    Csv(r.CellId), Csv(r.FinalMarkFinder), Csv(r.PpId),
+                    r.DlUse ? "TRUE" : "FALSE", Csv(r.DlModelVer),
+                    r.DlRequest ? "TRUE" : "FALSE",
+                    r.MarkX.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture),
+                    r.MarkY.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture),
+                    r.DlX.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture),
+                    r.DlY.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture),
+                    r.ManualX.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture),
+                    r.ManualY.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture),
+                    r.OutcomeKey
+                }));
+            }
+            File.WriteAllText(dialog.FileName, sb.ToString(), new UTF8Encoding(true));
+            StatusText.Text = S("ExportDone") + dialog.FileName;
+        }
+
+        private static string Csv(string value)
+        {
+            value = value ?? "";
+            return value.Contains(",") || value.Contains("\"")
+                ? "\"" + value.Replace("\"", "\"\"") + "\""
+                : value;
+        }
+
+        // ---------------- Language / theme ----------------
+
+        private void Lang_Click(object sender, RoutedEventArgs e)
+        {
+            _language = (string)((Button)sender).Tag;
+            App.SetLanguage("Strings." + _language + ".xaml");
+            UpdateToggleStyles();
+            PopulateFilters();
+            ApplyFilters();
+            BadgeText.Text = _isDemo ? S("DemoBadge") : S("RealBadge");
+        }
+
+        private void Theme_Click(object sender, RoutedEventArgs e)
+        {
+            _theme = (string)((Button)sender).Tag;
+            Neon.IsDark = _theme == "dark";
+            App.SetTheme(Neon.IsDark ? "DarkNeon.xaml" : "Light.xaml");
+            UpdateToggleStyles();
+            ApplyFilters(); // redraw charts/KPIs with new palette
+        }
+
+        private void UpdateToggleStyles()
+        {
+            Style on = (Style)TryFindResource("ToggleOn");
+            Style off = (Style)TryFindResource(typeof(Button));
+            LangVi.Style = _language == "vi" ? on : off;
+            LangEn.Style = _language == "en" ? on : off;
+            LangKo.Style = _language == "ko" ? on : off;
+            ThemeDark.Style = _theme == "dark" ? on : off;
+            ThemeLight.Style = _theme == "light" ? on : off;
+        }
+
+        protected override void OnRenderSizeChanged(SizeChangedInfo sizeInfo)
+        {
+            base.OnRenderSizeChanged(sizeInfo);
+            // Responsive KPI strip: 6 / 3 / 2 columns by window width.
+            KpiGrid.Columns = ActualWidth >= 1400 ? 6 : (ActualWidth >= 1050 ? 3 : 2);
+            // Charts redraw themselves on resize; inspector image refits.
+            if (_selected != null && MainTabs.SelectedIndex == 2)
+                ShowInspector(_selected);
+        }
+    }
+}
