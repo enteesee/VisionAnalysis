@@ -735,7 +735,7 @@ namespace VisionDoctor
             Button[] navs = { NavOverview, NavOverlay, NavRecords, NavSettings };
             for (int i = 0; i < navs.Length; i++)
                 navs[i].Style = i == MainTabs.SelectedIndex ? on : off;
-            PageTitle.Text = S(TabTitleKeys[MainTabs.SelectedIndex]);
+            int sel = MainTabs.SelectedIndex; if (sel < 0 || sel >= TabTitleKeys.Length) sel = 0; PageTitle.Text = S(TabTitleKeys[sel]);
         }
 
         private void RenderCurrentView()
