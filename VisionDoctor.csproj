@@ -54,7 +54,6 @@
     <Page Include="MainWindow.xaml" />
     <Page Include="Themes\DarkNeon.xaml" />
     <Page Include="Themes\Light.xaml" />
-    <Page Include="Themes\Strings.vi.xaml" />
     <Page Include="Themes\Strings.en.xaml" />
     <Page Include="Themes\Strings.ko.xaml" />
   </ItemGroup>
@@ -63,6 +62,15 @@
       <DependentUpon>App.xaml</DependentUpon>
     </Compile>
     <Compile Include="MainWindow.xaml.cs">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="MainWindow.Overview.cs">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="MainWindow.Overlay.cs">
+      <DependentUpon>MainWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="MainWindow.Settings.cs">
       <DependentUpon>MainWindow.xaml</DependentUpon>
     </Compile>
     <Compile Include="Models\MatchingRecord.cs" />

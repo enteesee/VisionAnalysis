@@ -47,3 +47,42 @@ jobs:
         with:
           name: VisionDoctor-win7
           path: VisionDoctor-win7.zip
+
+      - name: Generate synthetic test data
+        shell: powershell
+        run: |
+          .\scripts\generate-synthetic-data.ps1 -OutDir "$env:RUNNER_TEMP\synthetic_vision_log"
+
+      - name: Capture UI screenshots (synthetic data)
+        shell: powershell
+        run: |
+          $outDir = Join-Path $env:RUNNER_TEMP "ui-screenshots"
+          $dataDir = Join-Path $env:RUNNER_TEMP "synthetic_vision_log"
+          New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+          $exe = (Resolve-Path "bin\Release\VisionDoctor.exe").Path
+          $argStr = "--root `"$dataDir`" --screenshot `"$outDir`""
+          $proc = Start-Process -FilePath $exe -ArgumentList $argStr -PassThru
+          if (-not $proc.WaitForExit(90000)) {
+            Write-Warning "Screenshot capture timed out after 90s; terminating process."
+            try { $proc.Kill() } catch {}
+            exit 1
+          }
+          if ($proc.ExitCode -ne 0) {
+            $errFile = Join-Path $outDir "screenshot_error.txt"
+            if (Test-Path $errFile) { Get-Content $errFile | Write-Host }
+            throw "VisionDoctor.exe exited with code $($proc.ExitCode)"
+          }
+          $pngs = Get-ChildItem -Path $outDir -Filter "*.png" -ErrorAction SilentlyContinue
+          if (-not $pngs -or $pngs.Count -eq 0) {
+            throw "No PNG screenshots were produced in $outDir"
+          }
+          Write-Host "Captured $($pngs.Count) UI screenshots:"
+          $pngs | ForEach-Object { Write-Host ("  {0} ({1:N0} bytes)" -f $_.Name, $_.Length) }
+
+      - name: Upload UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: VisionDoctor-ui-screenshots
+          path: ${{ runner.temp }}\ui-screenshots
+          if-no-files-found: warn

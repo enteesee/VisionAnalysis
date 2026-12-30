@@ -3,509 +3,329 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ctl="clr-namespace:VisionDoctor.Controls"
         xmlns:local="clr-namespace:VisionDoctor"
-        Title="Vision Doctor — Matching Analytics"
-        Width="1600" Height="980" MinWidth="980" MinHeight="640"
+        Title="Vision Doctor — Matching &amp; Align Analytics"
+        Width="1560" Height="960" MinWidth="960" MinHeight="640"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Brush.Bg}"
-        FontFamily="{DynamicResource Font.Body}">
+        FontFamily="{DynamicResource Font.Body}"
+        PreviewKeyDown="Window_PreviewKeyDown">
   <Window.Resources>
     <local:ImageStatusBrushConverter x:Key="ImageStatusBrush"/>
+    <local:OutcomeDisplayConverter x:Key="OutcomeDisplay"/>
+    <local:OutcomeBrushConverter x:Key="OutcomeBrush"/>
   </Window.Resources>
+
   <Grid>
     <Grid.ColumnDefinitions>
-      <ColumnDefinition x:Name="SidebarColumn" Width="224"/>
+      <ColumnDefinition x:Name="SidebarColumn" Width="212"/>
       <ColumnDefinition Width="*"/>
     </Grid.ColumnDefinitions>
 
-    <!-- ===== Sidebar (Concept C: deep navy, one blue accent) ===== -->
-    <Border Grid.Column="0" Background="{DynamicResource Brush.Sidebar}">
-      <DockPanel Margin="16,20,16,16">
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="4,0,0,28">
-          <Border Width="36" Height="36" Background="{DynamicResource Brush.Accent}"
-                  CornerRadius="10" VerticalAlignment="Center">
+    <!-- ===== Fixed Left Sidebar (Never Scrolls with Main Content) ===== -->
+    <Border Grid.Column="0" Background="{DynamicResource Brush.Sidebar}"
+            BorderBrush="#10FFFFFF" BorderThickness="0,0,1,0">
+      <DockPanel Margin="14,18,14,16">
+        <!-- Brand -->
+        <StackPanel x:Name="BrandRow" DockPanel.Dock="Top" Orientation="Horizontal" Margin="2,0,0,24">
+          <Border Width="32" Height="32" CornerRadius="9" VerticalAlignment="Center">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#2563EB" Offset="0"/>
+                <GradientStop Color="#1D4ED8" Offset="1"/>
+              </LinearGradientBrush>
+            </Border.Background>
             <Grid>
-              <Line X1="18" Y1="7" X2="18" Y2="29" Stroke="#FFFFFF" StrokeThickness="1.6"/>
-              <Line X1="7" Y1="18" X2="29" Y2="18" Stroke="#FFFFFF" StrokeThickness="1.6"/>
-              <Ellipse Width="11" Height="11" Stroke="#FFFFFF" StrokeThickness="1.8"
+              <Line X1="16" Y1="6" X2="16" Y2="26" Stroke="#FFFFFF" StrokeThickness="1.5"/>
+              <Line X1="6" Y1="16" X2="26" Y2="16" Stroke="#FFFFFF" StrokeThickness="1.5"/>
+              <Ellipse Width="10" Height="10" Stroke="#FFFFFF" StrokeThickness="1.5"
                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Grid>
           </Border>
-          <TextBlock x:Name="BrandText" Text="Vision Doctor" FontSize="15" FontWeight="SemiBold"
-                     Foreground="#FFFFFF" VerticalAlignment="Center" Margin="11,0,0,0"/>
+          <TextBlock x:Name="BrandText" Text="Vision Doctor" FontSize="15" FontWeight="Bold"
+                     Foreground="#FFFFFF" VerticalAlignment="Center" Margin="10,0,0,0"/>
         </StackPanel>
 
+        <!-- Compact Sidebar Summary Card -->
         <Border x:Name="SummaryCard" DockPanel.Dock="Bottom"
-                Background="{DynamicResource Brush.SidebarCard}" CornerRadius="12" Padding="14">
+                Background="#0CFFFFFF" BorderBrush="#17FFFFFF" BorderThickness="1"
+                CornerRadius="11" Padding="11,10,11,10">
           <StackPanel>
-            <TextBlock Text="{DynamicResource S.SummaryNg}" FontSize="12" FontWeight="SemiBold"
-                       Foreground="{DynamicResource Brush.SidebarText}"/>
-            <TextBlock x:Name="SummaryNgText" Text="—" FontSize="26" FontWeight="SemiBold"
-                       Foreground="#F87171" Margin="0,4,0,2"/>
-            <TextBlock x:Name="SummarySubText" FontSize="12" TextWrapping="Wrap"
-                       Foreground="{DynamicResource Brush.SidebarMuted}"/>
+            <DockPanel Margin="0,0,0,7">
+              <Border DockPanel.Dock="Right" Background="#14FFFFFF" CornerRadius="99" Padding="6,1,6,1" VerticalAlignment="Center">
+                <TextBlock x:Name="SumCntText" Text="—" FontSize="10.5" FontWeight="SemiBold" Foreground="#CBD5E1"/>
+              </Border>
+              <TextBlock Text="{DynamicResource S.Summary}" FontSize="10" FontWeight="Bold"
+                         Foreground="#94A3B8" VerticalAlignment="Center"/>
+            </DockPanel>
+
+            <Grid Margin="0,0,0,7">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="8"/>
+                <ColumnDefinition Width="*"/>
+              </Grid.ColumnDefinitions>
+              <StackPanel Grid.Column="0">
+                <TextBlock Text="Final OK" FontSize="10" FontWeight="SemiBold" Foreground="#94A3B8"/>
+                <TextBlock x:Name="SumFinText" Text="—" FontSize="16" FontWeight="Bold"
+                           Foreground="#94A3B8" Margin="0,2,0,3"/>
+                <Grid Height="3">
+                  <Border Background="#1AFFFFFF" CornerRadius="2"/>
+                  <Border x:Name="SumFinBar" Background="#22C55E" CornerRadius="2" HorizontalAlignment="Left" Width="0"/>
+                </Grid>
+              </StackPanel>
+              <StackPanel Grid.Column="2">
+                <TextBlock Text="DL Success" FontSize="10" FontWeight="SemiBold" Foreground="#94A3B8"/>
+                <TextBlock x:Name="SumDlText" Text="—" FontSize="16" FontWeight="Bold"
+                           Foreground="#94A3B8" Margin="0,2,0,3"/>
+                <Grid Height="3">
+                  <Border Background="#1AFFFFFF" CornerRadius="2"/>
+                  <Border x:Name="SumDlBar" Background="#22C55E" CornerRadius="2" HorizontalAlignment="Left" Width="0"/>
+                </Grid>
+              </StackPanel>
+            </Grid>
+
+            <Border BorderBrush="#14FFFFFF" BorderThickness="0,1,0,0" Padding="0,6,0,0">
+              <DockPanel>
+                <TextBlock x:Name="SumNgText" DockPanel.Dock="Right" Text="—" FontSize="11" FontWeight="Bold" Foreground="#E2E8F0"/>
+                <TextBlock Text="Vision NG" FontSize="11" Foreground="#94A3B8"/>
+              </DockPanel>
+            </Border>
           </StackPanel>
         </Border>
 
+        <!-- Navigation -->
         <StackPanel>
           <TextBlock x:Name="SidebarSection" Text="{DynamicResource S.NavSection}"
-                     Style="{StaticResource SidebarSectionLabel}" Margin="12,0,0,10"/>
-          <Button x:Name="NavOverview" Style="{StaticResource NavButton}" Tag="0" Click="Nav_Click" Margin="0,0,0,4">
+                     Style="{StaticResource SidebarSectionLabel}" Margin="6,0,0,8"/>
+
+          <Button x:Name="NavOverview" Style="{StaticResource NavButtonSelected}" Tag="0" Click="Nav_Click" Margin="0,0,0,3">
             <StackPanel Orientation="Horizontal">
-              <Grid Width="20" Height="20" VerticalAlignment="Center">
-                <Path Data="M3,3 L9,3 L9,9 L3,9 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
-                <Path Data="M11,3 L17,3 L17,9 L11,9 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
-                <Path Data="M3,11 L9,11 L9,17 L3,17 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
-                <Path Data="M11,11 L17,11 L17,17 L11,17 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
-              </Grid>
-              <TextBlock x:Name="NavLabel0" Text="{DynamicResource S.TabOverview}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+              <Canvas Width="18" Height="18" VerticalAlignment="Center">
+                <Path Data="M3,11 L9,5 L15,11 M5,10 L5,17 L9,17 L9,13 L11,13 L11,17 L15,17 L15,10"
+                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                      StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+              </Canvas>
+              <TextBlock x:Name="NavLabel0" Text="{DynamicResource S.TabOverview}" Margin="10,0,0,0" VerticalAlignment="Center"/>
             </StackPanel>
           </Button>
-          <Button x:Name="NavAnalysis" Style="{StaticResource NavButton}" Tag="1" Click="Nav_Click" Margin="0,0,0,4">
+
+          <Button x:Name="NavOverlay" Style="{StaticResource NavButton}" Tag="1" Click="Nav_Click" Margin="0,0,0,3">
             <StackPanel Orientation="Horizontal">
-              <Grid Width="20" Height="20" VerticalAlignment="Center">
-                <Path Data="M3,17 L17,17" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
-                <Path Data="M6,17 L6,11" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
-                <Path Data="M10,17 L10,6" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
-                <Path Data="M14,17 L14,9" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
-              </Grid>
-              <TextBlock x:Name="NavLabel1" Text="{DynamicResource S.TabAnalysis}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+              <Canvas Width="18" Height="18" VerticalAlignment="Center">
+                <Rectangle Canvas.Left="3" Canvas.Top="4" Width="12" Height="10" RadiusX="2" RadiusY="2"
+                           Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6"/>
+                <Ellipse Canvas.Left="5.6" Canvas.Top="6.6" Width="2.8" Height="2.8"
+                         Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4"/>
+                <Path Data="M3,13 L7,10 L10,12 L12,11 L15,13"
+                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                      StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+              </Canvas>
+              <TextBlock x:Name="NavLabel1" Text="{DynamicResource S.TabOverlay}" Margin="10,0,0,0" VerticalAlignment="Center"/>
             </StackPanel>
           </Button>
-          <Button x:Name="NavInspector" Style="{StaticResource NavButton}" Tag="2" Click="Nav_Click" Margin="0,0,0,4">
+
+          <Button x:Name="NavRecords" Style="{StaticResource NavButton}" Tag="2" Click="Nav_Click" Margin="0,0,0,3">
             <StackPanel Orientation="Horizontal">
-              <Grid Width="20" Height="20" VerticalAlignment="Center">
-                <Path Data="M3,4.5 L17,4.5 L17,15.5 L3,15.5 Z" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
-                <Path Data="M5,15.5 L9,10.5 L12,13.5 L14,11.5 L17,14.5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
-                <Ellipse Width="3.4" Height="3.4" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="5,6.5,0,0"/>
-              </Grid>
-              <TextBlock x:Name="NavLabel2" Text="{DynamicResource S.TabInspector}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+              <Canvas Width="18" Height="18" VerticalAlignment="Center">
+                <Path Data="M4,4 L14,4 M4,8 L14,8 M4,12 L10,12"
+                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                      StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+              </Canvas>
+              <TextBlock x:Name="NavLabel2" Text="{DynamicResource S.TabRecords}" Margin="10,0,0,0" VerticalAlignment="Center"/>
             </StackPanel>
           </Button>
-          <Button x:Name="NavRecords" Style="{StaticResource NavButton}" Tag="3" Click="Nav_Click" Margin="0,0,0,4">
+
+          <Button x:Name="NavSettings" Style="{StaticResource NavButton}" Tag="3" Click="Nav_Click" Margin="0,0,0,3">
             <StackPanel Orientation="Horizontal">
-              <Grid Width="20" Height="20" VerticalAlignment="Center">
-                <Path Data="M8,5 L17,5" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
-                <Path Data="M8,10 L17,10" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
-                <Path Data="M8,15 L17,15" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
-                <Ellipse Width="3" Height="3" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="2,3,0,0"/>
-                <Ellipse Width="3" Height="3" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="2,8,0,0"/>
-                <Ellipse Width="3" Height="3" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="2,13,0,0"/>
-              </Grid>
-              <TextBlock x:Name="NavLabel3" Text="{DynamicResource S.TabRecords}" Margin="12,0,0,0" VerticalAlignment="Center"/>
-            </StackPanel>
-          </Button>
-          <Button x:Name="NavSettings" Style="{StaticResource NavButton}" Tag="4" Click="Nav_Click" Margin="0,0,0,4">
-            <StackPanel Orientation="Horizontal">
-              <Grid Width="20" Height="20" VerticalAlignment="Center">
-                <Ellipse Width="13" Height="13" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                <Ellipse Width="4.6" Height="4.6" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                <Path Data="M10,1.8 L10,4.4 M10,15.6 L10,18.2 M1.8,10 L4.4,10 M15.6,10 L18.2,10 M4.2,4.2 L6,6 M14,14 L15.8,15.8 M15.8,4.2 L14,6 M6,14 L4.2,15.8" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-              </Grid>
-              <TextBlock x:Name="NavLabel4" Text="{DynamicResource S.TabSettings}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+              <Canvas Width="18" Height="18" VerticalAlignment="Center">
+                <Ellipse Canvas.Left="6.6" Canvas.Top="6.6" Width="4.8" Height="4.8"
+                         Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6"/>
+                <Path Data="M9,2 L9,5 M9,13 L9,16 M2,9 L5,9 M13,9 L16,9 M4,4 L6,6 M12,12 L14,14 M14,4 L12,6 M6,12 L4,14"
+                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                      StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+              </Canvas>
+              <TextBlock x:Name="NavLabel3" Text="{DynamicResource S.TabSettings}" Margin="10,0,0,0" VerticalAlignment="Center"/>
             </StackPanel>
           </Button>
         </StackPanel>
       </DockPanel>
     </Border>
 
-    <!-- ===== Content ===== -->
-    <Grid Grid.Column="1">
-      <Grid.RowDefinitions>
-        <RowDefinition Height="Auto"/>
-        <RowDefinition Height="Auto"/>
-        <RowDefinition Height="*"/>
-        <RowDefinition Height="Auto"/>
-      </Grid.RowDefinitions>
+    <!-- ===== Main Scrollable Content Pane (Only Right Content Scrolls) ===== -->
+    <ScrollViewer x:Name="MainScroll" Grid.Column="1"
+                  VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled"
+                  Background="{DynamicResource Brush.Bg}">
+      <Grid Margin="22,14,22,40" MaxWidth="1560">
+        <StackPanel x:Name="ShellInner">
+          <!-- Top Bar -->
+          <DockPanel Margin="0,0,0,10" LastChildFill="True">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+              <Button x:Name="PickFolderBtn" Content="{DynamicResource S.PickFolder}"
+                      Style="{StaticResource PrimaryButton}" Click="BrowseButton_Click"/>
+              <Button x:Name="RefreshBtn" Content="&#x21BB;" Padding="10,5" FontSize="14"
+                      Margin="7,0,0,0" Click="RefreshButton_Click" ToolTip="{DynamicResource S.Refresh}"/>
+              <Button x:Name="ExportBtn" Content="{DynamicResource S.ExportCsv}"
+                      Margin="7,0,0,0" Click="ExportButton_Click"/>
+              <Border Style="{StaticResource SegmentedContainer}" Margin="7,0,0,0" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal">
+                  <Button x:Name="LangEn" Content="EN" Style="{StaticResource SegmentButton}" Click="Lang_Click" Tag="en"/>
+                  <Button x:Name="LangKo" Content="KR" Style="{StaticResource SegmentButton}" Click="Lang_Click" Tag="ko"/>
+                </StackPanel>
+              </Border>
+              <Border Style="{StaticResource SegmentedContainer}" Margin="7,0,0,0" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal">
+                  <Button x:Name="ThemeLight" Content="{DynamicResource S.Light}" Style="{StaticResource SegmentButton}" Click="Theme_Click" Tag="light"/>
+                  <Button x:Name="ThemeDark" Content="{DynamicResource S.Dark}" Style="{StaticResource SegmentButton}" Click="Theme_Click" Tag="dark"/>
+                </StackPanel>
+              </Border>
+            </StackPanel>
 
-      <!-- Top bar: page title + data controls (brand lives in sidebar) -->
-      <Border Grid.Row="0" Padding="20,16,20,4">
-        <Grid>
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="Auto"/>
-          </Grid.ColumnDefinitions>
-          <StackPanel Grid.Column="0" VerticalAlignment="Center">
-            <TextBlock x:Name="PageTitle" FontSize="18" FontWeight="SemiBold"
-                       Foreground="{DynamicResource Brush.Text}"/>
-            <TextBlock Text="{DynamicResource S.Subtitle}" Style="{StaticResource MutedText}" Margin="0,2,0,0"/>
-          </StackPanel>
-          <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-            <TextBlock Text="{DynamicResource S.RootFolder}" Style="{StaticResource FieldLabel}"
-                       VerticalAlignment="Center" Margin="0,0,8,0"/>
-            <TextBox x:Name="RootPathBox" Width="200" Text="D:\Vision_Log" VerticalAlignment="Center"
-                     KeyDown="RootPathBox_KeyDown"/>
-            <Button x:Name="BrowseButton" Content="{DynamicResource S.Browse}"
-                    Margin="8,0,0,0" Click="BrowseButton_Click"/>
-            <Button x:Name="RefreshButton" Content="&#x21BB;" Style="{StaticResource PrimaryButton}"
-                    FontSize="15" Padding="12,5" Margin="6,0,0,0" Click="RefreshButton_Click"
-                    ToolTip="{DynamicResource S.Refresh}"/>
-            <Button Content="{DynamicResource S.ExportCsv}" Margin="6,0,0,0" Click="ExportButton_Click"/>
-            <Border Style="{StaticResource SegmentedContainer}" Margin="16,0,0,0" VerticalAlignment="Center">
-              <StackPanel Orientation="Horizontal">
-                <Button x:Name="LangVi" Content="VN" Style="{StaticResource SegmentButton}" Click="Lang_Click" Tag="vi"/>
-                <Button x:Name="LangEn" Content="EN" Style="{StaticResource SegmentButton}" Click="Lang_Click" Tag="en"/>
-                <Button x:Name="LangKo" Content="KR" Style="{StaticResource SegmentButton}" Click="Lang_Click" Tag="ko"/>
-              </StackPanel>
-            </Border>
-            <Border Style="{StaticResource SegmentedContainer}" Margin="10,0,0,0" VerticalAlignment="Center">
-              <StackPanel Orientation="Horizontal">
-                <Button x:Name="ThemeDark" Content="{DynamicResource S.Dark}" Style="{StaticResource SegmentButton}" Click="Theme_Click" Tag="dark"/>
-                <Button x:Name="ThemeLight" Content="{DynamicResource S.Light}" Style="{StaticResource SegmentButton}" Click="Theme_Click" Tag="light"/>
-              </StackPanel>
-            </Border>
-          </StackPanel>
-        </Grid>
-      </Border>
-
-      <!-- Filter card -->
-      <Border Grid.Row="1" Style="{StaticResource PanelBorder}" Margin="20,10,20,0" Padding="16,12,16,6">
-        <WrapPanel Orientation="Horizontal">
-        <StackPanel Margin="0,0,12,6">
-          <TextBlock Text="{DynamicResource S.FromDate}" Style="{StaticResource FieldLabel}"/>
-          <DatePicker x:Name="FromDate" Width="128" SelectedDateChanged="Filter_Changed"/>
-        </StackPanel>
-        <StackPanel Margin="0,0,12,6">
-          <TextBlock Text="{DynamicResource S.ToDate}" Style="{StaticResource FieldLabel}"/>
-          <DatePicker x:Name="ToDate" Width="128" SelectedDateChanged="Filter_Changed"/>
-        </StackPanel>
-        <StackPanel Margin="0,0,12,6">
-          <TextBlock Text="{DynamicResource S.Equipment}" Style="{StaticResource FieldLabel}"/>
-          <ComboBox x:Name="EqpFilter" Width="132" SelectionChanged="Filter_Changed"/>
-        </StackPanel>
-        <StackPanel Margin="0,0,12,6">
-          <TextBlock Text="{DynamicResource S.Process}" Style="{StaticResource FieldLabel}"/>
-          <ComboBox x:Name="ProcessFilter" Width="132" SelectionChanged="Filter_Changed"/>
-        </StackPanel>
-        <StackPanel Margin="0,0,12,6">
-          <TextBlock Text="{DynamicResource S.MarkPos}" Style="{StaticResource FieldLabel}"/>
-          <ComboBox x:Name="MarkPosFilter" Width="112" SelectionChanged="Filter_Changed"/>
-        </StackPanel>
-        <StackPanel Margin="0,0,12,6">
-          <TextBlock Text="{DynamicResource S.Final}" Style="{StaticResource FieldLabel}"/>
-          <ComboBox x:Name="FinalFilter" Width="140" SelectionChanged="Filter_Changed"/>
-        </StackPanel>
-        <StackPanel Margin="0,0,12,6">
-          <TextBlock Text="{DynamicResource S.Outcome}" Style="{StaticResource FieldLabel}"/>
-          <ComboBox x:Name="OutcomeFilter" Width="140" SelectionChanged="Filter_Changed"/>
-        </StackPanel>
-        <StackPanel Margin="0,0,12,6">
-          <TextBlock Text="{DynamicResource S.ModelVer}" Style="{StaticResource FieldLabel}"/>
-          <ComboBox x:Name="ModelFilter" Width="132" SelectionChanged="Filter_Changed"/>
-        </StackPanel>
-        <StackPanel Margin="0,0,12,6">
-          <TextBlock Text="{DynamicResource S.Search}" Style="{StaticResource FieldLabel}"/>
-          <TextBox x:Name="SearchBox" Width="170" TextChanged="SearchBox_TextChanged"/>
-        </StackPanel>
-        <Button Content="{DynamicResource S.Reset}" VerticalAlignment="Bottom" Margin="0,0,0,4"
-                Click="ResetButton_Click"/>
-        </WrapPanel>
-      </Border>
-
-    <TabControl x:Name="MainTabs" Grid.Row="2" Margin="20,12,20,12">
-      <!-- Overview -->
-      <TabItem Header="{DynamicResource S.TabOverview}">
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
-          <StackPanel Margin="0,0,0,4">
-            <TextBlock x:Name="CoverageTextOverview" Style="{StaticResource MutedText}" Margin="2,0,0,10" Visibility="Collapsed"/>
-            <UniformGrid x:Name="KpiGrid" Columns="6" Margin="0,0,0,12"/>
-            <Grid Margin="0,0,0,12">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="62*"/>
-                <ColumnDefinition Width="12"/>
-                <ColumnDefinition Width="38*"/>
-              </Grid.ColumnDefinitions>
-              <Border Grid.Column="0" Style="{StaticResource PanelBorder}">
-                <StackPanel>
-                  <DockPanel>
-                    <TextBlock Text="{DynamicResource S.Trend}" Style="{StaticResource PanelTitle}"/>
-                    <TextBlock Text="{DynamicResource S.TrendNote}" Style="{StaticResource MutedText}"
-                               HorizontalAlignment="Right"/>
-                  </DockPanel>
-                  <ctl:TrendChart x:Name="Trend" Height="300" Margin="0,8,0,0"/>
-                </StackPanel>
-              </Border>
-              <Border Grid.Column="2" Style="{StaticResource PanelBorder}">
-                <StackPanel>
-                  <TextBlock Text="{DynamicResource S.Funnel}" Style="{StaticResource PanelTitle}"/>
-                  <ctl:FunnelControl x:Name="Funnel" Height="300" Margin="0,8,0,0"/>
-                </StackPanel>
-              </Border>
-            </Grid>
-            <!-- Worst cases thumbnails: height-capped (thumb 92px, card ~228px),
-                 collapses entirely when there is nothing to show. -->
-            <Border x:Name="WorstCasesCard" Style="{StaticResource PanelBorder}"
-                    Margin="0,0,0,12" Padding="16" Visibility="Collapsed">
-              <StackPanel>
-                <DockPanel>
-                  <Button DockPanel.Dock="Right" Content="{DynamicResource S.ViewAll}"
-                          Padding="10,4" VerticalAlignment="Center"
-                          Click="ViewAllCases_Click"/>
-                  <StackPanel>
-                    <TextBlock Text="{DynamicResource S.WorstCases}" Style="{StaticResource PanelTitle}"/>
-                    <TextBlock Text="{DynamicResource S.WorstCasesNote}" Style="{StaticResource MutedText}"
-                               Margin="0,2,0,0"/>
-                  </StackPanel>
-                </DockPanel>
-                <UniformGrid x:Name="WorstCasesGrid" Columns="4" Margin="0,12,-12,-12"
-                             SizeChanged="WorstCasesGrid_SizeChanged"/>
-              </StackPanel>
-            </Border>
-            <Grid>
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="38*"/>
-                <ColumnDefinition Width="12"/>
-                <ColumnDefinition Width="31*"/>
-                <ColumnDefinition Width="12"/>
-                <ColumnDefinition Width="31*"/>
-              </Grid.ColumnDefinitions>
-              <Border Grid.Column="0" Style="{StaticResource PanelBorder}">
-                <StackPanel>
-                  <TextBlock Text="{DynamicResource S.Hourly}" Style="{StaticResource PanelTitle}"/>
-                  <ctl:BarChart x:Name="Hourly" Height="230" Margin="0,8,0,0"/>
-                </StackPanel>
-              </Border>
-              <Border Grid.Column="2" Style="{StaticResource PanelBorder}">
-                <StackPanel>
-                  <TextBlock Text="{DynamicResource S.OutcomeMix}" Style="{StaticResource PanelTitle}"/>
-                  <ctl:DonutChart x:Name="OutcomeDonut" Height="230" Margin="0,8,0,0"/>
-                </StackPanel>
-              </Border>
-              <Border Grid.Column="4" Style="{StaticResource PanelBorder}">
-                <StackPanel>
-                  <TextBlock Text="{DynamicResource S.FinalFinder}" Style="{StaticResource PanelTitle}"/>
-                  <ctl:DonutChart x:Name="FinalDonut" Height="230" Margin="0,8,0,0"/>
-                </StackPanel>
-              </Border>
-            </Grid>
-            <Border Style="{StaticResource PanelBorder}" Margin="0,12,0,0">
-              <StackPanel>
-                <TextBlock Text="{DynamicResource S.NgByEqp}" Style="{StaticResource PanelTitle}"/>
-                <StackPanel x:Name="EqpBars" Margin="0,10,0,0"/>
-              </StackPanel>
-            </Border>
-          </StackPanel>
-        </ScrollViewer>
-      </TabItem>
-
-      <!-- Analysis -->
-      <TabItem Header="{DynamicResource S.TabAnalysis}">
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
-          <StackPanel Margin="0,0,0,4">
-            <TextBlock x:Name="CoverageTextAnalysis" Style="{StaticResource MutedText}" Margin="2,0,0,10" Visibility="Collapsed"/>
-            <UniformGrid Columns="3" Margin="0,0,0,12">
-              <Border Style="{StaticResource PanelBorder}" Margin="0,0,12,0">
-                <StackPanel>
-                  <TextBlock Text="{DynamicResource S.ByEqp}" Style="{StaticResource PanelTitle}"/>
-                  <StackPanel x:Name="ByEqpBars" Margin="0,10,0,0"/>
-                </StackPanel>
-              </Border>
-              <Border Style="{StaticResource PanelBorder}" Margin="0,0,12,0">
-                <StackPanel>
-                  <TextBlock Text="{DynamicResource S.ByProcess}" Style="{StaticResource PanelTitle}"/>
-                  <StackPanel x:Name="ByProcessBars" Margin="0,10,0,0"/>
-                </StackPanel>
-              </Border>
-              <Border Style="{StaticResource PanelBorder}">
-                <StackPanel>
-                  <TextBlock Text="{DynamicResource S.ByMarkPos}" Style="{StaticResource PanelTitle}"/>
-                  <StackPanel x:Name="ByMarkPosBars" Margin="0,10,0,0"/>
-                </StackPanel>
-              </Border>
-            </UniformGrid>
-            <UniformGrid Columns="2" Margin="0,0,0,12">
-              <Border Style="{StaticResource PanelBorder}" Margin="0,0,12,0">
-                <StackPanel>
-                  <TextBlock Text="{DynamicResource S.ByModel}" Style="{StaticResource PanelTitle}"/>
-                  <StackPanel x:Name="ByModelBars" Margin="0,10,0,0"/>
-                </StackPanel>
-              </Border>
-              <Border Style="{StaticResource PanelBorder}">
-                <StackPanel>
-                  <TextBlock Text="{DynamicResource S.ByPpid}" Style="{StaticResource PanelTitle}"/>
-                  <StackPanel x:Name="ByPpidBars" Margin="0,10,0,0"/>
-                </StackPanel>
-              </Border>
-            </UniformGrid>
-            <Border Style="{StaticResource PanelBorder}" Margin="0,0,0,12">
-              <StackPanel>
-                <TextBlock Text="{DynamicResource S.Heatmap}" Style="{StaticResource PanelTitle}"/>
-                <ctl:HeatmapControl x:Name="Heatmap" Height="210" Margin="0,8,0,0"/>
-              </StackPanel>
-            </Border>
-            <Grid Margin="0,0,0,12">
-              <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="50*"/>
-                <ColumnDefinition Width="12"/>
-                <ColumnDefinition Width="50*"/>
-              </Grid.ColumnDefinitions>
-              <Border Grid.Column="0" Style="{StaticResource PanelBorder}">
-                <StackPanel>
-                  <DockPanel>
-                    <TextBlock Text="{DynamicResource S.Scatter}" Style="{StaticResource PanelTitle}"/>
-                    <TextBlock Text="{DynamicResource S.ScatterNote}" Style="{StaticResource MutedText}"
-                               HorizontalAlignment="Right"/>
-                  </DockPanel>
-                  <ctl:ScatterChart x:Name="Scatter" Height="330" Margin="0,8,0,0"/>
-                </StackPanel>
-              </Border>
-              <Border Grid.Column="2" Style="{StaticResource PanelBorder}">
-                <StackPanel>
-                  <TextBlock Text="{DynamicResource S.DevHist}" Style="{StaticResource PanelTitle}"/>
-                  <ctl:BarChart x:Name="DevHistogram" Height="240" Margin="0,8,0,0"/>
-                  <TextBlock Text="{DynamicResource S.DevStats}" Style="{StaticResource PanelTitle}" Margin="0,12,0,0"/>
-                  <StackPanel x:Name="DevStatsPanel" Margin="0,8,0,0"/>
-                </StackPanel>
-              </Border>
-            </Grid>
-            <Border Style="{StaticResource PanelBorder}">
-              <StackPanel>
-                <TextBlock Text="{DynamicResource S.Quality}" Style="{StaticResource PanelTitle}"/>
-                <StackPanel x:Name="QualityPanel" Margin="0,10,0,0"/>
-              </StackPanel>
-            </Border>
-          </StackPanel>
-        </ScrollViewer>
-      </TabItem>
-
-      <!-- Inspector -->
-      <TabItem Header="{DynamicResource S.TabInspector}">
-        <Grid Margin="0,0,0,4">
-          <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="330"/>
-            <ColumnDefinition Width="12"/>
-            <ColumnDefinition Width="*"/>
-            <ColumnDefinition Width="12"/>
-            <ColumnDefinition Width="330"/>
-          </Grid.ColumnDefinitions>
-          <Border Grid.Column="0" Style="{StaticResource PanelBorder}">
-            <DockPanel>
-              <StackPanel DockPanel.Dock="Top">
-                <TextBlock Text="{DynamicResource S.CaseQueue}" Style="{StaticResource PanelTitle}"/>
-                <TextBlock Text="{DynamicResource S.CaseNote}" Style="{StaticResource MutedText}" Margin="0,3,0,10"/>
-              </StackPanel>
-              <ListBox x:Name="CaseList" SelectionChanged="CaseList_SelectionChanged"
-                       ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
-            </DockPanel>
-          </Border>
-          <Border Grid.Column="2" Style="{StaticResource PanelBorder}">
-            <DockPanel>
-              <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                <TextBlock Text="{DynamicResource S.Inspector}" Style="{StaticResource PanelTitle}"/>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                  <Button Content="{DynamicResource S.Fit}" Padding="10,4" Click="FitButton_Click"/>
-                  <Button Content="{DynamicResource S.Zoom}" Padding="10,4" Margin="6,0,0,0" Click="ZoomButton_Click"/>
-                </StackPanel>
-              </DockPanel>
-              <TextBlock x:Name="ImageInfoText" DockPanel.Dock="Bottom" Style="{StaticResource MutedText}" Margin="0,8,0,0"/>
-              <Border Background="{DynamicResource Brush.Stage}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="16">
-                <ScrollViewer x:Name="ImageScroll" HorizontalScrollBarVisibility="Auto"
-                              VerticalScrollBarVisibility="Auto">
-                  <Grid x:Name="ImageStage" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Image x:Name="OverlayImage" Stretch="Uniform"/>
-                    <Canvas x:Name="MarkerCanvas"/>
-                    <TextBlock x:Name="NoImageText" Foreground="{DynamicResource Brush.Muted}"
-                               FontFamily="{DynamicResource Font.Body}" FontSize="13"
-                               HorizontalAlignment="Center" VerticalAlignment="Center"
-                               TextAlignment="Center" TextWrapping="Wrap" Margin="30"/>
-                  </Grid>
-                </ScrollViewer>
-              </Border>
-            </DockPanel>
-          </Border>
-          <Border Grid.Column="4" Style="{StaticResource PanelBorder}">
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
-              <StackPanel>
-                <TextBlock Text="{DynamicResource S.Detail}" Style="{StaticResource PanelTitle}"/>
-                <StackPanel x:Name="DetailPanel" Margin="0,10,0,0"/>
-                <TextBlock Text="{DynamicResource S.Candidates}" Style="{StaticResource PanelTitle}" Margin="0,16,0,0"/>
-                <ListBox x:Name="CandidateList" Margin="0,8,0,0"
-                         SelectionChanged="CandidateList_SelectionChanged"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
-              </StackPanel>
-            </ScrollViewer>
-          </Border>
-        </Grid>
-      </TabItem>
-
-      <!-- Records -->
-      <TabItem Header="{DynamicResource S.TabRecords}">
-        <DockPanel Margin="0,0,0,4">
-          <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-            <TextBlock Text="{DynamicResource S.Records}" Style="{StaticResource PanelTitle}"/>
-            <TextBlock x:Name="RecordsCountText" Style="{StaticResource MutedText}" HorizontalAlignment="Right"/>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <TextBlock x:Name="PageTitle" Text="{DynamicResource S.TabOverview}" FontSize="18" FontWeight="Bold"
+                         Foreground="{DynamicResource Brush.Text}" VerticalAlignment="Bottom"/>
+              <TextBlock x:Name="PageSubtitle" Text="{DynamicResource S.Subtitle}"
+                         Style="{StaticResource MutedText}" FontSize="12"
+                         Margin="10,0,0,1" VerticalAlignment="Bottom"/>
+            </StackPanel>
           </DockPanel>
-          <TextBlock DockPanel.Dock="Bottom" Text="{DynamicResource S.ClickRow}"
-                     Style="{StaticResource MutedText}" Margin="0,8,0,0"/>
-          <DataGrid x:Name="RecordsGrid" AutoGenerateColumns="False" IsReadOnly="True"
-                    CanUserAddRows="False" SelectionMode="Single"
-                    MouseDoubleClick="RecordsGrid_MouseDoubleClick"
-                    SelectionChanged="RecordsGrid_SelectionChanged">
-            <DataGrid.Columns>
-              <DataGridTemplateColumn Header="{DynamicResource S.ImageCol}" Width="52" SortMemberPath="HasImage">
-              <DataGridTemplateColumn.CellTemplate>
-                <DataTemplate>
-                  <TextBlock Text="{Binding ImageStatusText}" FontSize="13" TextAlignment="Center"
-                             Foreground="{Binding HasImage, Converter={StaticResource ImageStatusBrush}}"
-                             ToolTip="{Binding ImagePath}"/>
-                </DataTemplate>
-              </DataGridTemplateColumn.CellTemplate>
-            </DataGridTemplateColumn>
-              <DataGridTextColumn Header="DateTime" Binding="{Binding TimeText}" Width="150"/>
-              <DataGridTextColumn Header="EQPID" Binding="{Binding EqpId}" Width="95"/>
-              <DataGridTextColumn Header="Process" Binding="{Binding ProcessName}" Width="110"/>
-              <DataGridTextColumn Header="MarkPos" Binding="{Binding MarkPos}" Width="80"/>
-              <DataGridTextColumn Header="CellID" Binding="{Binding CellId}" Width="170"/>
-              <DataGridTextColumn Header="Final" Binding="{Binding FinalMarkFinder}" Width="120"/>
-              <DataGridTextColumn Header="PPID" Binding="{Binding PpId}" Width="95"/>
-              <DataGridTextColumn Header="DL_USE" Binding="{Binding DlUse}" Width="70" ElementStyle="{StaticResource NumText}" HeaderStyle="{StaticResource NumHeader}"/>
-              <DataGridTextColumn Header="Model" Binding="{Binding DlModelVer}" Width="110"/>
-              <DataGridTextColumn Header="DL_Req" Binding="{Binding DlRequest}" Width="70" ElementStyle="{StaticResource NumText}" HeaderStyle="{StaticResource NumHeader}"/>
-              <DataGridTextColumn Header="Mark X,Y" Binding="{Binding MarkText}" Width="120" ElementStyle="{StaticResource NumText}" HeaderStyle="{StaticResource NumHeader}"/>
-              <DataGridTextColumn Header="DL X,Y" Binding="{Binding DlText}" Width="120" ElementStyle="{StaticResource NumText}" HeaderStyle="{StaticResource NumHeader}"/>
-              <DataGridTextColumn Header="Manual X,Y" Binding="{Binding ManualText}" Width="120" ElementStyle="{StaticResource NumText}" HeaderStyle="{StaticResource NumHeader}"/>
-              <DataGridTextColumn Header="Outcome" Binding="{Binding OutcomeKey}" Width="105"/>
-              <DataGridTextColumn Header="Δ Mark→DL" Binding="{Binding DeviationText}" Width="95" ElementStyle="{StaticResource NumText}" HeaderStyle="{StaticResource NumHeader}"/>
-            </DataGrid.Columns>
-          </DataGrid>
-        </DockPanel>
-      </TabItem>
 
-      <!-- Settings -->
-      <TabItem Header="{DynamicResource S.TabSettings}">
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
-          <StackPanel Margin="0,0,0,4" MaxWidth="860" HorizontalAlignment="Left">
-            <Border Style="{StaticResource PanelBorder}" Padding="20">
-              <StackPanel>
-                <TextBlock Text="{DynamicResource S.SettingsPaths}" Style="{StaticResource PanelTitle}"/>
-                <TextBlock Text="{DynamicResource S.SettingsPathsNote}" Style="{StaticResource MutedText}"
-                           TextWrapping="Wrap" Margin="0,4,0,16"/>
-                <StackPanel x:Name="SettingsPanel"/>
-                <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
-                  <Button Content="{DynamicResource S.SaveSettings}" Style="{StaticResource PrimaryButton}"
-                          Padding="16,7" Click="SaveSettings_Click"/>
-                  <Button Content="{DynamicResource S.ResetDefaults}" Padding="14,7" Margin="8,0,0,0"
-                          Click="ResetSettings_Click"/>
-                </StackPanel>
-                <TextBlock x:Name="SettingsStatusText" Style="{StaticResource MutedText}" Margin="0,12,0,0"/>
-                <TextBlock x:Name="ConfigPathText" Style="{StaticResource MutedText}" Margin="0,4,0,0"
-                           TextWrapping="Wrap"/>
+          <!-- Compact Filter Strip -->
+          <Border Style="{StaticResource PanelBorder}" Padding="10,6,10,6" CornerRadius="12" Margin="0,0,0,10">
+            <DockPanel LastChildFill="True">
+              <!-- Right Meta Chips -->
+              <StackPanel x:Name="FilterMetaPanel" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                <Border x:Name="RowsChip" Background="{DynamicResource Brush.Stage}" CornerRadius="99" Padding="9,3,9,3" Visibility="Collapsed">
+                  <TextBlock x:Name="RowsChipText" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Secondary}"/>
+                </Border>
+                <Border x:Name="AlignChip" Background="{DynamicResource Brush.AccentSoft}" CornerRadius="99" Padding="9,3,9,3" Margin="6,0,0,0" Visibility="Collapsed">
+                  <StackPanel Orientation="Horizontal">
+                    <Ellipse Width="6" Height="6" Fill="{DynamicResource Brush.Accent}" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                    <TextBlock x:Name="AlignChipText" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource Brush.Accent}"/>
+                  </StackPanel>
+                </Border>
               </StackPanel>
-            </Border>
-          </StackPanel>
-        </ScrollViewer>
-      </TabItem>
-    </TabControl>
 
-      <!-- Status / footer -->
-      <Border Grid.Row="3" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,1,0,0" Padding="20,8">
-        <DockPanel>
-          <TextBlock x:Name="StatusText" FontSize="12"
-                     Foreground="{DynamicResource Brush.Secondary}" VerticalAlignment="Center"/>
-          <TextBlock Text="{DynamicResource S.Footer}" Style="{StaticResource MutedText}"
-                     HorizontalAlignment="Right" VerticalAlignment="Center" Margin="24,0,0,0"/>
-        </DockPanel>
-      </Border>
-    </Grid>
+              <!-- Filter Controls -->
+              <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <DatePicker x:Name="FromDate" Width="118" SelectedDateChanged="Filter_Changed"
+                            ToolTip="{DynamicResource S.From}" Margin="0,1,4,1"/>
+                <TextBlock Text="→" Foreground="{DynamicResource Brush.Muted}" VerticalAlignment="Center" Margin="2,0,6,0"/>
+                <DatePicker x:Name="ToDate" Width="118" SelectedDateChanged="Filter_Changed"
+                            ToolTip="{DynamicResource S.To}" Margin="0,1,6,1"/>
+                <Border Width="1" Height="18" Background="{DynamicResource Brush.Border}" VerticalAlignment="Center" Margin="2,0,8,0"/>
+                <ComboBox x:Name="MarkPosFilter" Width="154" SelectionChanged="Filter_Changed"
+                          ToolTip="{DynamicResource S.MarkPos}" Margin="0,1,6,1"/>
+
+                <!-- Expandable Advanced Filters -->
+                <WrapPanel x:Name="AdvFilterPanel" Orientation="Horizontal" Visibility="Collapsed">
+                  <Border Width="1" Height="18" Background="{DynamicResource Brush.Border}" VerticalAlignment="Center" Margin="2,0,8,0"/>
+                  <ComboBox x:Name="OutcomeFilter" Width="136" SelectionChanged="Filter_Changed" Margin="0,1,6,1"/>
+                  <ComboBox x:Name="ModelFilter" Width="136" SelectionChanged="Filter_Changed" Margin="0,1,6,1"/>
+                  <ComboBox x:Name="EqpFilter" Width="126" SelectionChanged="Filter_Changed" Margin="0,1,6,1"/>
+                  <ComboBox x:Name="ProcessFilter" Width="126" SelectionChanged="Filter_Changed" Margin="0,1,6,1"/>
+                  <ComboBox x:Name="FinalFilter" Width="136" SelectionChanged="Filter_Changed" Margin="0,1,6,1"/>
+                </WrapPanel>
+
+                <TextBox x:Name="SearchBox" Width="148" TextChanged="SearchBox_TextChanged"
+                         ToolTip="{DynamicResource S.Search}" Margin="0,1,6,1"/>
+                <Button x:Name="AdvToggleBtn" Content="⋯" Padding="9,4" Click="AdvToggle_Click" Margin="0,1,6,1"/>
+                <Border x:Name="ActiveFilterBadge" Background="{DynamicResource Brush.Accent}" CornerRadius="99"
+                        Padding="7,2,7,2" VerticalAlignment="Center" Margin="0,0,6,0" Visibility="Collapsed">
+                  <TextBlock x:Name="ActiveFilterCountText" FontSize="10.5" FontWeight="Bold" Foreground="#FFFFFF"/>
+                </Border>
+                <Button x:Name="ResetFilterBtn" Content="✕" Padding="8,4" Click="ResetButton_Click"
+                        ToolTip="{DynamicResource S.Reset}" Visibility="Collapsed" Margin="0,1,0,1"/>
+              </WrapPanel>
+            </DockPanel>
+          </Border>
+
+          <!-- Compact Status Line -->
+          <TextBlock x:Name="StatusText" Style="{StaticResource MutedText}" FontSize="11.5"
+                     Margin="2,0,0,8" Visibility="Collapsed"/>
+
+          <!-- ===== View Switcher ===== -->
+          <TabControl x:Name="MainTabs">
+            <!-- 0: Overview -->
+            <TabItem>
+              <StackPanel x:Name="OverviewHost"/>
+            </TabItem>
+
+            <!-- 1: Overlay Image Workstation -->
+            <TabItem>
+              <Grid x:Name="OverlayHost"/>
+            </TabItem>
+
+            <!-- 2: Records -->
+            <TabItem>
+              <Border Style="{StaticResource PanelBorder}" Padding="15,15,17,15">
+                <StackPanel>
+                  <TextBlock Text="{DynamicResource S.Records}" Style="{StaticResource PanelTitle}"/>
+                  <TextBlock x:Name="RecordsCoverageText" Style="{StaticResource MutedText}" Margin="0,3,0,10"/>
+                  <DataGrid x:Name="RecordsGrid" AutoGenerateColumns="False" IsReadOnly="True"
+                            CanUserAddRows="False" SelectionMode="Single"
+                            MaxHeight="680"
+                            ScrollViewer.VerticalScrollBarVisibility="Auto"
+                            ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                            MouseDoubleClick="RecordsGrid_MouseDoubleClick">
+                    <DataGrid.Columns>
+                      <DataGridTemplateColumn Header="{DynamicResource S.ImageCol}" Width="48" SortMemberPath="HasImage">
+                        <DataGridTemplateColumn.CellTemplate>
+                          <DataTemplate>
+                            <TextBlock Text="{Binding ImageStatusText}" FontSize="13" TextAlignment="Center"
+                                       Foreground="{Binding HasImage, Converter={StaticResource ImageStatusBrush}}"
+                                       ToolTip="{Binding ImagePath}"/>
+                          </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                      </DataGridTemplateColumn>
+                      <DataGridTextColumn Header="DateTime" Binding="{Binding TimeText}" Width="148" SortMemberPath="DateTime"/>
+                      <DataGridTextColumn Header="Equipment" Binding="{Binding EqpId}" Width="105"/>
+                      <DataGridTemplateColumn Header="CellID" Width="175" SortMemberPath="CellId">
+                        <DataGridTemplateColumn.CellTemplate>
+                          <DataTemplate>
+                            <TextBlock Text="{Binding CellId}" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Brush.Text}" TextTrimming="CharacterEllipsis"/>
+                          </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                      </DataGridTemplateColumn>
+                      <DataGridTemplateColumn Header="MarkPos" Width="115" SortMemberPath="ShortMarkPos">
+                        <DataGridTemplateColumn.CellTemplate>
+                          <DataTemplate>
+                            <TextBlock Text="{Binding ShortMarkPos}" ToolTip="{Binding MarkPos}"/>
+                          </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                      </DataGridTemplateColumn>
+                      <DataGridTextColumn Header="Final" Binding="{Binding FinalMarkFinder}" Width="125"/>
+                      <DataGridTemplateColumn Header="Outcome" Width="112" SortMemberPath="Outcome">
+                        <DataGridTemplateColumn.CellTemplate>
+                          <DataTemplate>
+                            <TextBlock Text="{Binding Outcome, Converter={StaticResource OutcomeDisplay}}"
+                                       Foreground="{Binding Outcome, Converter={StaticResource OutcomeBrush}}"
+                                       FontWeight="SemiBold"/>
+                          </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                      </DataGridTemplateColumn>
+                      <DataGridTextColumn Header="DL model" Binding="{Binding DlModelVer}" Width="115"/>
+                      <DataGridTextColumn Header="Mark→DL px" Binding="{Binding DeviationText}" Width="95"
+                                          SortMemberPath="DeviationSortValue"
+                                          ElementStyle="{StaticResource NumText}" HeaderStyle="{StaticResource NumHeader}"/>
+                      <DataGridTextColumn Header="PPID" Binding="{Binding PpId}" Width="110"/>
+                    </DataGrid.Columns>
+                  </DataGrid>
+                  <DockPanel Margin="0,10,0,0">
+                    <TextBlock x:Name="RecordsHintText" Style="{StaticResource MutedText}" VerticalAlignment="Center"/>
+                  </DockPanel>
+                </StackPanel>
+              </Border>
+            </TabItem>
+
+            <!-- 3: Settings -->
+            <TabItem>
+              <Grid x:Name="SettingsHost"/>
+            </TabItem>
+          </TabControl>
+        </StackPanel>
+      </Grid>
+    </ScrollViewer>
   </Grid>
 </Window>
