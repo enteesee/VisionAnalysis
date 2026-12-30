@@ -99,4 +99,8 @@
   <sys:String x:Key="S.NavSection">PHÂN TÍCH</sys:String>
   <sys:String x:Key="S.SummaryNg">Vision NG</sys:String>
   <sys:String x:Key="S.SummarySub">{0} gọi DL · cứu {1}%</sys:String>
+  <sys:String x:Key="S.WorstCases">Ca cần xem ảnh</sys:String>
+  <sys:String x:Key="S.WorstCasesNote">Manual và lệch lớn nhất — bấm để mở Ảnh Overlay</sys:String>
+  <sys:String x:Key="S.ViewAll">Xem tất cả →</sys:String>
+  <sys:String x:Key="S.NoImageShort">Không có ảnh</sys:String>
 </ResourceDictionary>

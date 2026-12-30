@@ -99,4 +99,8 @@
   <sys:String x:Key="S.NavSection">ANALYSIS</sys:String>
   <sys:String x:Key="S.SummaryNg">Vision NG</sys:String>
   <sys:String x:Key="S.SummarySub">{0} DL requests · rescue {1}%</sys:String>
+  <sys:String x:Key="S.WorstCases">Cases to inspect</sys:String>
+  <sys:String x:Key="S.WorstCasesNote">Manual and largest deviations — click to open Overlay</sys:String>
+  <sys:String x:Key="S.ViewAll">View all →</sys:String>
+  <sys:String x:Key="S.NoImageShort">No image</sys:String>
 </ResourceDictionary>

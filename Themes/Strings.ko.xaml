@@ -99,4 +99,8 @@
   <sys:String x:Key="S.NavSection">분석</sys:String>
   <sys:String x:Key="S.SummaryNg">Vision NG</sys:String>
   <sys:String x:Key="S.SummarySub">DL 요청 {0} · 복구 {1}%</sys:String>
+  <sys:String x:Key="S.WorstCases">확인이 필요한 케이스</sys:String>
+  <sys:String x:Key="S.WorstCasesNote">Manual 및 편차 큰 순 — 클릭하면 오버레이 열기</sys:String>
+  <sys:String x:Key="S.ViewAll">모두 보기 →</sys:String>
+  <sys:String x:Key="S.NoImageShort">이미지 없음</sys:String>
 </ResourceDictionary>

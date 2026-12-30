@@ -217,6 +217,25 @@
                 </StackPanel>
               </Border>
             </Grid>
+            <!-- Worst cases thumbnails: height-capped (thumb 92px, card ~228px),
+                 collapses entirely when there is nothing to show. -->
+            <Border x:Name="WorstCasesCard" Style="{StaticResource PanelBorder}"
+                    Margin="0,0,0,12" Padding="16" Visibility="Collapsed">
+              <StackPanel>
+                <DockPanel>
+                  <Button DockPanel.Dock="Right" Content="{DynamicResource S.ViewAll}"
+                          Padding="10,4" VerticalAlignment="Center"
+                          Click="ViewAllCases_Click"/>
+                  <StackPanel>
+                    <TextBlock Text="{DynamicResource S.WorstCases}" Style="{StaticResource PanelTitle}"/>
+                    <TextBlock Text="{DynamicResource S.WorstCasesNote}" Style="{StaticResource MutedText}"
+                               Margin="0,2,0,0"/>
+                  </StackPanel>
+                </DockPanel>
+                <UniformGrid x:Name="WorstCasesGrid" Columns="4" Margin="0,12,-12,-12"
+                             SizeChanged="WorstCasesGrid_SizeChanged"/>
+              </StackPanel>
+            </Border>
             <Grid>
               <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="38*"/>

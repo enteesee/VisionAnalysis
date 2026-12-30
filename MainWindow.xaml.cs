@@ -30,6 +30,31 @@ namespace VisionDoctor
         private double _zoom = 1.0;
         private string _language = "vi";
         private string _theme = "light";
+        private readonly Dictionary<string, ThumbEntry> _thumbCache =
+            new Dictionary<string, ThumbEntry>();
+        private readonly List<WorstTile> _worstTiles = new List<WorstTile>();
+        private int _worstGeneration;
+
+        private class ThumbEntry
+        {
+            public BitmapSource Bitmap;
+            public int OrigW;
+            public int OrigH;
+        }
+
+        private class WorstTile
+        {
+            public MatchingRecord Record;
+            public Grid ThumbBox;
+            public Image Img;
+            public Canvas Overlay;
+            public TextBlock Placeholder;
+            public double Fx;
+            public double Fy;
+            public bool HasPoint;
+            public Color Dot;
+            public double Aspect; // original image W/H, 0 until loaded
+        }
 
         public MainWindow()
         {
@@ -237,6 +262,7 @@ namespace VisionDoctor
             UpdateSummaryCard(sum);
             BuildKpis(sum, days);
             BuildOverview(sum, days);
+            BuildWorstCases();
             BuildAnalysis();
             BuildCaseQueue();
             RecordsGrid.ItemsSource = _filtered;
@@ -456,6 +482,272 @@ namespace VisionDoctor
             FinalDonut.InvalidateVisual();
 
             FillBars(EqpBars, Statistics.GroupBy(_filtered, r => r.EqpId, 8, true));
+        }
+
+        // ---------------- Worst cases card (Overview) ----------------
+        // Height discipline: thumbnail box is fixed at 92px (+8px inset) tall, so the
+        // whole card stays ~228px at full width and simply scrolls with the
+        // rest of Overview on short screens (e.g. 1366x768). No cases ->
+        // card collapses entirely instead of leaving an empty tall panel.
+
+        private void BuildWorstCases()
+        {
+            List<MatchingRecord> cases = PriorityCases().Take(4).ToList();
+            int generation = ++_worstGeneration;
+            WorstCasesGrid.Children.Clear();
+            _worstTiles.Clear();
+            if (cases.Count == 0)
+            {
+                WorstCasesCard.Visibility = Visibility.Collapsed;
+                return;
+            }
+            WorstCasesCard.Visibility = Visibility.Visible;
+            UpdateWorstColumns();
+
+            var pending = new List<KeyValuePair<WorstTile, string>>();
+            foreach (MatchingRecord r in cases)
+            {
+                WorstTile tile;
+                WorstCasesGrid.Children.Add(BuildWorstTile(r, out tile));
+                _worstTiles.Add(tile);
+                ImageMatch match = ImageMatcher.FindCandidates(r, _images, 1).FirstOrDefault();
+                if (match == null)
+                {
+                    tile.Placeholder.Text = S("NoImageShort");
+                }
+                else
+                {
+                    tile.Placeholder.Text = "…";
+                    pending.Add(new KeyValuePair<WorstTile, string>(tile, match.Image.FullPath));
+                }
+            }
+            if (pending.Count == 0) return;
+
+            // Decode thumbnails off the UI thread at ~480px wide, cached by path.
+            Task.Run(() =>
+            {
+                var loaded = new List<KeyValuePair<WorstTile, ThumbEntry>>();
+                foreach (KeyValuePair<WorstTile, string> item in pending)
+                    loaded.Add(new KeyValuePair<WorstTile, ThumbEntry>(
+                        item.Key, LoadThumb(item.Value)));
+                Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    if (generation != _worstGeneration) return; // stale filter state
+                    foreach (KeyValuePair<WorstTile, ThumbEntry> item in loaded)
+                        ApplyThumb(item.Key, item.Value);
+                }));
+            });
+        }
+
+        private Border BuildWorstTile(MatchingRecord r, out WorstTile tile)
+        {
+            tile = new WorstTile
+            {
+                Record = r,
+                Dot = r.Outcome == Outcome.Manual ? Palette.Magenta
+                    : r.Outcome == Outcome.DlNoResult ? Palette.Muted : Palette.Accent
+            };
+            WorstTile captured = tile;
+
+            var thumbBox = new Grid
+            {
+                Height = 92,
+                Margin = new Thickness(8, 8, 8, 0),
+                ClipToBounds = true
+            };
+            thumbBox.SetResourceReference(Panel.BackgroundProperty, "Brush.Stage");
+            var img = new Image { Stretch = Stretch.Uniform };
+            var overlay = new Canvas();
+            var placeholder = new TextBlock
+            {
+                FontFamily = new FontFamily("Segoe UI, Malgun Gothic"),
+                FontSize = 12,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            placeholder.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Muted");
+            thumbBox.Children.Add(img);
+            thumbBox.Children.Add(overlay);
+            thumbBox.Children.Add(placeholder);
+            thumbBox.SizeChanged += delegate
+            {
+                // Rounded thumbnail corners (Border alone does not clip children).
+                thumbBox.Clip = new RectangleGeometry(
+                    new Rect(0, 0, thumbBox.ActualWidth, thumbBox.ActualHeight), 10, 10);
+                PositionWorstDot(captured);
+            };
+            tile.ThumbBox = thumbBox;
+            tile.Img = img;
+            tile.Overlay = overlay;
+            tile.Placeholder = placeholder;
+
+            double dev = r.Outcome == Outcome.Manual && !double.IsNaN(r.DeviationMarkManual)
+                ? r.DeviationMarkManual : r.DeviationMarkDl;
+            string sub = S(r.OutcomeKey) +
+                (double.IsNaN(dev) ? "" : " · Δ " + dev.ToString("0.0") + " px");
+            var cellText = new TextBlock
+            {
+                Text = string.IsNullOrEmpty(r.CellId) ? "—" : r.CellId,
+                FontFamily = new FontFamily("Segoe UI, Malgun Gothic"),
+                FontSize = 13,
+                FontWeight = FontWeights.SemiBold,
+                TextTrimming = TextTrimming.CharacterEllipsis
+            };
+            cellText.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Text");
+            var subText = new TextBlock
+            {
+                Text = sub,
+                FontFamily = new FontFamily("Segoe UI, Malgun Gothic"),
+                FontSize = 12,
+                Margin = new Thickness(0, 2, 0, 0),
+                TextTrimming = TextTrimming.CharacterEllipsis
+            };
+            subText.SetResourceReference(TextBlock.ForegroundProperty, "Brush.Muted");
+            var textPanel = new StackPanel { Margin = new Thickness(12, 8, 12, 10) };
+            textPanel.Children.Add(cellText);
+            textPanel.Children.Add(subText);
+
+            var stack = new StackPanel();
+            stack.Children.Add(thumbBox);
+            stack.Children.Add(textPanel);
+
+            var border = new Border
+            {
+                Style = (Style)TryFindResource("PanelBorder"),
+                Padding = new Thickness(0),
+                CornerRadius = new CornerRadius(14),
+                Margin = new Thickness(0, 0, 12, 12),
+                Cursor = Cursors.Hand,
+                ToolTip = r.CellId + " · " + r.TimeText,
+                Child = stack
+            };
+            MatchingRecord record = r;
+            border.MouseLeftButtonUp += delegate
+            {
+                SyncCaseSelection(record);
+                SelectRecord(record, true);
+            };
+            return border;
+        }
+
+        private ThumbEntry LoadThumb(string path)
+        {
+            lock (_thumbCache)
+            {
+                ThumbEntry cached;
+                if (_thumbCache.TryGetValue(path, out cached)) return cached;
+            }
+            try
+            {
+                int origW = 0, origH = 0;
+                BitmapDecoder decoder = BitmapDecoder.Create(new Uri(path, UriKind.Absolute),
+                    BitmapCreateOptions.DelayCreation, BitmapCacheOption.None);
+                if (decoder.Frames.Count > 0)
+                {
+                    origW = decoder.Frames[0].PixelWidth;
+                    origH = decoder.Frames[0].PixelHeight;
+                }
+                var bitmap = new BitmapImage();
+                bitmap.BeginInit();
+                bitmap.UriSource = new Uri(path, UriKind.Absolute);
+                bitmap.DecodePixelWidth = 480;
+                bitmap.CacheOption = BitmapCacheOption.OnLoad;
+                bitmap.EndInit();
+                bitmap.Freeze();
+                var entry = new ThumbEntry { Bitmap = bitmap, OrigW = origW, OrigH = origH };
+                lock (_thumbCache) { _thumbCache[path] = entry; }
+                return entry;
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private void ApplyThumb(WorstTile tile, ThumbEntry entry)
+        {
+            if (entry == null || entry.Bitmap == null)
+            {
+                tile.Placeholder.Text = S("NoImageShort");
+                return;
+            }
+            tile.Img.Source = entry.Bitmap;
+            tile.Placeholder.Visibility = Visibility.Collapsed;
+            if (entry.OrigW > 0 && entry.OrigH > 0)
+            {
+                tile.Aspect = (double)entry.OrigW / entry.OrigH;
+                MatchingRecord r = tile.Record;
+                if (r != null && r.HasMark)
+                {
+                    bool normalized = r.MarkX <= 1.5 && r.MarkY <= 1.5;
+                    tile.Fx = normalized ? r.MarkX : r.MarkX / entry.OrigW;
+                    tile.Fy = normalized ? r.MarkY : r.MarkY / entry.OrigH;
+                    tile.HasPoint = tile.Fx >= 0 && tile.Fx <= 1 &&
+                                    tile.Fy >= 0 && tile.Fy <= 1;
+                }
+            }
+            PositionWorstDot(tile);
+        }
+
+        /// <summary>Marker dot at the Mark point, mapped through the letterboxed
+        /// Uniform image rect inside the fixed-height thumbnail box.</summary>
+        private void PositionWorstDot(WorstTile tile)
+        {
+            tile.Overlay.Children.Clear();
+            if (!tile.HasPoint || tile.Aspect <= 0) return;
+            double boxW = tile.ThumbBox.ActualWidth;
+            double boxH = tile.ThumbBox.ActualHeight;
+            if (boxW <= 0 || boxH <= 0) return;
+            double dispW = Math.Min(boxW, boxH * tile.Aspect);
+            double dispH = dispW / tile.Aspect;
+            double x = (boxW - dispW) / 2 + tile.Fx * dispW;
+            double y = (boxH - dispH) / 2 + tile.Fy * dispH;
+            var dot = new Ellipse
+            {
+                Width = 14,
+                Height = 14,
+                Fill = Palette.B(tile.Dot),
+                Stroke = Brushes.White,
+                StrokeThickness = 2.5
+            };
+            Canvas.SetLeft(dot, x - 7);
+            Canvas.SetTop(dot, y - 7);
+            tile.Overlay.Children.Add(dot);
+        }
+
+        private void SyncCaseSelection(MatchingRecord record)
+        {
+            foreach (object item in CaseList.Items)
+            {
+                var listItem = item as ListBoxItem;
+                if (listItem != null && listItem.Tag == record)
+                {
+                    CaseList.SelectedItem = listItem;
+                    CaseList.ScrollIntoView(listItem);
+                    break;
+                }
+            }
+        }
+
+        private void ViewAllCases_Click(object sender, RoutedEventArgs e)
+        {
+            MainTabs.SelectedIndex = 2;
+            UpdateNav();
+        }
+
+        private void WorstCasesGrid_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            UpdateWorstColumns();
+        }
+
+        /// <summary>4 across on wide content, 2x2 mid, 1 column narrow.</summary>
+        private void UpdateWorstColumns()
+        {
+            double width = WorstCasesGrid.ActualWidth;
+            if (width <= 0) width = Math.Max(0, ActualWidth - 300);
+            int columns = width >= 1200 ? 4 : (width >= 800 ? 2 : 1);
+            if (WorstCasesGrid.Columns != columns)
+                WorstCasesGrid.Columns = columns;
         }
 
         private static DonutSlice Slice(string label, double value, Color color)
@@ -1109,6 +1401,7 @@ namespace VisionDoctor
             base.OnRenderSizeChanged(sizeInfo);
             // Responsive KPI strip: 6 / 3 / 2 columns by window width.
             KpiGrid.Columns = ActualWidth >= 1400 ? 6 : (ActualWidth >= 1050 ? 3 : 2);
+            UpdateWorstColumns();
             // Sidebar collapses to a 64px icon rail under ~1100px.
             bool rail = ActualWidth < 1100;
             SidebarColumn.Width = new GridLength(rail ? 64 : 224);

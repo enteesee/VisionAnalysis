@@ -66,7 +66,11 @@ Trên ảnh Overlay: **đỏ** = Mark_X/Y (VISION NG), **xanh dương** = DL_X/Y
 ## Tính năng
 
 - **Tổng quan:** 6 KPI + sparkline + delta so nửa đầu kỳ, xu hướng theo ngày,
-  phễu xử lý, biểu đồ giờ, donut kết quả / Final Mark Finder, NG theo thiết bị.
+  phễu xử lý, thẻ **Ca cần xem ảnh** (4 ca Manual/lệch lớn nhất kèm ảnh thu nhỏ
+  + chấm marker, bấm mở đúng ca ở Ảnh Overlay; thẻ cao cố định ~228px, thu
+  4 → 2×2 → 1 cột theo bề ngang và ẩn hẳn khi không có ca nào), biểu đồ giờ,
+  donut kết quả / Final Mark Finder, NG theo thiết bị. Tổng quan cuộn dọc nên
+  màn hình thấp (1366×768) vẫn xem đủ, không bị cắt.
 - **Phân tích:** phân rã NG%/cứu%/Manual% theo EQPID, công đoạn, MarkPos,
   phiên bản DL Model (kể cả `No Version`), top PPID; heatmap NG% thiết bị × giờ;
   scatter độ lệch ΔX/ΔY; histogram + thống kê lệch; 6 kiểm tra bất thường dữ liệu.
