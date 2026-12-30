@@ -273,6 +273,23 @@ td,th{overflow:hidden;text-overflow:ellipsis}
 .devbucket.hot .bar i{background:#DC2626}
 .devbucket b{color:var(--ink);font-weight:600;text-align:right;white-space:nowrap}
 .recttip{position:absolute;z-index:6;pointer-events:none;background:rgba(15,15,22,.92);color:#fff;border-radius:9px;padding:7px 10px;font-size:11.5px;line-height:1.55;font-variant-numeric:tabular-nums;display:none;max-width:240px}
+
+/* ===== advanced analytics ===== */
+.an-row1{flex:.62}.an-row2{flex:1}.an-row3{grid-template-columns:repeat(4,minmax(0,1fr));flex:1.05}
+.corrrow{display:grid;grid-template-columns:104px minmax(0,1fr) 44px;gap:7px;align-items:center;font-size:11px;margin:4px 0;color:var(--muted)}
+.corrrow .bar{height:8px;background:var(--stage);border-radius:99px;position:relative;overflow:hidden}
+.corrrow .bar i{position:absolute;top:0;height:100%;border-radius:99px}
+.corrrow b{text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
+.insight.clickable{cursor:pointer;border-radius:8px;padding-left:4px;padding-right:4px}
+.insight.clickable:hover{background:var(--stage)}
+.riskrow{display:grid;grid-template-columns:76px minmax(0,1fr) 40px;gap:7px;align-items:center;font-size:11px;margin:4px 0}
+.riskrow .bar{height:8px;background:var(--stage);border-radius:99px;overflow:hidden}
+.riskrow .bar i{display:block;height:100%;border-radius:99px;background:#DC2626}
+.riskrow b{text-align:right;font-variant-numeric:tabular-nums}
+.mini{font-size:11px;color:var(--muted);line-height:1.55}
+.mini b{color:var(--ink)}
+@media(max-width:1380px){.an-row3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.an-row3{grid-template-columns:minmax(0,1fr)}}
 </style></head>
 <body>
 <aside class="side">
@@ -641,6 +658,122 @@ function deltaPill(rs,fn,goodWhenDown){
  const good=goodWhenDown?d<0:d>0;
  return `<span class="pill"><b class="${good?"up":"down"}">${d>0?"▲":"▼"} ${Math.abs(d).toFixed(1)}%</b></span>`;
 }
+
+/* ===== advanced analytics (real computations) ===== */
+function wilson(k,n){if(!n)return[0,0];const z=1.96,p=k/n,d=1+z*z/n;
+ const c=(p+z*z/(2*n))/d,m=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;
+ return[Math.max(0,c-m),Math.min(1,c+m)]}
+function ranks(a){const s=a.map((v,i)=>[v,i]).sort((x,y)=>x[0]-y[0]);const r=new Array(a.length);
+ s.forEach((x,i)=>r[x[1]]=i);return r}
+const spearman=(xs,ys)=>pearson(ranks(xs),ranks(ys));
+function advanced(s){
+ const visionOnly=s.n?s.ok/s.n:0;
+ const uplift=s.finalOkRate-visionOnly;
+ const ci=wilson(s.rescued,s.ng);
+ const rescuedDevs=filtered.filter(r=>r.outcome==="rescued"&&(r.devDL||0)>0).map(r=>r.devDL);
+ const devTotal=rescuedDevs.reduce((a,b)=>a+b,0);
+ // CellID join Align <-> Matching
+ const cellAgg={};
+ for(const r of filtered){const c=cellAgg[r.cell]=cellAgg[r.cell]||{n:0,ng:0,dev:0,devN:0};
+  c.n++;if(r.dlReq)c.ng++;if(r.devDL){c.dev+=r.devDL;c.devN++}}
+ const joined=alignRows.filter(a=>cellAgg[a.cell]).map(a=>{
+  const c=cellAgg[a.cell];
+  const scores=a.cams.map(x=>x.score).filter(x=>x>0);
+  const near=a.lens.filter(l=>Math.abs(l.value-l.spec)>l.tor*0.8).length;
+  return {cell:a.cell,ngAny:c.ng>0?1:0,ngRate:c.n?c.ng/c.n:0,
+   dev:c.devN?c.dev/c.devN:0,score:scores.length?avg(scores):null,
+   scoreMin:scores.length?Math.min(...scores):null,
+   revMag:Math.hypot(a.revx,a.revy),revT:Math.abs(a.revt),ptime:a.ptime,near}});
+ const corrFeat=(key,target)=>{
+  const rows=joined.filter(j=>j[key]!==null&&j[key]!==undefined);
+  if(rows.length<10)return null;
+  return {r:pearson(rows.map(j=>j[key]),rows.map(j=>j[target])),
+          rho:spearman(rows.map(j=>j[key]),rows.map(j=>j[target])),n:rows.length}};
+ const corrs=[
+  [tr("Align score","Align 점수"),corrFeat("score","ngAny")],
+  [tr("Min cam score","최소 캠 점수"),corrFeat("scoreMin","ngAny")],
+  ["|Rev|",corrFeat("revMag","ngAny")],
+  ["|Rev_T|",corrFeat("revT","ngAny")],
+  ["ProcessTime",corrFeat("ptime","ngAny")],
+  [tr("Length near-boundary","길이 경계 근접"),corrFeat("near","ngAny")],
+  [tr("Align score → deviation","Align 점수 → 편차"),corrFeat("score","dev")],
+  ["|Rev| → deviation",corrFeat("revMag","dev")]];
+ const quartile=(key)=>{
+  const rows=joined.filter(j=>j[key]!==null).sort((a,b)=>a[key]-b[key]);
+  if(rows.length<20)return null;
+  const q1=rows.slice(0,rows.length/4),q4=rows.slice(rows.length*3/4);
+  return {q1:avg(q1.map(j=>j.ngAny)),q4:avg(q4.map(j=>j.ngAny))}};
+ // composite risk per MarkPos
+ const mpNames=uniq(filtered,"markpos");
+ const camScore={};
+ for(const a of alignRows)for(const c of a.cams){if(c.score>0)(camScore[c.name]=camScore[c.name]||[]).push(c.score)}
+ const mpStats=mpNames.map(nm=>{
+  const rs=filtered.filter(r=>r.markpos===nm),x=stats(rs);
+  const out=rs.filter(r=>(r.devDL||0)>100).length;
+  const sc=camScore[nm]?avg(camScore[nm]):null;
+  return {nm,x,out,outRate:x.ng?out/x.ng:0,score:sc}});
+ const norm01=(v,arr)=>{const mx=Math.max(...arr,1e-9);return v/mx};
+ mpStats.forEach(m=>{
+  m.risk=100*(0.4*norm01(m.x.ngRate,mpStats.map(z=>z.x.ngRate))
+   +0.25*norm01(m.outRate,mpStats.map(z=>z.outRate))
+   +0.2*(m.x.ng?1-m.x.rescueRate:0)
+   +0.15*(m.score!==null?Math.max(0,Math.min(1,(1-m.score)/0.15)):0));});
+ const risk=[...mpStats].sort((a,b)=>b.risk-a.risk);
+ // SPC p-chart daily
+ const days={};for(const r of filtered){const k=dayKey(r.dt);(days[k]=days[k]||[]).push(r)}
+ const dkeys=Object.keys(days).sort();
+ const spc=dkeys.map(k=>{const x=stats(days[k]);
+  const se=Math.sqrt(s.ngRate*(1-s.ngRate)/Math.max(x.n,1));
+  return {k,n:x.n,rate:x.ngRate,ucl:s.ngRate+3*se,lcl:Math.max(0,s.ngRate-3*se),
+   out:x.ngRate>s.ngRate+3*se||x.ngRate<Math.max(0,s.ngRate-3*se)}});
+ // outliers z / IQR on deviation
+ const devs=s.devs,dm=avg(devs),ds=sd(devs);
+ const zOut=devs.filter(d=>ds&&Math.abs(d-dm)/ds>3).length;
+ const q1d=quantile(devs,.25),q3d=quantile(devs,.75),iqr=q3d-q1d;
+ const iqrOut=devs.filter(d=>d>q3d+1.5*iqr).length;
+ // shift first vs second half
+ const half=Math.floor(filtered.length/2);
+ const shift=filtered.length>100?stats(filtered.slice(half)).ngRate-stats(filtered.slice(0,half)).ngRate:0;
+ // hour pattern
+ const hours=Array.from({length:24},(_,hh)=>{
+  const rs=filtered.filter(r=>r.dt.getHours()===hh);return {hh,x:stats(rs)}});
+ const peakHour=[...hours].filter(o=>o.x.n>=30).sort((a,b)=>b.x.ngRate-a.x.ngRate)[0];
+ // score bins vs NG (joined cells)
+ const bins=[[0,.9,"<0.90"],[.9,.95,"0.90–.95"],[.95,.99,"0.95–.99"],[.99,2,"≥0.99"]]
+  .map(([a,b,lb])=>{const rows=joined.filter(j=>j.scoreMin!==null&&j.scoreMin>=a&&j.scoreMin<b);
+   return {lb,n:rows.length,ngRate:rows.length?avg(rows.map(j=>j.ngAny)):null}});
+ return {visionOnly,uplift,ci,devTotal,joined,corrs,
+  qRev:quartile("revMag"),qScore:quartile("scoreMin"),
+  risk,spc,zOut,iqrOut,shift,hours,peakHour,bins};
+}
+function rankedInsights(s,adv){
+ const out=[];const push=(sev,bad,html,act)=>out.push({sev,bad,html,act:act||""});
+ push(90,false,tr(`DL rescued <b>${fmt(s.rescued)}</b> NG cases — Final OK uplift <b>+${(adv.uplift*100).toFixed(2)} pp</b> vs Vision-only (${pct(adv.visionOnly)} → ${pct(s.finalOkRate)}), ≈<b>${fmt(s.rescued)}</b> manual interventions avoided`,
+  `DL이 NG <b>${fmt(s.rescued)}</b>건 구제 — Final OK <b>+${(adv.uplift*100).toFixed(2)} pp</b> (Vision만 ${pct(adv.visionOnly)} → ${pct(s.finalOkRate)}), Manual 약 <b>${fmt(s.rescued)}</b>건 회피`),"outcome=rescued");
+ if(adv.risk.length&&adv.risk[0].x.n>=30){const m=adv.risk[0];
+  push(85,true,tr(`Weakest link <b>${esc(shortMp(m.nm))}</b> risk <b>${m.risk.toFixed(0)}/100</b> · NG ${pct(m.x.ngRate)} · outliers ${fmt(m.out)} · DL Success ${m.x.ng?pct(m.x.rescueRate):"—"}`,
+   `최약 링크 <b>${esc(shortMp(m.nm))}</b> 위험도 <b>${m.risk.toFixed(0)}/100</b> · NG ${pct(m.x.ngRate)} · 이상치 ${fmt(m.out)} · DL Success ${m.x.ng?pct(m.x.rescueRate):"—"}`),"markpos="+encodeURIComponent(m.nm));}
+ const spcOut=adv.spc.filter(d=>d.out);
+ if(spcOut.length)push(80,true,tr(`SPC: <b>${spcOut.length}</b> day(s) outside 3σ control limits (${spcOut.map(d=>d.k.slice(5)+" NG "+pct(d.rate)).join(", ")}) — special-cause variation`,
+  `SPC: 3σ 관리한계 이탈 <b>${spcOut.length}</b>일 (${spcOut.map(d=>d.k.slice(5)+" NG "+pct(d.rate)).join(", ")})`),"view=analysis");
+ if(Math.abs(adv.shift)>0.002)push(75,adv.shift>0,tr(`NG rate ${adv.shift>0?"rose":"fell"} <b>${Math.abs(adv.shift*100).toFixed(2)} pp</b> second half vs first half`,
+  `NG율 후반부 ${adv.shift>0?"상승":"하락"} <b>${Math.abs(adv.shift*100).toFixed(2)} pp</b>`),"view=analysis");
+ if(adv.peakHour)push(70,true,tr(`Peak NG hour <b>${pad(adv.peakHour.hh)}:00</b> NG <b>${pct(adv.peakHour.x.ngRate)}</b> (n=${fmt(adv.peakHour.x.n)}) vs overall ${pct(s.ngRate)}`,
+  `NG 피크 시간 <b>${pad(adv.peakHour.hh)}:00</b> NG <b>${pct(adv.peakHour.x.ngRate)}</b> (n=${fmt(adv.peakHour.x.n)}), 전체 ${pct(s.ngRate)}`),"view=analysis");
+ const strong=adv.corrs.filter(c=>c[1]&&c[1].r!==null&&Math.abs(c[1].r)>=0.1)
+  .sort((a,b)=>Math.abs(b[1].r)-Math.abs(a[1].r))[0];
+ if(strong)push(72,strong[1].r>0,tr(`Joined CellID: <b>${strong[0]}</b> ↔ NG correlation r=<b>${strong[1].r.toFixed(2)}</b> (Spearman ρ=${strong[1].rho!==null?strong[1].rho.toFixed(2):"—"}, n=${fmt(strong[1].n)} cells)`,
+  `CellID 조인: <b>${strong[0]}</b> ↔ NG 상관 r=<b>${strong[1].r.toFixed(2)}</b> (ρ=${strong[1].rho!==null?strong[1].rho.toFixed(2):"—"}, n=${fmt(strong[1].n)})`),"view=analysis");
+ if(adv.iqrOut)push(65,true,tr(`Deviation outliers: <b>${fmt(adv.iqrOut)}</b> IQR outliers, <b>${fmt(adv.zOut)}</b> beyond 3σ (σ=${sd(s.devs).toFixed(1)} px)`,
+  `편차 이상치: IQR <b>${fmt(adv.iqrOut)}</b>건, 3σ 초과 <b>${fmt(adv.zOut)}</b>건 (σ=${sd(s.devs).toFixed(1)} px)`),"outcome=rescued");
+ const bestModel=uniq(filtered,"model").map(v=>({v,x:stats(filtered.filter(r=>r.model===v))}))
+  .filter(g=>g.x.ng>=10).sort((a,b)=>b.x.rescueRate-a.x.rescueRate)[0];
+ if(bestModel)push(60,false,tr(`Best model <b>${esc(shortMp(bestModel.v))}</b> DL Success <b style="color:${dlColor(bestModel.x.rescueRate)}">${pct(bestModel.x.rescueRate)}</b> (Wilson 95% ${pct(wilson(bestModel.x.rescued,bestModel.x.ng)[0])}–${pct(wilson(bestModel.x.rescued,bestModel.x.ng)[1])})`,
+  `최고 모델 <b>${esc(shortMp(bestModel.v))}</b> DL Success <b style="color:${dlColor(bestModel.x.rescueRate)}">${pct(bestModel.x.rescueRate)}</b>`),"model="+encodeURIComponent(bestModel.v));
+ if(s.manual)push(78,true,tr(`<b>${fmt(s.manual)}</b> Manual cases remain — DL could not finish these`,`Manual <b>${fmt(s.manual)}</b>건 잔존`),"outcome=manual");
+ if(s.nores)push(78,true,tr(`<b>${fmt(s.nores)}</b> DL no-result cases`,`DL 결과 없음 <b>${fmt(s.nores)}</b>건`),"outcome=noresult");
+ return out.sort((a,b)=>b.sev-a.sev).slice(0,7);
+}
 function insights(s){
  const L=t(),bad=[],good=[];
  const grp=(key,min)=>uniq(filtered,key).map(v=>({v,x:stats(filtered.filter(r=>r[key]===v))})).filter(g=>g.x.n>=min);
@@ -895,7 +1028,7 @@ function renderOverview(s){
  const days={};for(const r of filtered){const k=dayKey(r.dt);(days[k]=days[k]||[]).push(r)}
  const dkeys=Object.keys(days).sort();
  const dStats=dkeys.map(k=>stats(days[k]));
- const ins=insights(s);
+ const adv=advanced(s);const ins=rankedInsights(s,adv);
  const kpi=(label,val,sub,color)=>`<div class="panel kpi"><div class="l">${label}</div>
   <div class="n" ${color?`style="color:${color}"`:""}>${val}</div><div class="d">${sub}</div></div>`;
  el.innerHTML=`
@@ -903,11 +1036,11 @@ function renderOverview(s){
   <div class="panel kpi big" style="border-color:${dlColor(s.rescueRate)};background:linear-gradient(180deg,${dlBg(s.rescueRate)},var(--panel) 72%)">
    <div class="l">DL Success — NG → OK</div>
    <div class="n" style="color:${dlColor(s.rescueRate)}">${(s.rescueRate*100).toFixed(1)}<small>%</small></div>
-   <div class="d"><b>${fmt(s.rescued)}</b>/${fmt(s.ng)} Vision NG cases rescued to OK by Deep Learning</div></div>
+   <div class="d"><b>${fmt(s.rescued)}</b>/${fmt(s.ng)} NG rescued · 95% CI ${pct(adv.ci[0])}–${pct(adv.ci[1])} · ≈${fmt(s.rescued)} manual avoided · ΣΔ corrected ${fmt(adv.devTotal)} px</div></div>
   <div class="panel kpi big">
    <div class="l">${L.kpiFinalOk}</div>
    <div class="n">${(s.finalOkRate*100).toFixed(1)}<small>%</small></div>
-   <div class="d"><b>${fmt(s.finalOk)}</b>/${fmt(s.n)} = Vision OK ${fmt(s.ok)} + DL Success ${fmt(s.rescued)}</div></div>
+   <div class="d"><b>${fmt(s.finalOk)}</b>/${fmt(s.n)} = Vision OK ${fmt(s.ok)} + DL ${fmt(s.rescued)} · uplift <b style="color:#16A34A">+${(adv.uplift*100).toFixed(2)} pp</b> vs Vision-only ${pct(adv.visionOnly)}</div></div>
   ${kpi(L.kpiNg,`${(s.ngRate*100).toFixed(1)}<small>%</small>`,`${fmt(s.ng)} DL calls`,"#DC2626")}
   ${kpi(L.kpiTotal,fmt(s.n),`${dkeys.length} days`)}
   ${kpi(L.kpiManual,`${(s.manualRate*100).toFixed(1)}<small>%</small>`,`${fmt(s.manual)} cases · DL no result ${fmt(s.nores)}`)}
@@ -927,9 +1060,8 @@ function renderOverview(s){
    <div class="note">Red = Vision NG · blue = DL · click to open Overlay</div>
    <div class="wtiles" id="wTiles"></div></div>
   ${alignRect()}
-  <div class="panel scrollbox"><h3>Anomalies & good points</h3><div class="note">Matching + Align linked by MarkPos / CellID</div>
-   ${ins.bad.map(x=>`<div class="insight"><span class="ic bad">!</span><span>${x}</span></div>`).join("")}
-   ${ins.good.map(x=>`<div class="insight"><span class="ic good">✓</span><span>${x}</span></div>`).join("")}
+  <div class="panel scrollbox"><h3>${tr("Ranked findings — anomalies & DL power","순위별 발견 — 이상 & DL 위력")}</h3><div class="note">${tr("Joined Matching+Align · click to filter","Matching+Align 조인 · 클릭 시 필터")}</div>
+   ${ins.map(x=>`<div class="insight clickable" data-act="${esc(x.act)}"><span class="ic ${x.bad?"bad":"good"}">${x.bad?"!":"✓"}</span><span>${x.html}</span></div>`).join("")}
   </div>
  </div>`;
  const chartH=Math.max(120,Math.min(220,(el.clientHeight-360)/2));
@@ -964,6 +1096,11 @@ function renderOverview(s){
  $$("#wTiles .wtile").forEach(b=>b.onclick=()=>{
   const i=qAll.findIndex(r=>r.cell===b.dataset.cell&&r.dt.getTime()===+b.dataset.dt);
   if(i>=0)selQueue=i;view="overlay";ovZoom=1;ovPan={x:0,y:0};render()});
+ $$(".insight.clickable").forEach(el=>el.onclick=()=>{const a=el.dataset.act||"";
+  if(a.startsWith("markpos=")){filters.markpos=decodeURIComponent(a.slice(8));buildFilters();applyFilters()}
+  else if(a.startsWith("model=")){filters.model=decodeURIComponent(a.slice(6));buildFilters();applyFilters()}
+  else if(a.startsWith("outcome=")){filters.outcome=a.slice(8);buildFilters();applyFilters()}
+  else if(a==="view=analysis"){view="analysis";render()}});
  $$("#wTiles .wthumb img").forEach(img=>{
   const place=()=>{const W=img.naturalWidth,H=img.naturalHeight;if(!W)return;
    const th=img.parentElement,tw=th.clientWidth,thh=th.clientHeight;if(!tw)return;
@@ -1009,7 +1146,7 @@ function histChart(cv,values,bins,unit,color){
  barLineChart(cv,counts.map((_,i)=>(max*i/bins).toFixed(max<10?2:0)),counts,[],color||"#2563EB",-1,150);
 }
 function renderAnalysis(s){
- const el=$("#view-analysis"),L=t();
+ const el=$("#view-analysis"),L=t();const adv=advanced(s);
  if(!records.length){el.innerHTML=emptyHtml();return}
  const devs=s.devs;
  const anomalies=[
@@ -1048,7 +1185,28 @@ function renderAnalysis(s){
    <canvas class="chart" id="cRev"></canvas>
    <div class="note" style="margin-top:6px">Score CamPos (0–1) · Spec 0.85</div>
    <canvas class="chart" id="cScore"></canvas></div>
+ </div>
+ <div class="row grow an-row3">
+  <div class="panel scrollbox"><h3>${tr("Align ↔ Matching correlations (CellID join)","Align ↔ Matching 상관 (CellID 조인)")}</h3>
+   <div class="note">${fmt(adv.joined.length)} ${tr("joined cells · Pearson r vs NG occurrence","조인 셀 · NG 발생과 Pearson r")}</div>
+   ${adv.corrs.map(([nm,c])=>c&&c.r!==null?`<div class="corrrow"><span>${nm}</span><span class="bar"><i style="left:${c.r<0?50+c.r*50:50}%;width:${Math.abs(c.r)*50}%;background:${c.r>0?"#DC2626":"#16A34A"}"></i></span><b>${c.r.toFixed(2)}</b></div>`:`<div class="corrrow"><span>${nm}</span><span class="bar"></span><b>—</b></div>`).join("")}
+   <div class="mini">${adv.qRev?`|Rev| Q4 NG-cell <b>${pct(adv.qRev.q4)}</b> vs Q1 <b>${pct(adv.qRev.q1)}</b>`:""}${adv.qScore?` · ${tr("low-score Q1","저점수 Q1")} NG-cell <b>${pct(adv.qScore.q1)}</b> vs Q4 <b>${pct(adv.qScore.q4)}</b>`:""}</div>
+   <div class="mini">${tr("Score bins (min cam) → NG-cell rate","점수 구간 (최소 캠) → NG 셀율")}: ${adv.bins.map(b=>`${b.lb}: <b>${b.ngRate!==null?pct(b.ngRate):"—"}</b> (n=${fmt(b.n)})`).join(" · ")}</div>
+  </div>
+  <div class="panel"><h3>${tr("NG% heatmap · hour × MarkPos","NG% 히트맵 · 시간 × MarkPos")}</h3>
+   <div class="note">${tr("Red = NG hotspot · peak","빨강 = NG 핫스팟 · 피크")} ${adv.peakHour?pad(adv.peakHour.hh)+":00 NG "+pct(adv.peakHour.x.ngRate):"—"}</div>
+   <canvas class="chart" id="cHeat"></canvas></div>
+  <div class="panel"><h3>${tr("SPC p-chart · daily NG% 3σ limits","SPC p-차트 · 일별 NG% 3σ 한계")}</h3>
+   <div class="note">${tr("Out-of-control days","관리 이탈일")}: <b>${adv.spc.filter(d=>d.out).length}</b> · ${tr("shift 2nd vs 1st half","후반-전반 변화")} <b>${adv.shift>=0?"+":""}${(adv.shift*100).toFixed(2)} pp</b></div>
+   <canvas class="chart" id="cSpc"></canvas>
+   <div class="mini">${tr("Deviation outliers","편차 이상치")}: IQR <b>${fmt(adv.iqrOut)}</b> · 3σ <b>${fmt(adv.zOut)}</b> · ΣΔ DL corrected <b>${fmt(adv.devTotal)} px</b></div></div>
+  <div class="panel scrollbox"><h3>${tr("Weakest-link risk by MarkPos","MarkPos별 최약 링크 위험도")}</h3>
+   <div class="note">${tr("Composite: NG% + outliers + DL fail + low Align score","합성: NG% + 이상치 + DL 실패 + 낮은 Align 점수")}</div>
+   ${adv.risk.map(m=>`<div class="riskrow"><span title="${esc(m.nm)}">${esc(shortMp(m.nm))}</span><span class="bar"><i style="width:${m.risk}%;opacity:${0.35+m.risk/160}"></i></span><b>${m.risk.toFixed(0)}</b></div>
+    <div class="mini" style="margin:-2px 0 4px">NG ${pct(m.x.ngRate)} · DL ${m.x.ng?pct(m.x.rescueRate):"—"} · out ${fmt(m.out)}${m.score!==null?" · score "+m.score.toFixed(3):""}</div>`).join("")}
+  </div>
  </div>`;
+
  histChart($("#cHist"),devs,12,"px","#2563EB");
  (()=>{const cv=$("#cScatter"),{ctx,w,h}=setupCanvas(cv,170),cx=w/2,cy=h/2;
   const pts=filtered.filter(r=>r.hasDL).slice(0,3000).map(r=>[r.dlx-r.markx,r.dly-r.marky,r.outcome]);
@@ -1070,7 +1228,45 @@ function renderAnalysis(s){
   histChart($("#cRev"),a.revMag,12,"","#2563EB");
   histChart($("#cScore"),a.allScores,12,"","#16A34A");}
  else{$("#alignNote").textContent="Align log not loaded."}
+ // heatmap hour x MarkPos
+ (()=>{const cv=$("#cHeat");if(!cv)return;const {ctx,w,h}=setupCanvas(cv,150);
+  const mps=uniq(filtered,"markpos").slice(0,8);
+  const padL=64,padT=8,cellW=(w-padL-6)/24,cellH=Math.max(10,(h-padT-22)/Math.max(mps.length,1));
+  let mx=0.01;const grid=mps.map(nm=>Array.from({length:24},(_,hh)=>{
+   const rs=filtered.filter(r=>r.markpos===nm&&r.dt.getHours()===hh);
+   const v=rs.length?rs.filter(r=>r.dlReq).length/rs.length:0;mx=Math.max(mx,v);return v}));
+  ctx.font="9.5px sans-serif";
+  mps.forEach((nm,i)=>{ctx.fillStyle=cssVar("--muted");ctx.textAlign="right";
+   ctx.fillText(shortMp(nm),padL-5,padT+i*cellH+cellH*0.7);
+   grid[i].forEach((v,hh)=>{const t=v/mx;
+    ctx.fillStyle=t<0.03?cssVar("--stage"):`rgba(220,38,38,${0.15+t*0.85})`;
+    ctx.beginPath();ctx.roundRect(padL+hh*cellW+0.5,padT+i*cellH+0.5,cellW-1,cellH-1,2);ctx.fill()})});
+  ctx.fillStyle=cssVar("--muted");ctx.textAlign="center";
+  [0,6,12,18,23].forEach(hh=>ctx.fillText(pad(hh),padL+hh*cellW+cellW/2,h-6));
+ })();
+ // SPC chart
+ (()=>{const cv=$("#cSpc");if(!cv||!adv.spc.length)return;const {ctx,w,h}=setupCanvas(cv,132);
+  const padL=40,padB=20,plotH=h-padB-12;
+  const mx=Math.max(...adv.spc.map(d=>Math.max(d.rate,d.ucl)),0.01)*1.15;
+  const X=i=>padL+(w-padL-14)*(adv.spc.length<2?0.5:i/(adv.spc.length-1));
+  const Y=v=>10+plotH*(1-v/mx);
+  ctx.strokeStyle=cssVar("--line");ctx.fillStyle=cssVar("--muted");ctx.font="10px sans-serif";
+  [0,mx/2,mx].forEach(v=>{ctx.beginPath();ctx.moveTo(padL,Y(v));ctx.lineTo(w-6,Y(v));ctx.stroke();
+   ctx.textAlign="right";ctx.fillText(pct(v),padL-4,Y(v)+3)});
+  const line=(get,color,dash)=>{ctx.beginPath();ctx.setLineDash(dash||[]);
+   adv.spc.forEach((d,i)=>i?ctx.lineTo(X(i),Y(get(d))):ctx.moveTo(X(i),Y(get(d))));
+   ctx.strokeStyle=color;ctx.lineWidth=1.6;ctx.stroke();ctx.setLineDash([])};
+  line(d=>d.ucl,"#DC2626",[5,4]);line(d=>d.lcl,"#DC2626",[5,4]);
+  line(()=>s.ngRate,"#16A34A",[2,3]);line(d=>d.rate,"#2563EB");
+  adv.spc.forEach((d,i)=>{ctx.beginPath();ctx.arc(X(i),Y(d.rate),d.out?4.5:3,0,7);
+   ctx.fillStyle=d.out?"#DC2626":"#2563EB";ctx.fill();
+   ctx.fillStyle=cssVar("--muted");ctx.textAlign="center";ctx.font="9.5px sans-serif";
+   if(adv.spc.length<=8||i%2===0)ctx.fillText(d.k.slice(8,10)+"/"+d.k.slice(5,7),X(i),h-6);
+   if(d.out){ctx.fillStyle="#DC2626";ctx.font="700 10px sans-serif";ctx.fillText(pct(d.rate),X(i),Y(d.rate)-8)}});
+  ctx.fillStyle="#DC2626";ctx.textAlign="left";ctx.font="600 10px sans-serif";ctx.fillText("UCL/LCL 3σ",padL+4,14);
+ })();
 }
+
 let ovZoom=1,ovPan={x:0,y:0};
 function renderOverlay(){
  const el=$("#view-overlay"),L=t();
