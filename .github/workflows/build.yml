@@ -17,6 +17,12 @@ jobs:
       - name: Build Release
         run: msbuild VisionDoctor.sln /p:Configuration=Release /p:Platform="Any CPU" /v:minimal /fl /flp:logfile=build.log;verbosity=normal
 
+      - name: Print build errors
+        if: failure()
+        shell: pwsh
+        run: |
+          Select-String -Path build.log -Pattern "error" | Select-Object -First 40 | ForEach-Object { Write-Host "::error::$($_.Line.Trim())" }
+
       - name: Upload build log on failure
         if: failure()
         uses: actions/upload-artifact@v4
