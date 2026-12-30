@@ -22,7 +22,7 @@ body.dark{
  --shadow:0 1px 3px rgba(0,0,0,.32);--shadow-hover:0 6px 20px rgba(0,0,0,.44);
 }
 *,*::before,*::after{box-sizing:border-box;min-width:0}
-html,body{margin:0;min-height:100%;height:auto;overflow-x:hidden;overflow-y:auto}
+html,body{margin:0;height:100vh;overflow:hidden}
 body{
  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Apple SD Gothic Neo","Malgun Gothic",Arial,sans-serif;
  background:var(--bg);color:var(--ink);display:flex;align-items:stretch;font-size:13.5px;
@@ -30,12 +30,13 @@ body{
 }
 button,input,select{font:inherit;color:inherit}
 
-/* ===== Sidebar ===== */
+/* ===== Fixed Left Sidebar (Never Scrolls with Main Content) ===== */
 .side{
- width:212px;flex:0 0 212px;position:sticky;top:0;height:100vh;
+ width:212px;flex:0 0 212px;height:100vh;overflow-y:auto;overflow-x:hidden;
  background:var(--side);color:#C7C7E0;padding:18px 14px;display:flex;flex-direction:column;
- border-right:1px solid rgba(255,255,255,.05);z-index:20;
+ border-right:1px solid rgba(255,255,255,.06);z-index:20;scrollbar-width:none;
 }
+.side::-webkit-scrollbar{display:none}
 .brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:680;font-size:15px;letter-spacing:-.01em;margin-bottom:24px;white-space:nowrap}
 .mark{width:32px;height:32px;flex:0 0 32px;border-radius:9px;background:linear-gradient(135deg,#2563EB,#1D4ED8);position:relative;box-shadow:0 2px 8px rgba(37,99,235,.4)}
 .mark:before{content:'';position:absolute;left:50%;top:6px;bottom:6px;width:1.5px;margin-left:-.75px;background:#fff}
@@ -51,15 +52,36 @@ button,input,select{font:inherit;color:inherit}
 .nav.on{background:var(--side2);color:#fff;font-weight:620;box-shadow:inset 3px 0 0 #3B82F6}
 .nav svg{flex:0 0 17px;opacity:.85}.nav.on svg{opacity:1}
 .sum{
- margin-top:auto;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));
- border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:13px;
+ margin-top:auto;background:rgba(255,255,255,.045);
+ border:1px solid rgba(255,255,255,.09);border-radius:11px;padding:10px 11px;
+ display:flex;flex-direction:column;gap:7px;
 }
-.sum .l{color:#CBD5E1;font-size:11px;font-weight:650;letter-spacing:.05em;text-transform:uppercase}
-.sum .n{font-size:24px;color:#F87171;font-weight:720;margin:3px 0 4px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.sum .s{font-size:11.5px;color:#94A3B8;line-height:1.55;overflow-wrap:anywhere}
+.sum-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.sum-head .l{color:#94A3B8;font-size:10px;font-weight:720;letter-spacing:.09em;text-transform:uppercase}
+.sum-head .cnt{font-size:10.5px;color:#CBD5E1;font-weight:650;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.08);padding:1px 6px;border-radius:999px}
+.sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sum-m{display:flex;flex-direction:column;gap:2px}
+.sum-m .ml{font-size:10px;color:#94A3B8;font-weight:600;white-space:nowrap}
+.sum-m .mv{font-size:16px;font-weight:740;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+.sum-bar{height:3px;background:rgba(255,255,255,.10);border-radius:99px;overflow:hidden;margin-top:2px}
+.sum-bar i{display:block;height:100%;border-radius:99px}
+.sum-foot{
+ display:flex;align-items:center;justify-content:space-between;gap:6px;
+ padding-top:6px;border-top:1px solid rgba(255,255,255,.08);
+ font-size:11px;color:#94A3B8;font-variant-numeric:tabular-nums;
+}
+.sum-foot b{font-weight:700}
 
-/* ===== Main Shell & Top Bar ===== */
-.main{flex:1;min-width:0;min-height:100vh;padding:14px 22px 44px;display:flex;flex-direction:column;gap:10px}
+/* ===== Main Scrollable Content Pane (Only Right Content Scrolls) ===== */
+.main{
+ flex:1;min-width:0;height:100vh;overflow-y:auto;overflow-x:hidden;
+ padding:14px 22px 44px;display:flex;flex-direction:column;gap:10px;
+ scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent;
+}
+.main::-webkit-scrollbar{width:8px}
+.main::-webkit-scrollbar-track{background:transparent}
+.main::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:99px;border:2px solid transparent;background-clip:content-box}
+.main::-webkit-scrollbar-thumb:hover{background:var(--muted);border:2px solid transparent;background-clip:content-box}
 .shell-inner{width:100%;max-width:1560px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
 .top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-height:36px}
 .title-wrap{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -150,9 +172,9 @@ canvas.chart{width:100%;display:block;max-width:100%;cursor:pointer}
 .pill.bad{background:var(--red-soft);color:var(--red)}
 
 /* ===== Overview Grid Bands ===== */
-.ov-main{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.ov-main{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:12px;align-items:stretch}
 .ov-main>.panel{display:flex;flex-direction:column}
-.ov-2col{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.ov-2col{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:14px;align-items:stretch}
 .ov-2col-rev{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.42fr);gap:14px;align-items:stretch}
 .ov-2col-eq{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:stretch}
 .ov-2col-bal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:stretch}
@@ -323,46 +345,189 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .risk-item.active-row{background:var(--accent-soft)}
 .risk-item .rmeta{font-size:11px;color:var(--muted);line-height:1.35;margin-top:1px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* ===== Analysis / Overlay / Records / Settings Layouts ===== */
+/* ===== Overlay Image Workstation & Records / Settings ===== */
 .row{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:14px;align-items:start}
-.row3{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
-.an-row1{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
-.an-row2{grid-template-columns:repeat(4,minmax(0,1fr))}
-.an-row3{grid-template-columns:repeat(4,minmax(0,1fr))}
-.an-row4{grid-template-columns:repeat(3,minmax(0,1fr))}
-.an-flow{grid-template-columns:minmax(0,560px)}
-.grid3{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr) minmax(0,280px);gap:14px;align-items:start}
-.grid3>.panel{display:block}
-.grid3 .scrollbox{max-height:calc(100vh - 220px);overflow-y:auto;overflow-x:hidden;padding-right:4px}
-.q{padding:10px 11px;border:1px solid var(--line);border-radius:11px;margin-bottom:7px;cursor:pointer;width:100%;text-align:left;background:var(--panel);color:var(--ink);transition:border-color .15s,background .15s}
-.q:hover{border-color:var(--line-strong)}
-.q.on{border-color:var(--accent);background:var(--accent-soft)}
-.q .t{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:650}
+.ov-work{display:grid;grid-template-columns:minmax(0,284px) minmax(0,1fr) minmax(0,296px);gap:14px;align-items:stretch}
+.ov-work>.panel{display:flex;flex-direction:column;min-height:0}
+.ov-qbar{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:9px}
+.qtab{
+ border:1px solid var(--line);background:var(--panel-sub);color:var(--muted);
+ font-size:11px;font-weight:620;padding:4px 8px;border-radius:8px;cursor:pointer;
+ transition:all .15s;white-space:nowrap;
+}
+.qtab:hover{border-color:var(--line-strong);color:var(--ink)}
+.qtab.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.ov-qlist{
+ flex:1;min-height:0;max-height:calc(100vh - 245px);overflow-y:auto;overflow-x:hidden;
+ padding-right:4px;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent;
+}
+.q{
+ position:relative;padding:9px 11px 9px 13px;border:1px solid var(--line);border-radius:11px;
+ margin-bottom:7px;cursor:pointer;width:100%;text-align:left;background:var(--panel);color:var(--ink);
+ transition:border-color .15s,background .15s,transform .1s;overflow:hidden;
+}
+.q::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3.5px;background:var(--line-strong)}
+.q.st-manual::before{background:var(--red)}
+.q.st-rescued::before{background:var(--accent)}
+.q.st-noresult::before{background:var(--amber)}
+.q:hover{border-color:var(--line-strong);background:var(--panel-sub)}
+.q.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px rgba(37,99,235,.15)}
+.q .t{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12.5px;font-weight:680}
 .q .t span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.q .d{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.5}
-.tag{font-size:10.5px;font-weight:650;padding:2px 7px;border-radius:999px;background:var(--stage);color:var(--muted);white-space:nowrap}
-.tag.red{background:var(--red-soft);color:var(--red)}.tag.blue{background:var(--accent-soft);color:var(--accent)}
-.stage{position:relative;border-radius:12px;overflow:hidden;background:#0F1219;height:min(66vh,620px);min-height:380px;cursor:grab}
+.q .d{display:block;font-size:11px;color:var(--muted);margin-top:3px;line-height:1.45}
+.q .qfoot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px;font-size:11px;font-variant-numeric:tabular-nums}
+.q .qdev{font-weight:700;color:var(--ink)}
+.q .qdev.hot{color:var(--red)}
+.tag{font-size:10px;font-weight:680;padding:2px 7px;border-radius:999px;background:var(--stage);color:var(--muted);white-space:nowrap}
+.tag.red{background:var(--red-soft);color:var(--red)}
+.tag.blue{background:var(--accent-soft);color:var(--accent)}
+.tag.amber{background:var(--amber-soft);color:var(--amber)}
+.tag.ok{background:var(--green-soft);color:var(--green)}
+
+/* Stage & Precision Markers */
+.stage-panel{display:flex;flex-direction:column}
+.stage-panel .phead-l h3,.stage-panel .phead-l .note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage{
+ position:relative;border-radius:13px;overflow:hidden;
+ background:#0A0D14;border:1px solid var(--line);
+ height:calc(100vh - 292px);min-height:380px;max-height:650px;
+ cursor:grab;user-select:none;
+ background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1px);
+ background-size:20px 20px;
+}
 .stage:active{cursor:grabbing}
-.stage .imgwrap{position:absolute;transform-origin:0 0}
+.stage .imgwrap{position:absolute;transform-origin:0 0;will-change:transform}
 .stage .imgwrap img{width:100%;height:100%;display:block;pointer-events:none}
-.mk{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5);z-index:2}
-.infobox{position:absolute;left:10px;top:10px;z-index:5;background:rgba(12,16,26,.88);color:#fff;border-radius:10px;padding:9px 12px;font-size:12px;line-height:1.65;font-variant-numeric:tabular-nums;pointer-events:none;max-width:calc(100% - 110px)}
-.infobox b{font-weight:650}
-.zoomctl{position:absolute;right:10px;top:10px;z-index:5;display:flex;gap:5px}
-.zoomctl button{width:30px;height:30px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(12,16,26,.84);color:#fff;font-size:15px;cursor:pointer}
-.zoomctl button.wide{width:auto;padding:0 10px;font-size:12px}
-.noimage{min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--stage);border-radius:12px;color:var(--muted);text-align:center;padding:24px}
-.noimage b{color:var(--ink);font-size:15px}
-.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:12.5px}
-.kv span{color:var(--muted)}.kv b{font-variant-numeric:tabular-nums;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+.mk{
+ position:absolute;width:18px;height:18px;margin:-9px;border-radius:50%;
+ border:2.5px solid #FFFFFF;box-shadow:0 0 0 1.5px rgba(0,0,0,.72),0 2px 10px rgba(0,0,0,.6);
+ z-index:3;pointer-events:none;
+}
+.mk::after{
+ content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;
+ border-radius:50%;background:rgba(255,255,255,.92);
+}
+.mk.mk-man::after{background:#FFFFFF}
+.mklbl{
+ position:absolute;z-index:4;font-size:10px;font-weight:800;letter-spacing:.03em;
+ padding:2px 6px;border-radius:5px;color:#fff;pointer-events:none;white-space:nowrap;
+ border:1px solid rgba(255,255,255,.35);box-shadow:0 2px 8px rgba(0,0,0,.55);
+}
+.infobox{
+ position:absolute;left:12px;top:12px;z-index:6;
+ background:rgba(10,14,24,.86);backdrop-filter:blur(8px);
+ color:#F8FAFC;border:1px solid rgba(255,255,255,.14);border-radius:11px;
+ padding:10px 13px;font-size:11.5px;line-height:1.62;font-variant-numeric:tabular-nums;
+ pointer-events:none;max-width:calc(100% - 190px);box-shadow:0 8px 24px rgba(0,0,0,.35);
+}
+.infobox b{font-weight:700;color:#fff}
+.infobox .ihrow{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.infobox .ihsep{border-top:1px solid rgba(255,255,255,.16);margin:6px 0 5px;padding-top:5px}
+.zoomctl{
+ position:absolute;right:12px;top:12px;z-index:6;display:flex;gap:4px;
+ background:rgba(10,14,24,.82);backdrop-filter:blur(8px);
+ border:1px solid rgba(255,255,255,.14);padding:4px;border-radius:10px;
+}
+.zoomctl button{
+ height:28px;min-width:28px;padding:0 8px;border-radius:7px;border:0;
+ background:transparent;color:#E2E8F0;font-size:12.5px;font-weight:650;cursor:pointer;
+ transition:background .15s,color .15s;
+}
+.zoomctl button:hover{background:rgba(255,255,255,.14);color:#fff}
+.zoomctl button.act{background:var(--accent);color:#fff}
+.stage-foot{
+ display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;
+ border-top:1px solid var(--line);
+}
+.stage-hint{font-size:11.5px;color:var(--muted)}
+.mk-toggle{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:620;border:1px solid var(--line);background:var(--panel-sub);color:var(--ink-2);cursor:pointer;transition:all .15s}
+.mk-toggle.off{opacity:.42;text-decoration:line-through}
+
+/* Explicit No-Image Stage State */
+.noimage{
+ height:calc(100vh - 292px);min-height:380px;max-height:650px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+ background:var(--panel-sub);border:1.5px dashed var(--line-strong);border-radius:13px;
+ color:var(--muted);text-align:center;padding:24px 28px;
+}
+.noimg-icon{
+ width:52px;height:52px;border-radius:14px;background:var(--stage);color:var(--muted);
+ display:flex;align-items:center;justify-content:center;border:1px solid var(--line);
+}
+.noimage b.ni-title{color:var(--ink);font-size:15.5px;font-weight:700}
+.noimage .ni-why{max-width:440px;font-size:12.5px;line-height:1.6;color:var(--muted)}
+.ni-card{
+ width:100%;max-width:460px;background:var(--panel);border:1px solid var(--line);
+ border-radius:12px;padding:12px 14px;text-align:left;box-shadow:var(--shadow);
+ display:grid;grid-template-columns:138px minmax(0,1fr);gap:14px;align-items:center;
+}
+.ni-vec{
+ height:112px;border-radius:9px;background:#0F131E;position:relative;overflow:hidden;
+ border:1px solid var(--line);
+ background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);
+ background-size:16px 16px;
+}
+.ni-coords{display:flex;flex-direction:column;gap:5px;font-size:11.5px;font-variant-numeric:tabular-nums}
+.ni-coords .nc-row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ni-coords b{color:var(--ink)}
+
+/* Right Detail Telemetry Panel */
+.ov-detail-scroll{
+ flex:1;min-height:0;max-height:calc(100vh - 205px);overflow-y:auto;overflow-x:hidden;
+ padding-right:4px;scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent;
+}
+.dev-hero{
+ background:var(--panel-sub);border:1px solid var(--line);border-radius:11px;
+ padding:11px 12px;margin-bottom:10px;
+}
+.dev-hero .dh-l{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.dev-hero .dh-v{font-size:24px;font-weight:740;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0 6px}
+.dev-hero .dh-sub{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-variant-numeric:tabular-nums;border-top:1px solid var(--line);padding-top:7px}
+.dev-hero .dh-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dev-hero .dh-row span{display:inline-flex;align-items:center;gap:6px;color:var(--muted)}
+.dev-hero .dh-row b{color:var(--ink)}
+.detail-sec{font-size:10px;font-weight:750;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 0 4px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12px}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--muted);flex:0 0 auto}.kv b{font-variant-numeric:tabular-nums;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.sdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.sdot.man{background:#111827;box-shadow:0 0 0 1.5px #FFFFFF,0 0 0 2.5px rgba(100,116,139,.45)}
 .empty{border:1.5px dashed var(--line-strong);border-radius:16px;padding:52px 24px;text-align:center;color:var(--muted);background:var(--panel)}
 .empty b{color:var(--ink);font-size:16px;display:block;margin-bottom:8px}
 .empty p{margin:6px auto;max-width:560px;line-height:1.65;font-size:13px}
 body.drag .empty,body.drag .main{outline:2px dashed var(--accent);outline-offset:-8px}
 .scrollx{overflow-x:auto}.scrollbox{overflow-y:auto}
 .pager{display:flex;gap:8px;align-items:center;margin-top:12px;font-size:12.5px;color:var(--muted)}
+/* ===== Settings Workstation Grid ===== */
+.set-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.set-grid>.panel{display:flex;flex-direction:column;gap:10px}
+.set-row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px;align-items:center;font-size:12.5px}
+.set-row label{color:var(--ink-2);font-weight:580;line-height:1.35}
+.set-row small{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:1px}
+.set-in,.set-sel{
+ width:100%;background:var(--panel-sub);border:1px solid var(--line);color:var(--ink);
+ padding:7px 10px;border-radius:8px;font-size:12.5px;outline:none;transition:border-color .15s;
+}
+.set-in:focus,.set-sel:focus{border-color:var(--accent)}
+.set-in.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.set-inline{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.set-tog{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;color:var(--ink)}
+.set-tog input{width:16px;height:16px;accent-color:var(--accent);cursor:pointer}
+.set-note{
+ background:var(--panel-sub);border:1px solid var(--line);border-radius:10px;
+ padding:9px 11px;font-size:11.5px;color:var(--muted);line-height:1.55;
+}
+.set-note b{color:var(--ink)}
+.set-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--line)}
+.set-saved{font-size:11.5px;font-weight:650;color:var(--green);opacity:0;transition:opacity .2s}
+.set-saved.show{opacity:1}
+.preset-row{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.preset{
+ border:1px solid var(--line);background:var(--panel-sub);color:var(--muted);
+ font-size:11px;font-weight:620;padding:3px 8px;border-radius:7px;cursor:pointer;
+}
+.preset:hover{border-color:var(--line-strong);color:var(--ink)}
+.preset.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 #view-records table{min-width:860px}
 #view-records td,#view-records th{padding:6px 10px;text-align:left}
 
@@ -372,9 +537,10 @@ body.drag .empty,body.drag .main{outline:2px dashed var(--accent);outline-offset
  .hero .big .n{font-size:29px}
  .kpi .n{font-size:23px}
  .alignstrip{grid-template-columns:144px repeat(6,minmax(0,1fr))}
+ .ov-work{grid-template-columns:minmax(0,256px) minmax(0,1fr) minmax(0,272px)}
 }
 @media(max-width:1360px){
- .top .sub{display:none}
+ .top .sub,.stage-hint{display:none}
  .hero{grid-template-columns:1.32fr 1.32fr repeat(4,minmax(0,1fr));gap:8px}
  .hero .kpi{padding:10px 11px}
  .hero .big .n{font-size:26px}
@@ -386,25 +552,27 @@ body.drag .empty,body.drag .main{outline:2px dashed var(--accent);outline-offset
  .alignstrip{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
  .alignstrip .ah{grid-column:1/-1;border-right:0;border-bottom:1px solid var(--line);padding:0 0 8px;margin:0}
  .astat{border-right:0;padding:4px 0}
- .an-row2,.an-row3,.an-row4{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ov-work{grid-template-columns:minmax(0,248px) minmax(0,1fr)}
+ .ov-work>.panel:last-child{grid-column:1/-1}
+ .ov-detail-scroll{max-height:none}
 }
 @media(max-width:1120px){
  .side{width:64px;flex-basis:64px;padding:16px 10px}
  .brand span,.sec,.nav span,.sum{display:none}
  .nav{justify-content:center;padding:9px 0}.brand{justify-content:center}
- .ov-main,.ov-2col,.ov-2col-rev,.ov-2col-eq,.ov-2col-bal,.an-row1{grid-template-columns:minmax(0,1fr)}
+ .ov-main,.ov-2col,.ov-2col-rev,.ov-2col-eq,.ov-2col-bal,.set-grid{grid-template-columns:minmax(0,1fr)}
  .wtiles{grid-template-columns:repeat(2,minmax(0,1fr))}
- .grid3{grid-template-columns:minmax(0,240px) minmax(0,1fr)}
- .grid3>.panel:last-child{grid-column:1/-1}
 }
 @media(max-width:820px){
  .main{padding:12px 14px 28px}
  .hero{grid-template-columns:repeat(2,minmax(0,1fr))}
- .qcards{grid-template-columns:minmax(0,1fr)}
- .an-row2,.an-row3,.an-row4,.grid3{grid-template-columns:minmax(0,1fr)}
+ .qcards,.ov-work{grid-template-columns:minmax(0,1fr)}
+ .ov-qlist{max-height:280px}
+ .stage,.noimage{height:380px;min-height:340px}
  .wtiles{grid-template-columns:minmax(0,1fr)}
  .top{flex-wrap:wrap}.ctl{margin-left:0}
  .fmeta{display:none}
+ .ni-card{grid-template-columns:minmax(0,1fr)}
 }
 </style></head>
 <body>
@@ -412,7 +580,14 @@ body.drag .empty,body.drag .main{outline:2px dashed var(--accent);outline-offset
  <div class="brand"><div class="mark"><i></i></div><span>Vision Doctor</span></div>
  <div class="sec" data-i18n="analysis">ANALYSIS</div>
  <nav id="nav"></nav>
- <div class="sum"><div class="l">Vision NG</div><div class="n" id="sumNg">—</div><div class="s" id="sumSub">—</div></div>
+ <div class="sum" id="sideSum">
+  <div class="sum-head"><span class="l" id="sumTitle">SUMMARY</span><span class="cnt" id="sumCnt">—</span></div>
+  <div class="sum-grid">
+   <div class="sum-m"><span class="ml">Final OK</span><span class="mv" id="sumFin">—</span><span class="sum-bar"><i id="sumFinBar" style="width:0%"></i></span></div>
+   <div class="sum-m"><span class="ml">DL Success</span><span class="mv" id="sumDl">—</span><span class="sum-bar"><i id="sumDlBar" style="width:0%"></i></span></div>
+  </div>
+  <div class="sum-foot"><span>Vision NG</span><b id="sumNg">—</b></div>
+ </div>
 </aside>
 <main class="main" id="main">
  <div class="shell-inner">
@@ -429,7 +604,6 @@ body.drag .empty,body.drag .main{outline:2px dashed var(--accent);outline-offset
   <div class="filters" id="filters"></div>
   <p class="status" id="status" style="display:none"></p>
   <section class="view" id="view-overview"></section>
-  <section class="view" id="view-analysis"></section>
   <section class="view" id="view-overlay"></section>
   <section class="view" id="view-records"></section>
   <section class="view" id="view-settings"></section>
@@ -439,7 +613,7 @@ body.drag .empty,body.drag .main{outline:2px dashed var(--accent);outline-offset
 "use strict";
 const I18N={
 en:{analysis:"ANALYSIS",subtitle:"Matching analytics · Mark finder / Deep learning · data processed only on this machine",pick:"Select Vision_Log folder…",export:"Export CSV",light:"Light",dark:"Dark",
-nav:["Overview","Analysis","Overlay Image","Records","Settings"],from:"From",to:"To",eqp:"Equipment",proc:"Process",markpos:"MarkPos",final:"Final",outcome:"Outcome",model:"DL model",search:"Search CellID / PPID",reset:"Reset",all:"All",
+nav:["Overview","Overlay Image","Records","Settings"],from:"From",to:"To",eqp:"Equipment",proc:"Process",markpos:"MarkPos",final:"Final",outcome:"Outcome",model:"DL model",search:"Search CellID / PPID",reset:"Reset",all:"All",
 emptyT:"No data yet",emptyP:"Click “Select Vision_Log folder…” or drag the Vision_Log folder here. Files are read and analyzed locally in your browser — nothing is uploaded, no network needed.",
 emptyP2:"Expected layout: ProcessLog/MatchingLog/<yyMMdd>[_Done]/*.csv and ImageLog_Overlay/<yyMMdd>[_Done]/ images. Plain and _Done date folders are merged.",
 loaded:(n,c,i)=>`Loaded ${n} records from ${c} CSV files · ${i} image files in tree.`,coverage:(x,y)=>`Images: ${x}/${y} cases have an image (${y?pct(x/y):"0.0"}%) — only Deep Learning cases have images`,
@@ -453,7 +627,7 @@ records:"Records",settings:"Settings",setNote:"This Mac preview runs in the brow
 privacy:"Privacy: this file makes no network calls, uses no CDN and uploads nothing. All analysis happens in the browser on your machine.",
 outcomes:{ok:"Vision OK",rescued:"DL Success",manual:"Manual",noresult:"DL no result"},dev:"dev"},
 ko:{analysis:"분석",subtitle:"Matching analytics · Mark finder / Deep learning · 데이터는 이 컴퓨터에서만 처리됩니다",pick:"Vision_Log 폴더 선택…",export:"CSV 내보내기",light:"라이트",dark:"다크",
-nav:["개요","분석","오버레이 이미지","기록","설정"],from:"시작일",to:"종료일",eqp:"장비",proc:"공정",markpos:"MarkPos",final:"Final",outcome:"결과",model:"DL 모델",search:"CellID / PPID 검색",reset:"초기화",all:"전체",
+nav:["개요","오버레이 이미지","기록","설정"],from:"시작일",to:"종료일",eqp:"장비",proc:"공정",markpos:"MarkPos",final:"Final",outcome:"결과",model:"DL 모델",search:"CellID / PPID 검색",reset:"초기화",all:"전체",
 emptyT:"데이터 없음",emptyP:"“Vision_Log 폴더 선택…”을 누르거나 폴더를 여기에 끌어다 놓으세요. 파일은 브라우저에서 로컬로만 분석되며 업로드되지 않습니다.",
 emptyP2:"예상 구조: ProcessLog/MatchingLog/<yyMMdd>[_Done]/*.csv, ImageLog_Overlay/<yyMMdd>[_Done]/ 이미지. 일반/_Done 폴더는 자동 병합됩니다.",
 loaded:(n,c,i)=>`CSV ${c}개에서 ${n}건 로드 · 이미지 파일 ${i}개.`,coverage:(x,y)=>`이미지: ${x}/${y}건 (${y?pct(x/y):"0.0"}%) — Deep Learning 케이스만 이미지 있음`,
@@ -491,12 +665,35 @@ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
 const sd=a=>{const m=avg(a);return Math.sqrt(avg(a.map(x=>(x-m)*(x-m))))};
 const dlCell=(rate,sub)=>`<span class="dlcell" style="color:${dlColor(rate)}">${pct(rate)}</span>${sub?` <span class="dlsub" style="color:var(--muted)">${sub}</span>`:""}`;
 
-let records=[], images=[], filtered=[], filteredAlign=[], csvCount=0, view="overview", alignRows=[];
+const DEFAULT_CFG={
+ rootPath:"D:\\Vision_Log",matchingPath:"ProcessLog\\MatchingLog",alignPath:"ProcessLog\\Align",
+ overlayPath:"ImageLog_Overlay",originPath:"Image",mergeDone:true,
+ loadScope:"all",loadDays:7,loadFrom:"",loadTo:"",refreshMin:5,
+ ngAlertPct:3.0,devOutlierPx:100,alignScoreSpec:0.85,lenNearPct:80,
+ imgPref:"overlay_first",imgTolSec:3,imgShortMp:true,imgMinScore:50,
+ expScope:"filtered",expDelim:",",expBom:true,expIncludeAlign:true
+};
+function loadCfg(){
+ try{const raw=localStorage.getItem("vd-settings");if(!raw)return {...DEFAULT_CFG};
+  const parsed=JSON.parse(raw);return {...DEFAULT_CFG,...parsed}}
+ catch(e){return {...DEFAULT_CFG}}
+}
+let cfg=loadCfg();
+function saveCfg(){try{localStorage.setItem("vd-settings",JSON.stringify(cfg))}catch(e){}}
+const cellKey=s=>String(s||"").trim().toUpperCase();
+const trimS=s=>String(s??"").trim();
+const ngThresh=()=>Math.max(0,(+cfg.ngAlertPct||0)/100);
+const devOutPx=()=>Math.max(1,+cfg.devOutlierPx||100);
+const scoreSpec=()=>Math.max(0,Math.min(1,+cfg.alignScoreSpec||0.85));
+const scoreWarn=()=>Math.min(0.99,scoreSpec()+0.05);
+const lenNearFrac=()=>Math.max(0.1,Math.min(1,(+cfg.lenNearPct||80)/100));
+
+let records=[], images=[], filtered=[], filteredAlign=[], csvCount=0, alignFileCount=0, view="overview", alignRows=[];
 let filters={from:"",to:"",eqp:"",proc:"",markpos:"",final:"",outcome:"",model:"",q:""};
 let selQueue=0, zoom=false, scatZoom=1, recPage=0, recSort={key:"dt",dir:1};
 const PAGE=50;
-const VIEWS=["overview","analysis","overlay","records","settings"];
-const ICONS=['<path d="M3 11l6-6 6 6M5 10v7h4v-4h2v4h4v-7"/>','<path d="M4 16V8M9 16V4M14 16v-6M3 16h12"/>','<rect x="3" y="4" width="12" height="10" rx="2"/><circle cx="7" cy="8" r="1.4"/><path d="M3 13l4-3 3 2 2-1 3 2"/>','<path d="M4 4h10M4 8h10M4 12h6"/>','<circle cx="9" cy="9" r="2.4"/><path d="M9 2v3M9 13v3M2 9h3M13 9h3M4 4l2 2M12 12l2 2M14 4l-2 2M6 12l-2 2"/>'];
+const VIEWS=["overview","overlay","records","settings"];
+const ICONS=['<path d="M3 11l6-6 6 6M5 10v7h4v-4h2v4h4v-7"/>','<rect x="3" y="4" width="12" height="10" rx="2"/><circle cx="7" cy="8" r="1.4"/><path d="M3 13l4-3 3 2 2-1 3 2"/>','<path d="M4 4h10M4 8h10M4 12h6"/>','<circle cx="9" cy="9" r="2.4"/><path d="M9 2v3M9 13v3M2 9h3M13 9h3M4 4l2 2M12 12l2 2M14 4l-2 2M6 12l-2 2"/>'];
 
 /* ---------- parsing ---------- */
 function parseCSV(text){
@@ -526,6 +723,8 @@ function parseDate(s){
 const truthy=v=>/^(true|1|yes|y)$/i.test(String(v??"").trim());
 const num=v=>{const n=parseFloat(String(v??"").replace(",","."));return isNaN(n)?0:n};
 function classify(r){
+ r.eqp=trimS(r.eqp);r.proc=trimS(r.proc);r.markpos=trimS(r.markpos);r.cell=trimS(r.cell);
+ r.final=trimS(r.final);r.ppid=trimS(r.ppid);r.model=trimS(r.model)||"No Version";
  const hasDL=(r.dlx!==0||r.dly!==0), hasMan=(r.mx!==0||r.my!==0);
  r.hasDL=hasDL;r.hasMan=hasMan;
  r.outcome=hasMan?"manual":(r.dlReq?(hasDL?"rescued":"noresult"):"ok");
@@ -534,22 +733,48 @@ function classify(r){
  r.devDLMan=(hasDL&&hasMan)?dist(r.dlx,r.dly,r.mx,r.my):null;
  return r;
 }
+function folderDate6(path){const m=String(path||"").match(/(?:^|\/)(\d{6})(_Done)?(?:\/|$)/i);return m?{d6:m[1],done:!!m[2]}:null}
+function dateTo6(iso){if(!iso)return "";const m=String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?m[1].slice(2)+m[2]+m[3]:""}
+function normPathPart(p){return String(p||"").replace(/\\/g,"/").replace(/^\/+|\/+$/g,"").toLowerCase()}
+function parseTsSec(name){
+ const m14=name.match(/(20\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/);
+ if(m14)return Math.floor(new Date(+m14[1],+m14[2]-1,+m14[3],+m14[4],+m14[5],+m14[6]).getTime()/1000);
+ const m12=name.match(/(?:^|[^\d])(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})(?:[^\d]|$)/);
+ if(m12)return Math.floor(new Date(2000+ +m12[1],+m12[2]-1,+m12[3],+m12[4],+m12[5],+m12[6]).getTime()/1000);
+ return null;
+}
 async function loadFiles(fileList){
- // Temporary: only 26-28/12 data (folders 261226/261227/261228, incl. _Done)
- const inWindow=f=>{const path=(f.webkitRelativePath||f.name).replace(/\\/g,"/");
-  const m=path.match(/(\d{6})(_Done)?\//);if(!m)return true;
-  return ["261226","261227","261228"].includes(m[1])};
- const files=[...fileList].filter(inWindow);
+ // Revoke previous object URLs to prevent memory leaks on reload
+ for(const im of images){if(im.url&&im.url.startsWith("blob:"))URL.revokeObjectURL(im.url)}
+ const all=[...fileList];
+ // Determine date-folder scope from Settings (all / lastN / custom range) + mergeDone option
+ const allDates=[...new Set(all.map(f=>folderDate6((f.webkitRelativePath||f.name).replace(/\\/g,"/"))).filter(Boolean).map(x=>x.d6))].sort();
+ let keepDates=null;
+ if(cfg.loadScope==="lastN"&&allDates.length){
+  const n=Math.max(1,+cfg.loadDays||7);keepDates=new Set(allDates.slice(-n));
+ }else if(cfg.loadScope==="range"&&(cfg.loadFrom||cfg.loadTo)){
+  const lo=dateTo6(cfg.loadFrom)||"000000",hi=dateTo6(cfg.loadTo)||"999999";
+  keepDates=new Set(allDates.filter(d=>d>=lo&&d<=hi));
+ }
+ const files=all.filter(f=>{
+  const path=(f.webkitRelativePath||f.name).replace(/\\/g,"/");
+  const fd=folderDate6(path);
+  if(!fd)return true;
+  if(!cfg.mergeDone&&fd.done)return false;
+  if(keepDates&&!keepDates.has(fd.d6))return false;
+  return true;
+ });
  const csvs=files.filter(f=>/\.csv$/i.test(f.name));
  const imgs=files.filter(f=>/\.(jpe?g|png|bmp|gif|webp|tiff?)$/i.test(f.name));
- records=[];csvCount=0;
- for(const f of csvs){
-  const path=(f.webkitRelativePath||f.name).replace(/\\/g,"/");
-  // prefer MatchingLog tree; if any MatchingLog exists, skip other CSVs
-  f._path=path;
- }
- const hasML=csvs.some(f=>/matchinglog/i.test(f._path));
- const use=hasML?csvs.filter(f=>/matchinglog/i.test(f._path)):csvs;
+ records=[];csvCount=0;alignFileCount=0;
+ const mlKey=normPathPart(cfg.matchingPath)||"matchinglog";
+ const alKey=normPathPart(cfg.alignPath)||"align";
+ const ovKey=normPathPart(cfg.overlayPath)||"imagelog_overlay";
+ const orKey=normPathPart(cfg.originPath)||"image";
+ for(const f of csvs){f._path=(f.webkitRelativePath||f.name).replace(/\\/g,"/").toLowerCase()}
+ const isAlignCsv=f=>f._path.includes("/"+alKey+"/")||f._path.includes(alKey+"/")||/\[align\]/i.test(f.name);
+ const hasML=csvs.some(f=>f._path.includes(mlKey)||/matchinglog/i.test(f._path));
+ const use=hasML?csvs.filter(f=>(f._path.includes(mlKey)||/matchinglog/i.test(f._path))&&!isAlignCsv(f)):csvs.filter(f=>!isAlignCsv(f));
  for(const f of use){
   let text;try{text=await f.text()}catch(e){continue}
   const rows=parseCSV(text);if(rows.length<2)continue;
@@ -576,12 +801,13 @@ async function loadFiles(fileList){
  }
 
  alignRows=[];
- const alignFiles=csvs.filter(f=>/\/align\//i.test(f._path)||/\[Align\]/i.test(f.name));
+ const alignFiles=csvs.filter(isAlignCsv);
  for(const f of alignFiles){
   let text;try{text=await f.text()}catch(e){continue}
   const rows=parseCSV(text);if(rows.length<2)continue;
   const head=rows[0].map(x=>x.trim());const ix={};head.forEach((x,i)=>ix[x]=i);
-  const g=(row,n)=>ix[n]!==undefined?row[ix[n]]:"";
+  const g=(row,n)=>ix[n]!==undefined?trimS(row[ix[n]]):"";
+  alignFileCount++;
   for(let i=1;i<rows.length;i++){const row=rows[i];const dt=parseDate(g(row,"DateTime"));if(!dt)continue;
    const cams=[],lens=[];
    for(let c=1;c<=8;c++){const nm=g(row,`CamPos${c}_Name`);if(nm)cams.push({name:nm,find:g(row,`CamPos${c}_FindType`),score:num(g(row,`CamPos${c}_Score`)),spec:num(g(row,`CamPos${c}_ScoreSpec`)),px:num(g(row,`CamPos${c}_PixelX`)),py:num(g(row,`CamPos${c}_PixelY`)),cross:num(g(row,`CamPos${c}_CrossAngle`))})}
@@ -595,39 +821,58 @@ async function loadFiles(fileList){
  alignRows.sort((a,b)=>a.dt-b.dt);
  images=imgs.map(f=>{
   const path=(f.webkitRelativePath||f.name).replace(/\\/g,"/");
-  const dm=path.match(/(\d{6})(_Done)?\//);
+  const lp=path.toLowerCase();
+  const fd=folderDate6(path);
+  const isOverlay=lp.includes(ovKey)||/imagelog_overlay/i.test(lp);
+  const isOrigin=!isOverlay&&(lp.includes("/"+orKey+"/")||lp.startsWith(orKey+"/")||/\/image\//i.test(lp));
   return {file:f,name:f.name,path,norm:norm(f.name),normPath:norm(path),
-   overlay:/imagelog_overlay/i.test(path),folderDate:dm?dm[1]:"",url:null};
+   overlay:isOverlay,origin:isOrigin,folderDate:fd?fd.d6:"",tsSec:parseTsSec(f.name),url:null};
  });
  matchImages();
  records.sort((a,b)=>a.dt-b.dt);
- buildFilters();applyFilters();
+ // Clear stale filter dropdown values that don't exist in the newly loaded dataset
+ for(const k of ["eqp","proc","markpos","final","model"]){
+  if(filters[k]&&!records.some(r=>r[k]===filters[k]))filters[k]="";
+ }
+ applyFilters();
 }
 const norm=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
 function matchImages(){
- // Index images by bracket tokens (CellID etc.) — never scan all images per record.
- const byToken=new Map();
- for(const im of images){
+ const pref=cfg.imgPref||"overlay_first";
+ const tol=Math.max(0,Math.min(30,+cfg.imgTolSec||0));
+ const minScore=Math.max(20,+cfg.imgMinScore||50);
+ const pool=images.filter(im=>pref==="overlay_only"?im.overlay:pref==="origin_only"?!im.overlay:true);
+ // Index images by bracket tokens AND epoch seconds for O(1) ±tolerance lookup
+ const byToken=new Map(),bySec=new Map();
+ const addIdx=(map,k,im)=>{if(!map.has(k))map.set(k,[]);map.get(k).push(im)};
+ for(const im of pool){
   const toks=im.name.match(/\[([^\]]+)\]/g)||[];
-  for(const t of toks){const k=norm(t);if(k.length>=3){if(!byToken.has(k))byToken.set(k,[]);byToken.get(k).push(im)}}
-  const ts=im.name.match(/(\d{14}|\d{12})/);if(ts){const k="ts"+ts[1];if(!byToken.has(k))byToken.set(k,[]);byToken.get(k).push(im)}
+  for(const tok of toks){const k=norm(tok);if(k.length>=3)addIdx(byToken,k,im)}
+  if(im.tsSec!==null)addIdx(bySec,im.tsSec,im);
  }
  for(const r of records){
   r.img=null;r.imgScore=0;
-  if(!(r.dlReq||r.outcome==="manual"))continue; // only DL/manual cases have images
-  const cell=norm(r.cell),mp=norm(r.markpos),dt=r.dt;
-  const ts14=`${dt.getFullYear()}${pad(dt.getMonth()+1)}${pad(dt.getDate())}${pad(dt.getHours())}${pad(dt.getMinutes())}${pad(dt.getSeconds())}`;
-  const cand=new Set([...(byToken.get(cell)||[]),...(byToken.get("ts"+ts14)||[]),...(byToken.get("ts"+ts14.slice(2))||[])]);
+  if(!(r.dlReq||r.outcome==="manual"))continue;
+  const cell=norm(r.cell),mp=norm(r.markpos),mpShort=norm(shortMp(r.markpos));
+  const recSec=Math.floor(r.dt.getTime()/1000);
+  const cand=new Set(byToken.get(cell)||[]);
+  for(let d=-tol;d<=tol;d++){const arr=bySec.get(recSec+d);if(arr)for(const im of arr)cand.add(im)}
   let best=null,bestScore=0;
   for(const im of cand){
    let score=0;
    if(cell.length>=3&&im.norm.includes(cell))score+=50;
    if(mp.length>=2&&im.norm.includes(mp))score+=25;
-   if(im.norm.includes(ts14))score+=40;
-   if(im.overlay)score+=8;
+   else if(cfg.imgShortMp&&mpShort.length>=2&&im.norm.includes(mpShort))score+=22;
+   if(im.tsSec!==null){
+    const diff=Math.abs(im.tsSec-recSec);
+    if(diff===0)score+=40;
+    else if(diff<=tol)score+=Math.max(26,40-diff*4);
+   }
+   if(pref==="overlay_first"&&im.overlay)score+=8;
+   else if(pref==="origin_first"&&!im.overlay)score+=8;
    if(score>bestScore){bestScore=score;best=im}
   }
-  if(bestScore>=25){r.img=best;r.imgScore=bestScore}
+  if(bestScore>=minScore){r.img=best;r.imgScore=bestScore}
  }
 }
 function imgUrl(im){if(!im.url)im.url=URL.createObjectURL(im.file);return im.url}
@@ -786,10 +1031,24 @@ function render(){
  $("#pageTitle").textContent=t().nav[VIEWS.indexOf(view)];
  VIEWS.forEach(v=>$("#view-"+v).classList.toggle("on",v===view));
  const s=stats(filtered);
- $("#sumNg").textContent=filtered.length?pct2(s.ngRate):"—";
- $("#sumSub").innerHTML=filtered.length?`${fmt(s.ng)} NG · DL Success <b style="color:${dlColor(s.rescueRate)}">${pct(s.rescueRate)}</b><br>Final OK <b style="color:${finalOkColor()}">${pct(s.finalOkRate)}</b>`:"—";
+ $("#sumTitle").textContent=tr("SUMMARY","요약");
+ $("#sumCnt").textContent=filtered.length?fmt(s.n):"—";
+ const finEl=$("#sumFin"),dlEl=$("#sumDl"),ngEl=$("#sumNg");
+ const finBar=$("#sumFinBar"),dlBar=$("#sumDlBar");
+ if(filtered.length){
+  const fc=finalOkColor(),dc=dlColor(s.rescueRate);
+  finEl.textContent=pct(s.finalOkRate);finEl.style.color=fc;
+  finBar.style.width=(s.finalOkRate*100).toFixed(1)+"%";finBar.style.background=fc;
+  dlEl.textContent=s.ng?pct(s.rescueRate):"—";dlEl.style.color=s.ng?dc:"#94A3B8";
+  dlBar.style.width=s.ng?(s.rescueRate*100).toFixed(1)+"%":"0%";dlBar.style.background=dc;
+  const ngHot=s.ngRate>ngThresh();
+  ngEl.innerHTML=`<span style="color:${ngHot?"#F87171":"#E2E8F0"}">${pct2(s.ngRate)}</span> <span style="color:#64748B;font-weight:500">(${fmt(s.ng)})</span>`;
+ }else{
+  finEl.textContent="—";finEl.style.color="#94A3B8";finBar.style.width="0%";
+  dlEl.textContent="—";dlEl.style.color="#94A3B8";dlBar.style.width="0%";
+  ngEl.textContent="—";
+ }
  if(view==="overview")renderOverview(s);
- else if(view==="analysis")renderAnalysis(s);
  else if(view==="overlay")renderOverlay();
  else if(view==="records")renderRecords();
  else renderSettings();
@@ -811,31 +1070,39 @@ function ranks(a){const s=a.map((v,i)=>[v,i]).sort((x,y)=>x[0]-y[0]);const r=new
 const spearman=(xs,ys)=>pearson(ranks(xs),ranks(ys));
 
 function advanced(s){
- const aRows=filteredAlign.length?filteredAlign:alignRows;
+ const aRows=filteredAlign;
+ const outPx=devOutPx(),specSc=scoreSpec(),nearFrac=lenNearFrac();
  const visionOnly=s.n?s.ok/s.n:0;
  const uplift=s.finalOkRate-visionOnly;
  const ci=wilson(s.rescued,s.ng);
  const rescuedDevs=filtered.filter(r=>r.outcome==="rescued"&&(r.devDL||0)>0).map(r=>r.devDL);
  const devTotal=rescuedDevs.reduce((a,b)=>a+b,0);
- // CellID join Align <-> Matching
+ // Normalized 1:1 CellID join Align <-> Matching (deduplicate retries by keeping latest Align row per cell)
  const cellAgg={};
  for(const r of filtered){
-  if(!r.cell)continue;
-  const c=cellAgg[r.cell]=cellAgg[r.cell]||{n:0,ng:0,dev:0,devN:0};
+  const ck=cellKey(r.cell);if(!ck)continue;
+  const c=cellAgg[ck]=cellAgg[ck]||{n:0,ng:0,dev:0,devN:0};
   c.n++;if(r.dlReq)c.ng++;if(r.devDL){c.dev+=r.devDL;c.devN++}
  }
  const alignByCell=new Map();
- for(const a of aRows){if(a.cell&&!alignByCell.has(a.cell))alignByCell.set(a.cell,a)}
- const joined=aRows.filter(a=>a.cell&&cellAgg[a.cell]).map(a=>{
-  const c=cellAgg[a.cell];
+ for(const a of aRows){
+  const ck=cellKey(a.cell);if(!ck)continue;
+  const prev=alignByCell.get(ck);
+  if(!prev||a.dt>=prev.dt){
+   alignByCell.set(ck,{...a,retry:(prev?prev.retry:0)+(a.retry||0)});
+  }
+ }
+ const joined=[];
+ for(const [ck,a] of alignByCell.entries()){
+  const c=cellAgg[ck];if(!c)continue;
   const scores=a.cams.map(x=>x.score).filter(x=>x>0);
-  const near=a.lens.filter(l=>l.tor>0&&Math.abs(l.value-l.spec)>l.tor*0.8).length;
-  return {cell:a.cell,ngAny:c.ng>0?1:0,ngRate:c.n?c.ng/c.n:0,
+  const near=a.lens.filter(l=>l.tor>0&&Math.abs(l.value-l.spec)>l.tor*nearFrac).length;
+  joined.push({cell:a.cell,ck,ngAny:c.ng>0?1:0,ngRate:c.n?c.ng/c.n:0,
    dev:c.devN?c.dev/c.devN:0,score:scores.length?avg(scores):null,
    scoreMin:scores.length?Math.min(...scores):null,
    revMag:Math.hypot(a.revx,a.revy),revT:Math.abs(a.revt),
-   voxMag:Math.hypot(a.vox,a.voy),ptime:a.ptime,retry:a.retry,near};
- });
+   voxMag:Math.hypot(a.vox,a.voy),ptime:a.ptime,retry:a.retry,near});
+ }
  const corrFeat=(key,target)=>{
   const rows=joined.filter(j=>j[key]!==null&&j[key]!==undefined&&isFinite(j[key]));
   if(rows.length<10)return null;
@@ -869,13 +1136,14 @@ function advanced(s){
   if(c.spec>0)g.specs.push(c.spec);
   if(c.cross)g.cross.push(c.cross);
  }
+ const scSpan=Math.max(0.05,1-specSc);
  const mpStats=mpNames.map(nm=>{
   const rs=filtered.filter(r=>r.markpos===nm),x=stats(rs);
-  const out=rs.filter(r=>(r.devDL||0)>100).length;
+  const out=rs.filter(r=>(r.devDL||0)>outPx).length;
   const cm=camMap[nm];
   const sc=cm&&cm.scores.length?avg(cm.scores):null;
   const scMin=cm&&cm.scores.length?Math.min(...cm.scores):null;
-  const spec=cm&&cm.specs.length?avg(cm.specs):null;
+  const spec=cm&&cm.specs.length?avg(cm.specs):specSc;
   return {nm,x,out,outRate:x.ng?out/x.ng:0,score:sc,scoreMin:scMin,spec};
  });
  const norm01=(v,arr)=>{const mx=Math.max(...arr,1e-9);return v/mx};
@@ -883,7 +1151,7 @@ function advanced(s){
   m.risk=100*(0.4*norm01(m.x.ngRate,mpStats.map(z=>z.x.ngRate))
    +0.25*norm01(m.outRate,mpStats.map(z=>z.outRate))
    +0.2*(m.x.ng?1-m.x.rescueRate:0)
-   +0.15*(m.score!==null?Math.max(0,Math.min(1,(1-m.score)/0.15)):0));
+   +0.15*(m.score!==null?Math.max(0,Math.min(1,(1-m.score)/scSpan)):0));
  });
  const risk=[...mpStats].sort((a,b)=>b.risk-a.risk);
  const scoredMp=mpStats.filter(m=>m.score!==null&&m.x.n>0);
@@ -895,12 +1163,12 @@ function advanced(s){
   const se=Math.sqrt(s.ngRate*(1-s.ngRate)/Math.max(x.n,1));
   return {k,n:x.n,rate:x.ngRate,ucl:s.ngRate+3*se,lcl:Math.max(0,s.ngRate-3*se),
    out:x.ngRate>s.ngRate+3*se||x.ngRate<Math.max(0,s.ngRate-3*se)}});
- // outliers z / IQR on deviation
+ // outliers z / IQR / configurable px threshold on deviation
  const devs=s.devs,dm=avg(devs),ds=sd(devs);
  const zOut=devs.filter(d=>ds&&Math.abs(d-dm)/ds>3).length;
  const q1d=quantile(devs,.25),q3d=quantile(devs,.75),iqr=q3d-q1d;
  const iqrOut=devs.filter(d=>d>q3d+1.5*iqr).length;
- const gt100=devs.filter(d=>d>100).length;
+ const gtOut=devs.filter(d=>d>outPx).length;
  // shift first vs second half
  const half=Math.floor(filtered.length/2);
  const shift=filtered.length>100?stats(filtered.slice(half)).ngRate-stats(filtered.slice(0,half)).ngRate:0;
@@ -921,7 +1189,7 @@ function advanced(s){
  const matchCellCount=Object.keys(cellAgg).length;
  return {visionOnly,uplift,ci,devTotal,joined,alignByCell,matchCellCount,corrs,scoreNgCorr,
   qRev:quartile("revMag"),qScore:quartile("scoreMin"),qPtime:quartile("ptime"),
-  risk,spc,zOut,iqrOut,gt100,shift,hours,peakHour,bins,modelBench,eqpBench};
+  risk,spc,zOut,iqrOut,gt100:gtOut,shift,hours,peakHour,bins,modelBench,eqpBench};
 }
 
 function rankedInsights(s,adv){
@@ -957,16 +1225,17 @@ function rankedInsights(s,adv){
   push(79,"bad",tr(
    `SPC 3σ alert: <b>${spcOut.length}</b> day(s) out of control (${spcOut.slice(0,2).map(d=>d.k.slice(5)+" "+pct2(d.rate)).join(", ")})`,
    `SPC 3σ 이탈: <b>${spcOut.length}</b>일 관리한계 초과 (${spcOut.slice(0,2).map(d=>d.k.slice(5)+" "+pct2(d.rate)).join(", ")})`),
-   "view=analysis");}
+   "scroll=sec-spc");}
  if(adv.peakHour){
   push(73,"info",tr(
    `Peak NG hour <b>${pad(adv.peakHour.hh)}:00</b> at <b>${pct2(adv.peakHour.x.ngRate)}</b> (n=${fmt(adv.peakHour.x.n)}) vs overall ${pct2(s.ngRate)}`,
    `NG 피크 시간 <b>${pad(adv.peakHour.hh)}:00</b> · <b>${pct2(adv.peakHour.x.ngRate)}</b> (n=${fmt(adv.peakHour.x.n)}, 전체 ${pct2(s.ngRate)})`),
    "scroll=sec-time");}
  if(adv.gt100||adv.iqrOut){
+  const op=devOutPx();
   push(70,"bad",tr(
-   `Large corrections: <b>${fmt(adv.gt100)}</b> cases &gt;100 px · IQR outliers <b>${fmt(adv.iqrOut)}</b> (P95 ${quantile(s.devs,.95).toFixed(1)} px)`,
-   `대형 편차 수정: &gt;100 px <b>${fmt(adv.gt100)}</b>건 · IQR 이상치 <b>${fmt(adv.iqrOut)}</b>건 (P95 ${quantile(s.devs,.95).toFixed(1)} px)`),
+   `Large corrections: <b>${fmt(adv.gt100)}</b> cases &gt;${op} px · IQR outliers <b>${fmt(adv.iqrOut)}</b> (P95 ${quantile(s.devs,.95).toFixed(1)} px)`,
+   `대형 편차 수정: &gt;${op} px <b>${fmt(adv.gt100)}</b>건 · IQR 이상치 <b>${fmt(adv.iqrOut)}</b>건 (P95 ${quantile(s.devs,.95).toFixed(1)} px)`),
    "outcome=rescued");}
  const bestModel=adv.modelBench.filter(g=>g.x.ng>=10).sort((a,b)=>b.x.rescueRate-a.x.rescueRate)[0];
  if(bestModel){
@@ -983,9 +1252,9 @@ function rankedInsights(s,adv){
 }
 
 function alignStats(){
- const aRows=filteredAlign.length?filteredAlign:alignRows;
+ const aRows=filteredAlign;
  if(!aRows.length)return null;
- const f3=n=>n.toFixed(3);
+ const f3=n=>n.toFixed(3),nearFrac=lenNearFrac();
  const revMag=aRows.map(r=>Math.hypot(r.revx,r.revy));
  const cams={};for(const r of aRows)for(const c of r.cams){(cams[c.name]=cams[c.name]||[]).push(c)}
  let worst=null;const allScores=[];
@@ -996,7 +1265,7 @@ function alignStats(){
  let near=0,fail=0,lenTotal=0;
  for(const r of aRows)for(const l of r.lens){
   lenTotal++;
-  if(l.tor>0&&Math.abs(l.value-l.spec)>l.tor*0.8)near++;
+  if(l.tor>0&&Math.abs(l.value-l.spec)>l.tor*nearFrac)near++;
   if(l.judge&&!/^true$/i.test(l.judge))fail++;
  }
  const retries=aRows.reduce((acc,r)=>acc+(r.retry>0?1:0),0);
@@ -1012,10 +1281,13 @@ function alignStats(){
 function alignStrip(adv){
  const a=alignStats();
  if(!a){
+  const msg=alignRows.length
+   ?tr("No Align cells match the active filters.","현재 필터에 일치하는 Align 셀이 없습니다.")
+   :tr("Select a Vision_Log root containing ProcessLog/Align CSVs to unlock CellID-joined Rev, VisionOffset, CamPos Score, ProcessTime & Length tolerance analytics.","ProcessLog/Align CSV가 포함된 Vision_Log 루트 폴더를 선택하면 CellID 조인 Rev, VisionOffset, CamPos 점수, 처리시간, 길이 공차 분석이 활성화됩니다.");
   return `<div class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap">
-   <div><h3>${tr("Align Log Not Loaded","Align 로그 미로드")}</h3>
-   <div class="note">${tr("Select a Vision_Log root containing ProcessLog/Align CSVs to unlock CellID-joined Rev, VisionOffset, CamPos Score, ProcessTime & Length tolerance analytics.","ProcessLog/Align CSV가 포함된 Vision_Log 루트 폴더를 선택하면 CellID 조인 Rev, VisionOffset, CamPos 점수, 처리시간, 길이 공차 분석이 활성화됩니다.")}</div></div>
-   <button class="btn" onclick="document.getElementById('folderInput').click()">${t().pick}</button>
+   <div><h3>${alignRows.length?tr("Align Filtered Empty","Align 필터 결과 없음"):tr("Align Log Not Loaded","Align 로그 미로드")}</h3>
+   <div class="note">${msg}</div></div>
+   ${alignRows.length?"":`<button class="btn" onclick="document.getElementById('folderInput').click()">${t().pick}</button>`}
   </div>`;
  }
  const rs=a.rows;
@@ -1029,7 +1301,7 @@ function alignStrip(adv){
   ${st("Rev X / Y / T",`${a.f3(avg(rs.map(r=>r.revx)))} / ${a.f3(avg(rs.map(r=>r.revy)))} / ${a.f3(avg(rs.map(r=>r.revt)))}`,`σ ${a.f3(sd(rs.map(r=>r.revx)))} / ${a.f3(sd(rs.map(r=>r.revy)))}`)}
   ${st("VisionOffset X/Y/T",`${a.f3(avg(rs.map(r=>r.vox)))} / ${a.f3(avg(rs.map(r=>r.voy)))} / ${a.f3(avg(rs.map(r=>r.vot)))}`,tr("mean offset","평균 오프셋"))}
   ${st("ProcessTime",a.ptimes.length?avg(a.ptimes).toFixed(2)+" s":"—",`P95 ${a.ptimes.length?quantile(a.ptimes,.95).toFixed(2):"0.00"} s · ${tr("retry","재시도")} ${fmt(a.retries)}`)}
-  ${st(tr("Length Check","길이 검사"),a.fail?`<span style="color:var(--red)">${fmt(a.fail)} ${tr("fail","불합격")}</span>`:`<span style="color:${finalOkColor()}">0 ${tr("fail","불합격")}</span>`,`${fmt(a.near)} ${tr("near >80% Tor","공차 80% 근접")}`)}
+  ${st(tr("Length Check","길이 검사"),a.fail?`<span style="color:var(--red)">${fmt(a.fail)} ${tr("fail","불합격")}</span>`:`<span style="color:${finalOkColor()}">0 ${tr("fail","불합격")}</span>`,`${fmt(a.near)} ${tr(`near >${cfg.lenNearPct}% Tor`,`공차 ${cfg.lenNearPct}% 근접`)}`)}
   ${st(tr("CamPos Score","캠 점수"),a.allScores.length?avg(a.allScores).toFixed(3):"—",a.join||(a.worst?`min ${a.worst.mn.toFixed(3)} · ${esc(shortMp(a.worst.nm))}`:"—"))}
  </div>`;
 }
@@ -1083,7 +1355,7 @@ function alignRect(){
 function drawAlignRect(hgt){
  const cv=$("#cRect");if(!cv)return;
  const {ctx,w,h}=setupCanvas(cv,hgt||244);
- const aRows=filteredAlign.length?filteredAlign:alignRows;
+ const aRows=filteredAlign,outPx=devOutPx(),ngAl=ngThresh();
  const pos={};
  for(const r of aRows)for(const c of r.cams){
   if(c.name)(pos[c.name]=pos[c.name]||[]).push(c);
@@ -1095,7 +1367,7 @@ function drawAlignRect(hgt){
   TARGET_2:[.10,.74],OBJECT_3:[.37,.78],OBJECT_2:[.63,.78],TARGET_3:[.90,.74]
  };
  const names=[...new Set([...Object.keys(pos),...uniq(filtered,"markpos")])];
- const padX=42,padTop=38,padBot=38;
+ const padX=Math.max(28,Math.min(42,Math.round(w*0.075))),padTop=38,padBot=38;
  const plotW=Math.max(140,w-2*padX),plotH=Math.max(96,h-padTop-padBot);
  const X=v=>padX+plotW*v, Y=v=>padTop+plotH*v;
  const unknown=names.filter(nm=>!schematic[shortMp(nm)]);
@@ -1108,7 +1380,7 @@ function drawAlignRect(hgt){
   }
   const fx=s[0],fy=s[1];
   const rs=filtered.filter(r=>r.markpos===nm),x=stats(rs);
-  const outliers=rs.filter(r=>(r.devDL||0)>100).length;
+  const outliers=rs.filter(r=>(r.devDL||0)>outPx).length;
   const sc=(pos[nm]||[]).map(c=>c.score).filter(v=>v>0);
   return {nm,x:X(fx),y:Y(fy),fx,fy,rs,st:x,outliers,score:sc.length?avg(sc):null};
  });
@@ -1197,7 +1469,7 @@ function drawAlignRect(hgt){
   ctx.font="700 10px -apple-system,BlinkMacSystemFont,sans-serif";ctx.fillStyle=cssVar("--ink");
   ctx.fillText(l1,lx,ly-2);
   ctx.font="650 9.5px -apple-system,BlinkMacSystemFont,sans-serif";
-  const ngHot=n.st.ngRate>0&&(n.st.ngRate>=maxNgRate*0.85||n.st.ngRate>0.03);
+  const ngHot=n.st.ngRate>0&&(n.st.ngRate>=maxNgRate*0.85||n.st.ngRate>ngAl);
   ctx.fillStyle=ngHot?cssVar("--red"):cssVar("--muted");
   ctx.fillText(l2,lx,ly+9.5);
  }
@@ -1216,7 +1488,7 @@ function drawAlignRect(hgt){
  cv.onmousemove=e=>{const n=nodeAt(e);
   if(!n||!tip){if(tip)tip.style.display="none";cv.style.cursor="default";return}
   cv.style.cursor="pointer";tip.style.display="block";
-  tip.innerHTML=`<b>${esc(shortMp(n.nm))}</b> · n=${fmt(n.st.n)}<br>NG <b>${pct2(n.st.ngRate)}</b> (${fmt(n.st.ng)}) · DL Success <b style="color:${dlColor(n.st.rescueRate)}">${n.st.ng?pct(n.st.rescueRate):"—"}</b><br>${tr("Outliers Δ>100px","이상치 Δ>100px")}: <b>${fmt(n.outliers)}</b>${n.score!==null?` · Align <b>${n.score.toFixed(3)}</b>`:""}`;
+  tip.innerHTML=`<b>${esc(shortMp(n.nm))}</b> · n=${fmt(n.st.n)}<br>NG <b>${pct2(n.st.ngRate)}</b> (${fmt(n.st.ng)}) · DL Success <b style="color:${dlColor(n.st.rescueRate)}">${n.st.ng?pct(n.st.rescueRate):"—"}</b><br>${tr(`Outliers Δ>${outPx}px`,`이상치 Δ>${outPx}px`)}: <b>${fmt(n.outliers)}</b>${n.score!==null?` · Align <b>${n.score.toFixed(3)}</b>`:""}`;
   const b=cv.getBoundingClientRect();
   tip.style.left=Math.max(8,Math.min(e.clientX-b.left+14,w-210))+"px";
   tip.style.top=Math.max(6,Math.min(e.clientY-b.top-12,h-76))+"px";
@@ -1334,12 +1606,12 @@ function devHistChart(cv,devs,hgt){
  });
  ctx.fillStyle=cssVar("--muted");ctx.textAlign="center";ctx.font="10px -apple-system,sans-serif";
  ctx.fillText(tr("Correction distance Δ (px) →","수정 거리 Δ (px) →"),w/2,h-4);
- const med=median(devs),p95=quantile(devs,.95),gt=devs.filter(d=>d>100).length;
+ const med=median(devs),p95=quantile(devs,.95),op=devOutPx(),gt=devs.filter(d=>d>op).length;
  const note=$("#devHistNote");
  if(note)note.innerHTML=devs.length
   ?`<span>${tr("Median","중앙값")} <b>${med.toFixed(1)} px</b></span>
     <span>P95 <b>${p95.toFixed(1)} px</b></span>
-    <span>&gt;100 px <b style="color:var(--red)">${fmt(gt)}</b> (${pct(gt/devs.length)})</span>
+    <span>&gt;${op} px <b style="color:var(--red)">${fmt(gt)}</b> (${pct(gt/devs.length)})</span>
     <span>ΣΔ <b>${fmt(devs.reduce((a,b)=>a+b,0))} px</b></span>`
   :"—";
 }
@@ -1639,7 +1911,8 @@ function renderOverview(s){
  const dStats=dkeys.map(k=>stats(days[k]));
  const adv=advanced(s);
  const ins=rankedInsights(s,adv);
- const hasAlign=filteredAlign.length>0||alignRows.length>0;
+ const hasAlign=filteredAlign.length>0;
+ const ngAl=ngThresh(),outPx=devOutPx(),scWarn=scoreWarn();
  const finCol=finalOkColor(),finBg=finalOkBg();
  const dlCol=dlColor(s.rescueRate),dlB=dlBg(s.rescueRate);
  const manFail=s.manual+s.nores;
@@ -1696,8 +1969,8 @@ function renderOverview(s){
     ${camRows.length?`<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line)">
      ${camRows.slice(0,8).map(m=>`<div class="linkrow">
       <span class="nm" title="${esc(m.nm)}">${esc(shortMp(m.nm))}</span>
-      <span class="linkbar"><i style="width:${Math.max(4,Math.min(100,(m.score-0.8)/0.2*100))}%;background:${m.score<0.9?"var(--red)":"var(--accent)"}"></i></span>
-      <span class="vl"><b>${m.score.toFixed(3)}</b> · NG <b style="color:${m.x.ngRate>0.03?"var(--red)":"var(--ink)"}">${pct2(m.x.ngRate)}</b> · DL <b style="color:${dlColor(m.x.rescueRate)}">${m.x.ng?pct(m.x.rescueRate):"—"}</b></span>
+      <span class="linkbar"><i style="width:${Math.max(4,Math.min(100,(m.score-0.8)/0.2*100))}%;background:${m.score<scWarn?"var(--red)":"var(--accent)"}"></i></span>
+      <span class="vl"><b>${m.score.toFixed(3)}</b> · NG <b style="color:${m.x.ngRate>ngAl?"var(--red)":"var(--ink)"}">${pct2(m.x.ngRate)}</b> · DL <b style="color:${dlColor(m.x.rescueRate)}">${m.x.ng?pct(m.x.rescueRate):"—"}</b></span>
      </div>`).join("")}
     </div>`:""}
    </div>
@@ -1720,23 +1993,25 @@ function renderOverview(s){
   ${kpi(L.kpiNg,`${(s.ngRate*100).toFixed(2)}<small>%</small>`,`<b>${fmt(s.ng)}</b> ${tr("DL calls","DL 호출")}`,"var(--red)",deltaPill(filtered,x=>x.ngRate,true))}
   ${kpi(L.kpiTotal,fmt(s.n),`<b>${dkeys.length}</b> ${tr(dkeys.length===1?"day":"days","일")}${hasAlign?` · Align <b>${fmt(adv.joined.length)}</b>`:""}`)}
   ${kpi(L.kpiManual,`${(s.manualRate*100).toFixed(2)}<small>%</small>`,`Manual <b>${fmt(s.manual)}</b> · ${tr("DL fail","DL 실패")} <b>${fmt(s.nores)}</b>`,manFail?"var(--red)":finCol)}
-  ${kpi(L.kpiDev,`${median(s.devs).toFixed(1)}<small> px</small>`,`P95 <b>${quantile(s.devs,.95).toFixed(1)}</b> · &gt;100px <b style="color:${adv.gt100?"var(--red)":"var(--ink)"}">${fmt(adv.gt100)}</b>`)}
+  ${kpi(L.kpiDev,`${median(s.devs).toFixed(1)}<small> px</small>`,`P95 <b>${quantile(s.devs,.95).toFixed(1)}</b> · &gt;${outPx}px <b style="color:${adv.gt100?"var(--red)":"var(--ink)"}">${fmt(adv.gt100)}</b>`)}
  </div>
 
- <div class="ov-main">
-  ${alignRect()}
+ <div class="ov-main" id="sec-trend">
   <div class="panel">
    <div class="phead">
-    <div class="phead-l"><h3>${tr("Ranked Findings — Matching + Align","순위별 핵심 발견 — Matching + Align")}</h3>
-    <div class="note">${tr("Auto-prioritized anomalies, DL impact & joined signals · click to drill down","이상치·DL 효과·조인 시그널 자동 우선순위 · 클릭 시 필터/이동")}</div></div>
+    <div class="phead-l"><h3>${L.trend}</h3><div class="note">${tr("Top: DL Success & Final OK (zoomed) · Bottom: daily volume & Vision NG% (2 decimals)","상단: DL Success · Final OK (확대) · 하단: 일별 물량 · Vision NG%")}</div></div>
+    <div class="phead-r">
+     <div class="trendlegend" style="margin:0">
+      <span><i style="background:${theme==="dark"?"#22C55E":"#16A34A"}"></i>DL Success</span>
+      <span><i style="background:${theme==="dark"?"#22D3EE":"#0891B2"}"></i>Final OK</span>
+      <span><i style="background:var(--red)"></i>Vision NG%</span>
+      <span><i style="background:var(--bar);height:7px"></i>${tr("Volume","물량")}</span>
+     </div>
+    </div>
    </div>
-   <div class="ins-list">
-    ${ins.map(x=>`<div class="insight clickable" data-act="${esc(x.act)}">
-     <span class="ic ${x.kind}">${x.kind==="bad"?"!":x.kind==="good"?"✓":"↗"}</span>
-     <span>${x.html}</span><span class="go">→</span>
-    </div>`).join("")}
-   </div>
+   <canvas class="chart" id="cTrend"></canvas>
   </div>
+  ${alignRect()}
  </div>
 
  <div class="panel ov-largest">
@@ -1754,26 +2029,44 @@ function renderOverview(s){
   <div class="wtiles" id="wTiles"></div>
  </div>
 
- <!-- ===== SCROLL BELOW: DEEP ANALYTICS ===== -->
- <div class="sec-bar" id="sec-trend"><span class="stitle">${tr("Daily Performance, SPC & Recovery Pipeline","일별 추이, SPC 관리도 및 복구 파이프라인")}</span><span class="sline"></span><span class="ssub">${tr("Quality trend, 3σ statistical control & cumulative DL impact","일별 품질 추세, 3σ 통계 관리한계 및 누적 DL 복구 효과")}</span></div>
+ <!-- ===== SCROLL BELOW: HIGH-PRIORITY TEMPORAL HOTSPOTS FIRST ===== -->
+ <div class="sec-bar" id="sec-time"><span class="stitle">${tr("Temporal Hotspots — Hourly Vision NG & Position × Hour","시간대 핫스팟 — 시간별 Vision NG 및 위치 × 시간 히트맵")}</span><span class="sline"></span><span class="ssub">${tr("24-hour NG% profile & 24h × 8 MarkPos hotspot matrix","24시간 Vision NG% 추이 및 24시간 × 8개 마크 위치 핫스팟")}</span></div>
+ <div class="ov-2col-bal">
+  <div class="panel">
+   <div class="phead">
+    <div class="phead-l"><h3>${tr("Hourly Vision NG% & Volume (24h)","시간대별 Vision NG% · 물량 (24h)")}</h3>
+    <div class="note">${tr("Bars = hourly records · red line & bar = Vision NG% (2 decimals) & peak hour","막대 = 시간당 기록 · 빨간 선/막대 = Vision NG% 및 피크 시간")}</div></div>
+    <div class="phead-r">${adv.peakHour?`<span class="chip red">${tr("Peak","피크")} ${pad(adv.peakHour.hh)}:00 · ${pct2(adv.peakHour.x.ngRate)}</span>`:""}</div>
+   </div>
+   <canvas class="chart" id="cHourly"></canvas>
+  </div>
+  <div class="panel">
+   <div class="phead">
+    <div class="phead-l"><h3>${tr("NG% Heatmap — Hour × MarkPos","NG% 히트맵 — 시간 × MarkPos")}</h3>
+    <div class="note">${tr("Darker red = higher NG% hotspot for that position & hour (00–23h)","짙은 빨강 = 해당 위치·시간대 NG% 집중 구간 (00–23시)")}</div></div>
+   </div>
+   <canvas class="chart" id="cOvHeat"></canvas>
+  </div>
+ </div>
+
+ <div class="sec-bar"><span class="stitle">${tr("Ranked Findings & DL Recovery Pipeline","순위별 핵심 발견 및 DL 복구 파이프라인")}</span><span class="sline"></span><span class="ssub">${tr("Auto-prioritized Matching+Align findings & end-to-end record conversion","Matching+Align 핵심 발견 우선순위 및 전체 기록 복구 흐름")}</span></div>
  <div class="ov-2col">
   <div class="panel">
    <div class="phead">
-    <div class="phead-l"><h3>${L.trend}</h3><div class="note">${tr("Top: DL Success & Final OK (zoomed) · Bottom: daily volume & Vision NG% (2 decimals)","상단: DL Success · Final OK (확대) · 하단: 일별 물량 · Vision NG%")}</div></div>
-    <div class="phead-r">
-     <div class="trendlegend" style="margin:0">
-      <span><i style="background:${theme==="dark"?"#22C55E":"#16A34A"}"></i>DL Success</span>
-      <span><i style="background:${theme==="dark"?"#22D3EE":"#0891B2"}"></i>Final OK</span>
-      <span><i style="background:var(--red)"></i>Vision NG%</span>
-      <span><i style="background:var(--bar);height:7px"></i>${tr("Volume","물량")}</span>
-     </div>
-    </div>
+    <div class="phead-l"><h3>${tr("Ranked Findings — Matching + Align","순위별 핵심 발견 — Matching + Align")}</h3>
+    <div class="note">${tr("Auto-prioritized anomalies, DL impact & joined signals · click to drill down","이상치·DL 효과·조인 시그널 자동 우선순위 · 클릭 시 필터/이동")}</div></div>
    </div>
-   <canvas class="chart" id="cTrend"></canvas>
+   <div class="ins-list">
+    ${ins.map(x=>`<div class="insight clickable" data-act="${esc(x.act)}">
+     <span class="ic ${x.kind}">${x.kind==="bad"?"!":x.kind==="good"?"✓":"↗"}</span>
+     <span>${x.html}</span><span class="go">→</span>
+    </div>`).join("")}
+   </div>
   </div>
   ${flowPanel(s,adv,L)}
  </div>
 
+ <div class="sec-bar" id="sec-spc"><span class="stitle">${tr("Statistical Control (SPC) & Cumulative DL Impact","통계적 공정 관리(SPC) 및 누적 DL 복구 효과")}</span><span class="sline"></span><span class="ssub">${tr("3σ daily NG% control limits & cumulative rescues over time","3σ 일별 NG% 관리한계 및 시간별 누적 DL 구제 건수")}</span></div>
  <div class="ov-2col-bal">
   <div class="panel">
    <div class="phead">
@@ -1817,7 +2110,7 @@ function renderOverview(s){
       <span class="bar"><i style="width:${Math.min(100,m.risk).toFixed(0)}%;background:${m.risk>=65?"var(--red)":m.risk>=35?"var(--amber)":"var(--accent)"}"></i></span>
       <b>${m.risk.toFixed(0)}</b>
      </div>
-     <div class="rmeta">NG <b style="color:${m.x.ngRate>0.03?"var(--red)":"var(--ink)"}">${pct2(m.x.ngRate)}</b> · DL <b style="color:${dlColor(m.x.rescueRate)}">${m.x.ng?pct(m.x.rescueRate):"—"}</b> · ${tr("out","이상")} ${fmt(m.out)}${m.score!==null?` · Align ${m.score.toFixed(3)}`:""}</div>
+     <div class="rmeta">NG <b style="color:${m.x.ngRate>ngAl?"var(--red)":"var(--ink)"}">${pct2(m.x.ngRate)}</b> · DL <b style="color:${dlColor(m.x.rescueRate)}">${m.x.ng?pct(m.x.rescueRate):"—"}</b> · ${tr("out","이상")} ${fmt(m.out)}${m.score!==null?` · Align ${m.score.toFixed(3)}`:""}</div>
     </div>`).join("")}
    </div>
   </div>
@@ -1836,11 +2129,11 @@ function renderOverview(s){
        <td title="${esc(m.nm)}"><b>${esc(shortMp(m.nm))}</b></td>
        <td class="num">${fmt(m.x.n)}</td>
        <td class="num">${fmt(m.x.ng)}</td>
-       <td class="num" style="color:${m.x.ngRate>0.03?"var(--red)":"var(--ink)"};font-weight:${m.x.ngRate>0.03?700:500}">${pct2(m.x.ngRate)}</td>
+       <td class="num" style="color:${m.x.ngRate>ngAl?"var(--red)":"var(--ink)"};font-weight:${m.x.ngRate>ngAl?700:500}">${pct2(m.x.ngRate)}</td>
        <td class="num">${m.x.ng?dlCell(m.x.rescueRate):"—"}</td>
        <td class="num"><b style="color:${finCol}">${pct(m.x.finalOkRate)}</b></td>
        <td class="num">${m.x.devs.length?median(m.x.devs).toFixed(1):"—"}</td>
-       ${hasAlign?`<td class="num" style="color:${m.score!==null&&m.score<0.9?"var(--red)":"var(--ink)"}">${m.score!==null?m.score.toFixed(3):"—"}</td>`:""}
+       ${hasAlign?`<td class="num" style="color:${m.score!==null&&m.score<scWarn?"var(--red)":"var(--ink)"}">${m.score!==null?m.score.toFixed(3):"—"}</td>`:""}
        <td class="num"><span class="riskpill"><span class="rtrack"><i style="width:${Math.min(100,m.risk).toFixed(0)}%;background:${m.risk>=65?"var(--red)":m.risk>=35?"var(--amber)":"var(--accent)"}"></i></span><b>${m.risk.toFixed(0)}</b></span></td>
       </tr>`).join("")}
      </tbody>
@@ -1902,47 +2195,28 @@ function renderOverview(s){
  </div>
 
  ${joinedSection}
-
- <div class="sec-bar" id="sec-time"><span class="stitle">${tr("Temporal Hotspots — Hourly & Position × Hour","시간대 핫스팟 — 24시간 및 위치 × 시간 히트맵")}</span><span class="sline"></span><span class="ssub">${tr("Hourly NG% profile & 24h × 8 MarkPos NG% hotspot matrix","시간대별 Vision NG% 추이 및 24시간 × 8개 마크 위치 핫스팟")}</span></div>
- <div class="ov-2col-bal">
-  <div class="panel">
-   <div class="phead">
-    <div class="phead-l"><h3>${tr("Hourly Vision NG% & Volume (24h)","시간대별 Vision NG% · 물량 (24h)")}</h3>
-    <div class="note">${tr("Bars = hourly records · red line & bar = Vision NG% (2 decimals) & peak hour","막대 = 시간당 기록 · 빨간 선/막대 = Vision NG% 및 피크 시간")}</div></div>
-    <div class="phead-r">${adv.peakHour?`<span class="chip red">${tr("Peak","피크")} ${pad(adv.peakHour.hh)}:00 · ${pct2(adv.peakHour.x.ngRate)}</span>`:""}</div>
-   </div>
-   <canvas class="chart" id="cHourly"></canvas>
-  </div>
-  <div class="panel">
-   <div class="phead">
-    <div class="phead-l"><h3>${tr("NG% Heatmap — Hour × MarkPos","NG% 히트맵 — 시간 × MarkPos")}</h3>
-    <div class="note">${tr("Darker red = higher NG% hotspot for that position & hour (00–23h)","짙은 빨강 = 해당 위치·시간대 NG% 집중 구간 (00–23시)")}</div></div>
-   </div>
-   <canvas class="chart" id="cOvHeat"></canvas>
-  </div>
- </div>
 `;
 
  // Render all Overview canvases cleanly after DOM mount
  const mpByNg=adv.risk.map(m=>({v:m.nm,x:m.x})).sort((a,b)=>b.x.ng-a.x.ng);
  const mpWithDevs=adv.risk.map(m=>({v:m.nm,x:m.x})).filter(g=>g.x.devs.length);
+ trendChart($("#cTrend"),dkeys,dStats,256);
  drawAlignRect(256);
- trendChart($("#cTrend"),dkeys,dStats,268);
+ hourlyChart($("#cHourly"),adv.hours,adv.peakHour,216);
+ heatmapChart($("#cOvHeat"),216);
  spcChart($("#cOvSpc"),s,adv,202);
  cumRescuedChart($("#cOvCum"),202);
  paretoChart($("#cOvPareto"),mpByNg,216);
  boxChart($("#cOvBox"),mpWithDevs,216);
  devHistChart($("#cDevHist"),filtered.filter(r=>r.outcome==="rescued"&&(r.devDL||0)>0).map(r=>r.devDL),216);
  if(hasAlign)scoreBinChart($("#cOvScoreNg"),adv.bins,146);
- hourlyChart($("#cHourly"),adv.hours,adv.peakHour,212);
- heatmapChart($("#cOvHeat"),212);
 
  // Largest DL deviation tiles (4 rescued cases with largest deviation; prefer cases with images)
  const worstRescued=filtered.filter(r=>r.outcome==="rescued"&&(r.devDL||0)>0)
   .sort((a,b)=>((b.img?1:0)-(a.img?1:0))||((b.devDL||0)-(a.devDL||0))).slice(0,4);
  const qAll=queue(filtered);
  $("#wTiles").innerHTML=worstRescued.length?worstRescued.map((r,idx)=>{
-  const al=adv.alignByCell.get(r.cell);
+  const al=adv.alignByCell.get(cellKey(r.cell));
   const alScores=al?al.cams.map(c=>c.score).filter(v=>v>0):[];
   const alMeta=al?` · |Rev| ${Math.hypot(al.revx,al.revy).toFixed(3)}${alScores.length?` · Sc ${Math.min(...alScores).toFixed(2)}`:""}`:"";
   return `<button class="wtile" data-cell="${esc(r.cell)}" data-dt="${r.dt.getTime()}" data-idx="${idx}">
@@ -2019,10 +2293,10 @@ function renderOverview(s){
  });
 
  // Event bindings for Overview interactions
- const va=$("#ovViewAllBtn");if(va)va.onclick=()=>{view="overlay";ovZoom=1;ovPan={x:0,y:0};render()};
+ const va=$("#ovViewAllBtn");if(va)va.onclick=()=>{ovQMode="all";view="overlay";ovZoom=1;ovPan={x:0,y:0};render()};
  $$("#wTiles .wtile").forEach(b=>b.onclick=()=>{
   const i=qAll.findIndex(r=>r.cell===b.dataset.cell&&r.dt.getTime()===+b.dataset.dt);
-  if(i>=0)selQueue=i;view="overlay";ovZoom=1;ovPan={x:0,y:0};render();
+  ovQMode="all";if(i>=0)selQueue=i;view="overlay";ovZoom=1;ovPan={x:0,y:0};render();
  });
  $$(".insight.clickable").forEach(el=>el.onclick=()=>{
   const a=el.dataset.act||"";
@@ -2030,7 +2304,6 @@ function renderOverview(s){
   else if(a.startsWith("model=")){filters.model=decodeURIComponent(a.slice(6));applyFilters()}
   else if(a.startsWith("outcome=")){filters.outcome=a.slice(8);applyFilters()}
   else if(a.startsWith("scroll=")){const tgt=document.getElementById(a.slice(7));if(tgt)tgt.scrollIntoView({behavior:"smooth",block:"start"})}
-  else if(a==="view=analysis"){view="analysis";render()}
  });
  $$("[data-mp]").forEach(row=>row.onclick=()=>{
   const v=row.dataset.mp;filters.markpos=filters.markpos===v?"":v;applyFilters();
@@ -2039,211 +2312,287 @@ function renderOverview(s){
   const v=row.dataset.model;filters.model=filters.model===v?"":v;applyFilters();
  });
 }
-function tileHtml(r,i){
- const L=t(),dev=Math.max(r.devMan||0,r.devDL||0);
- const color=r.outcome==="manual"?"#DC2626":r.outcome==="rescued"?"#2563EB":"#9CA3AF";
- return `<button class="tile" data-q="${i}"><div class="thumb">
-  ${r.img?`<img src="${imgUrl(r.img)}" alt=""><span class="dot" style="left:50%;top:50%;background:${color}"></span>`
-        :`<div class="noimg">${L.noImg}</div>`}</div>
-  <div class="meta"><b>${esc(r.cell||"—")}</b><div>${L.outcomes[r.outcome]} · ${L.dev} ${dev.toFixed(1)} px · ${esc(r.eqp)}</div></div></button>`;
-}
 
-function groupTable(title,key,top){
- const L=t();let groups=uniq(filtered,key).map(v=>({v,x:stats(filtered.filter(r=>r[key]===v))}));
- groups.sort((a,b)=>b.x.n-a.x.n);if(top)groups=groups.slice(0,top);
- return `<div class="panel"><h3>${title}</h3>
- <table><tr><th>${title}</th><th class="num">Total</th><th class="num">NG</th><th class="num">NG%</th><th class="num">DL Success</th><th class="num">Final OK</th><th class="num">Dev med (px)</th></tr>
- ${groups.map(g=>`<tr><td title="${esc(g.v)}">${esc(shortMp(g.v))}</td><td class="num">${fmt(g.x.n)}</td><td class="num">${fmt(g.x.ng)}</td>
-  <td class="num" style="${g.x.ngRate>0.2?"color:#DC2626;font-weight:700":""}">${pct2(g.x.ngRate)}</td>
-  <td class="num">${g.x.ng?dlCell(g.x.rescueRate,`(${fmt(g.x.rescued)}/${fmt(g.x.ng)})`):"—"}</td>
-  <td class="num"><b style="color:${dlColor(g.x.finalOkRate)}">${pct(g.x.finalOkRate)}</b></td>
-  <td class="num">${g.x.devs.length?median(g.x.devs).toFixed(1):"—"}</td></tr>`).join("")||'<tr><td>—</td></tr>'}
- </table></div>`;
-}
-function histChart(cv,values,bins,unit,color,hgt){
- const max=Math.max(...values,1),counts=new Array(bins).fill(0);
- values.forEach(v=>counts[Math.min(bins-1,Math.floor(v/max*bins))]++);
- barLineChart(cv,counts.map((_,i)=>(max*i/bins).toFixed(max<10?2:0)),counts,[],color||"#2563EB",-1,hgt||170);
-}
-function renderAnalysis(s){
- const el=$("#view-analysis"),L=t();const adv=advanced(s);
- if(!records.length){el.innerHTML=emptyHtml();return}
- const devs=s.devs;
- const anomalies=[
-  [`DL_Request but DL_Model_Ver = No Version`,filtered.filter(r=>r.dlReq&&(!r.model||/no version/i.test(r.model))).length],
-  [`Final = Deep_Learning but DL not called`,filtered.filter(r=>/deep/i.test(r.final)&&!r.dlReq).length],
-  [`DL_Request = TRUE but DL_USE = FALSE`,filtered.filter(r=>r.dlReq&&!r.dlUse).length],
-  [`Vision NG but Mark_X/Y = 0,0`,filtered.filter(r=>r.dlReq&&r.markx===0&&r.marky===0).length],
-  [`Mark→DL deviation > 100 px`,filtered.filter(r=>(r.devDL||0)>100).length],
-  [`DL cases with no image`,filtered.filter(r=>r.dlReq&&!r.img).length]];
- const mpDisp=uniq(filtered,"markpos").map(v=>{const rs=filtered.filter(r=>r.markpos===v),x=stats(rs);
-  return {v,x}}).sort((a,b)=>b.x.n-a.x.n);
- el.innerHTML=`
- <div class="row grow an-row1">
-  ${groupTable("MarkPos","markpos")}
-  ${groupTable(L.model,"model")}
- </div>
- <div class="row grow an-row2">
-  <div class="panel"><h3>Mark→DL deviation dispersion (px)</h3>
-   <div class="note">X: deviation (px) · Y: cases · median <b>${median(devs).toFixed(1)}</b> · P95 <b>${quantile(devs,.95).toFixed(1)}</b> · σ <b>${sd(devs).toFixed(1)}</b> · max <b>${devs.length?Math.max(...devs).toFixed(1):"0"}</b> px</div>
-   <canvas class="chart" id="cHist"></canvas></div>
-  <div class="panel"><h3>${tr("Deviation box plot by MarkPos (px)","MarkPos별 편차 박스플롯 (px)")}</h3>
-   <div class="note">${tr("Box = IQR · red tick = median · whisker = P95","박스=IQR · 빨간선=중앙값 · 수염=P95")}</div>
-   <canvas class="chart" id="cBox"></canvas></div>
-  <div class="panel"><h3>Dispersion by MarkPos</h3>
-   <table><tr><th>MarkPos</th><th class="num">n DL</th><th class="num">Median</th><th class="num">P95</th><th class="num">σ (px)</th></tr>
-   ${mpDisp.map(g=>`<tr><td title="${esc(g.v)}">${esc(shortMp(g.v))}</td><td class="num">${fmt(g.x.devs.length)}</td>
-    <td class="num">${g.x.devs.length?median(g.x.devs).toFixed(1):"—"}</td>
-    <td class="num">${g.x.devs.length?quantile(g.x.devs,.95).toFixed(1):"—"}</td>
-    <td class="num">${g.x.devs.length?sd(g.x.devs).toFixed(1):"—"}</td></tr>`).join("")}
-   </table>
-   <h3 style="margin-top:12px">${L.anomalies}</h3>
-   ${anomalies.map(([nm,v])=>`<div class="insight"><span class="ic ${v?"bad":"good"}">${v?"!":"✓"}</span><span><b>${fmt(v)}</b> · ${nm}</span></div>`).join("")}
-  </div>
-  <div class="panel"><h3>Align dispersion: |Rev| & Score</h3>
-   <div class="note" id="alignNote"></div>
-   <canvas class="chart" id="cRev"></canvas>
-   <div class="note" style="margin-top:6px">Score CamPos (0–1) · Spec 0.85</div>
-   <canvas class="chart" id="cScore"></canvas></div>
- </div>
- <div class="row grow an-row3">
-  <div class="panel"><h3>${tr("Align ↔ Matching correlations (CellID join)","Align ↔ Matching 상관 (CellID 조인)")}</h3>
-   <div class="note">${fmt(adv.joined.length)} ${tr("joined cells · Pearson r vs NG occurrence","조인 셀 · NG 발생과 Pearson r")}</div>
-   ${adv.corrs.map(([nm,c])=>c&&c.r!==null?`<div class="corrrow"><span>${nm}</span><span class="bar"><i style="left:${c.r<0?50+c.r*50:50}%;width:${Math.abs(c.r)*50}%;background:${c.r>0?"#DC2626":"#16A34A"}"></i></span><b>${c.r.toFixed(2)}</b></div>`:`<div class="corrrow"><span>${nm}</span><span class="bar"></span><b>—</b></div>`).join("")}
-   <div class="mini">${adv.qRev?`|Rev| Q4 NG-cell <b>${pct(adv.qRev.q4)}</b> vs Q1 <b>${pct(adv.qRev.q1)}</b>`:""}${adv.qScore?` · ${tr("low-score Q1","저점수 Q1")} NG-cell <b>${pct(adv.qScore.q1)}</b> vs Q4 <b>${pct(adv.qScore.q4)}</b>`:""}</div>
-   <div class="mini">${tr("Score bins (min cam) → NG-cell rate","점수 구간 (최소 캠) → NG 셀율")}: ${adv.bins.map(b=>`${b.lb}: <b>${b.ngRate!==null?pct(b.ngRate):"—"}</b> (n=${fmt(b.n)})`).join(" · ")}</div>
-  </div>
-  <div class="panel"><h3>${tr("NG% heatmap · hour × MarkPos","NG% 히트맵 · 시간 × MarkPos")}</h3>
-   <div class="note">${tr("Red = NG hotspot · peak","빨강 = NG 핫스팟 · 피크")} ${adv.peakHour?pad(adv.peakHour.hh)+":00 NG "+pct2(adv.peakHour.x.ngRate):"—"}</div>
-   <canvas class="chart" id="cHeat"></canvas></div>
-  <div class="panel"><h3>${tr("SPC p-chart · daily NG% 3σ limits","SPC p-차트 · 일별 NG% 3σ 한계")}</h3>
-   <div class="note">${tr("Out-of-control days","관리 이탈일")}: <b>${adv.spc.filter(d=>d.out).length}</b> · ${tr("shift 2nd vs 1st half","후반-전반 변화")} <b>${adv.shift>=0?"+":""}${(adv.shift*100).toFixed(2)} pp</b></div>
-   <canvas class="chart" id="cSpc"></canvas>
-   <div class="mini">${tr("Deviation outliers","편차 이상치")}: IQR <b>${fmt(adv.iqrOut)}</b> · 3σ <b>${fmt(adv.zOut)}</b> · ΣΔ DL corrected <b>${fmt(adv.devTotal)} px</b></div></div>
-  <div class="panel"><h3>${tr("Weakest-link risk by MarkPos","MarkPos별 최약 링크 위험도")}</h3>
-   <div class="note">${tr("Composite: NG% + outliers + DL fail + low Align score","합성: NG% + 이상치 + DL 실패 + 낮은 Align 점수")}</div>
-   ${adv.risk.map(m=>`<div class="riskrow"><span title="${esc(m.nm)}">${esc(shortMp(m.nm))}</span><span class="bar"><i style="width:${m.risk}%;opacity:${0.35+m.risk/160}"></i></span><b>${m.risk.toFixed(0)}</b></div>
-    <div class="mini" style="margin:-2px 0 4px">NG ${pct2(m.x.ngRate)} · DL ${m.x.ng?pct(m.x.rescueRate):"—"} · out ${fmt(m.out)}${m.score!==null?" · score "+m.score.toFixed(3):""}</div>`).join("")}
-  </div>
- </div>
- <div class="row an-flow">${flowPanel(s,adv,L)}</div>
- <div class="row grow an-row4">
-  <div class="panel"><h3>${tr("Pareto — NG cases by MarkPos","파레토 — MarkPos별 NG")}</h3>
-   <div class="note">${tr("Which positions create most NG for DL to rescue","DL이 구제할 NG가 가장 많은 위치")}</div>
-   <canvas class="chart" id="cPareto"></canvas></div>
-  <div class="panel"><h3>${tr("Cumulative DL rescues over time","시간별 누적 DL 구제")}</h3>
-   <div class="note">${tr("Total NG cases Deep Learning has recovered","딥러닝이 복구한 누적 NG")}</div>
-   <canvas class="chart" id="cCum"></canvas></div>
-  <div class="panel"><h3>${tr("Align score threshold → NG rate","Align 점수 임계값 → NG율")}</h3>
-   <div class="note">${tr("ROC-like: lower Align score should predict NG","ROC형: 낮은 Align 점수가 NG를 예측하는지")}</div>
-   <canvas class="chart" id="cScoreNg"></canvas>
-   <div class="mini">${adv.bins.map(b=>`${b.lb}: <b>${b.ngRate!==null?pct(b.ngRate):"—"}</b> (n=${fmt(b.n)})`).join(" · ")}</div></div>
- </div>`;
-
- histChart($("#cHist"),devs,12,"px","#2563EB",196);
- boxChart($("#cBox"),mpDisp.filter(g=>g.x.devs.length),196);
- const a=alignStats();
- if(a){$("#alignNote").innerHTML=`|Rev| median <b>${a.f3(median(a.revMag))}</b> · P95 <b>${a.f3(quantile(a.revMag,.95))}</b> · σ <b>${a.f3(sd(a.revMag))}</b> · ${fmt(alignRows.length)} cell`;
-  histChart($("#cRev"),a.revMag,12,"","#2563EB",118);
-  histChart($("#cScore"),a.allScores,12,"","#16A34A",118);}
- else{$("#alignNote").textContent="Align log not loaded."}
- heatmapChart($("#cHeat"),196);
- spcChart($("#cSpc"),s,adv,178);
- paretoChart($("#cPareto"),[...mpDisp].sort((a,b)=>b.x.ng-a.x.ng),196);
- cumRescuedChart($("#cCum"),196);
- scoreBinChart($("#cScoreNg"),adv.bins,160);
-}
-
-let ovZoom=1,ovPan={x:0,y:0};
+let ovZoom=1,ovPan={x:0,y:0},ovQMode="all",ovShow={ng:true,dl:true,man:true};
 function renderOverlay(){
  const el=$("#view-overlay"),L=t();
  if(!records.length){el.innerHTML=emptyHtml();return}
- const q=queue(filtered);
- if(!q.length){el.innerHTML=`<div class="empty"><b>${L.queue}</b><p>—</p></div>`;return}
- selQueue=Math.min(selQueue,q.length-1);
+ const qAll=queue(filtered);
+ if(!qAll.length){
+  el.innerHTML=`<div class="empty"><b>${L.queue}</b><p>${tr("No Vision NG or Manual cases in the current filter.","현재 필터에 Vision NG 또는 Manual 케이스가 없습니다.")}</p></div>`;
+  return;
+ }
+ const nImg=qAll.filter(x=>x.img).length;
+ const nMan=qAll.filter(x=>x.outcome==="manual").length;
+ const nRes=qAll.filter(x=>x.outcome==="rescued").length;
+ const q=ovQMode==="img"?qAll.filter(x=>x.img):ovQMode==="manual"?qAll.filter(x=>x.outcome==="manual"):ovQMode==="rescued"?qAll.filter(x=>x.outcome==="rescued"):qAll;
+ if(!q.length){ovQMode="all";renderOverlay();return}
+ selQueue=Math.max(0,Math.min(selQueue,q.length-1));
  const r=q[selQueue];
- el.innerHTML=`<div class="grid3">
-  <div class="panel"><h3>${L.queue}</h3><div class="note">${L.queueN} · ${q.length}</div>
-   <div class="scrollbox">${q.slice(0,80).map((x,i)=>`
-    <button class="q ${i===selQueue?"on":""}" data-i="${i}"><span class="t"><span>${esc(x.cell||"—")}</span>
-     <span class="tag ${x.outcome==="manual"?"red":x.outcome==="rescued"?"blue":""}">${L.outcomes[x.outcome]}</span></span>
-     <span class="d">${dstr(x.dt)} · ${esc(x.eqp)} · <span title="${esc(x.markpos)}">${esc(shortMp(x.markpos))}</span><br>
-     ${L.dev} ${Math.max(x.devMan||0,x.devDL||0).toFixed(1)} px ${x.img?"":`· <span class="tag">${L.noImageTag}</span>`}</span></button>`).join("")}</div></div>
-  <div class="panel"><h3 title="${esc(r.markpos)}">${esc(r.cell||"—")} · ${esc(shortMp(r.markpos))}</h3>
-   <div class="note">${r.img?esc(r.img.path):L.noImg}</div>
+ const outPx=devOutPx();
+ const rKey=cellKey(r.cell);
+ const al=rKey?[...filteredAlign].reverse().find(a=>cellKey(a.cell)===rKey):null;
+ const alCam=al?al.cams.find(c=>c.name===r.markpos||shortMp(c.name)===shortMp(r.markpos)):null;
+ const primaryDev=r.devMan!==null?r.devMan:(r.devDL!==null?r.devDL:null);
+ const primaryLbl=r.devMan!==null?"Mark → Manual":(r.devDL!==null?"Mark → DL":tr("Deviation","편차"));
+ const outcomeTag=x=>x.outcome==="manual"?"red":x.outcome==="rescued"?"blue":"amber";
+
+ // Build explicit No-Image schematic vector HTML when no image is present
+ const noImgHtml=`<div class="noimage">
+  <div class="noimg-icon">
+   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M2 2l20 20"/><path d="M10.4 4h3.2l2 3H19a2 2 0 0 1 2 2v8.6"/><path d="M21 21H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.5"/><circle cx="12" cy="13" r="3"/>
+   </svg>
+  </div>
+  <b class="ni-title">${L.noImgCase}</b>
+  <div class="ni-why">${L.noImgWhy}</div>
+  <div class="ni-card">
+   <div class="ni-vec" id="niVec"></div>
+   <div class="ni-coords">
+    <div class="nc-row"><span><i class="sdot" style="background:#EF4444"></i>Vision NG</span><b>(${r.markx.toFixed(1)}, ${r.marky.toFixed(1)})</b></div>
+    <div class="nc-row"><span><i class="sdot" style="background:#2563EB"></i>DL</span><b>${r.hasDL?`(${r.dlx.toFixed(1)}, ${r.dly.toFixed(1)})`:"—"}</b></div>
+    <div class="nc-row"><span><i class="sdot man"></i>Manual</span><b>${r.hasMan?`(${r.mx.toFixed(1)}, ${r.my.toFixed(1)})`:"—"}</b></div>
+    <div class="nc-row" style="border-top:1px solid var(--line);padding-top:5px;margin-top:2px">
+     <span>${primaryLbl}</span><b style="color:${(primaryDev||0)>outPx?"var(--red)":"var(--ink)"}">${primaryDev!==null?primaryDev.toFixed(1)+" px":"—"}</b>
+    </div>
+   </div>
+  </div>
+ </div>`;
+
+ el.innerHTML=`<div class="ov-work">
+  <!-- LEFT: PRIORITY INSPECTION QUEUE -->
+  <div class="panel">
+   <div class="phead" style="margin-bottom:7px">
+    <div class="phead-l"><h3>${L.queue}</h3><div class="note">${L.queueN}</div></div>
+    <div class="phead-r"><span class="chip">${q.length}</span></div>
+   </div>
+   <div class="ov-qbar">
+    <button class="qtab ${ovQMode==="all"?"on":""}" data-qm="all">${L.all} (${qAll.length})</button>
+    <button class="qtab ${ovQMode==="img"?"on":""}" data-qm="img">${tr("Img","이미지")} (${nImg})</button>
+    ${nMan?`<button class="qtab ${ovQMode==="manual"?"on":""}" data-qm="manual">Manual (${nMan})</button>`:""}
+    ${nRes?`<button class="qtab ${ovQMode==="rescued"?"on":""}" data-qm="rescued">DL (${nRes})</button>`:""}
+   </div>
+   <div class="ov-qlist" id="ovQList">
+    ${q.slice(0,120).map((x,i)=>{
+     const dev=Math.max(x.devMan||0,x.devDL||0);
+     return `<button class="q st-${x.outcome} ${i===selQueue?"on":""}" data-i="${i}">
+      <span class="t"><span title="${esc(x.cell)}">${esc(x.cell||"—")}</span>
+       <span class="tag ${outcomeTag(x)}">${L.outcomes[x.outcome]}</span></span>
+      <span class="d">${dstr(x.dt).slice(0,16)} · ${esc(x.eqp||"—")} · <span title="${esc(x.markpos)}">${esc(shortMp(x.markpos))}</span></span>
+      <span class="qfoot">
+       <span class="qdev ${dev>outPx?"hot":""}">Δ ${dev>0?dev.toFixed(1)+" px":"—"}</span>
+       ${x.img?`<span class="tag blue">● ${tr("Image","이미지")}</span>`:`<span class="tag">${L.noImageTag}</span>`}
+      </span>
+     </button>`;
+    }).join("")}
+   </div>
+  </div>
+
+  <!-- CENTER: PRECISION OPTICAL STAGE -->
+  <div class="panel stage-panel">
+   <div class="phead">
+    <div class="phead-l">
+     <h3 title="${esc(r.markpos)}">${esc(r.cell||"—")} <span style="color:var(--muted);font-weight:500">·</span> ${esc(shortMp(r.markpos))} <span class="tag ${outcomeTag(r)}" style="margin-left:6px;vertical-align:middle">${L.outcomes[r.outcome]}</span></h3>
+     <div class="note" title="${r.img?esc(r.img.path):L.noImg}">${r.img?esc(r.img.path):L.noImg}</div>
+    </div>
+    <div class="phead-r">
+     <button class="mk-toggle ${ovShow.ng?"":"off"}" data-mk="ng"><i class="sdot" style="background:#EF4444;margin:0"></i>Vision NG</button>
+     ${r.hasDL?`<button class="mk-toggle ${ovShow.dl?"":"off"}" data-mk="dl"><i class="sdot" style="background:#2563EB;margin:0"></i>DL</button>`:""}
+     ${r.hasMan?`<button class="mk-toggle ${ovShow.man?"":"off"}" data-mk="man"><i class="sdot man" style="margin:0"></i>Manual</button>`:""}
+    </div>
+   </div>
+
    ${r.img?`<div class="stage" id="stage">
      <div class="imgwrap" id="imgWrap"><img id="stageImg" src="${imgUrl(r.img)}" alt="" draggable="false"></div>
      <div class="infobox" id="infoBox"></div>
-     <div class="zoomctl"><button id="zOut" title="Zoom out">−</button><button id="zFit" class="wide">${L.fit}</button><button id="zIn" title="Zoom in">+</button></div>
-    </div>`
-    :`<div class="noimage" style="flex:1"><b>${L.noImgCase}</b><div>${L.noImgWhy}</div></div>`}
-   <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
-    <button class="btn" id="prevBtn">${L.prev}</button><button class="btn" id="nextBtn">${L.next}</button>
-    <span style="font-size:12px;color:var(--muted)">Scroll: zoom · drag: pan</span>
-    <span style="margin-left:auto;font-size:12px;color:var(--muted)">${selQueue+1}/${q.length}</span></div></div>
-  <div class="panel scrollbox"><h3>${L.detail}</h3><div class="note">${dstr(r.dt)}</div>
-   ${[[L.eqp,r.eqp],[L.proc,r.proc],["MarkPos",shortMp(r.markpos)],["PPID",r.ppid],["Final",r.final],[L.model,r.model],
-      [L.outcome,L.outcomes[r.outcome]],["DL_USE",r.dlUse?"TRUE":"FALSE"],["DL_Request",r.dlReq?"TRUE":"FALSE"],
-      ["Image",r.img?r.img.name:L.noImg]]
-     .map(([k,v])=>`<div class="kv"><span>${k}</span><b>${esc(v||"—")}</b></div>`).join("")}
+     <div class="zoomctl">
+      <button id="zOut" title="${tr("Zoom out","축소")}">−</button>
+      <button id="zFit" title="${tr("Fit to stage","화면에 맞춤")}">${L.fit}</button>
+      <button id="z2x" title="2×">2×</button>
+      <button id="zFocus" title="${tr("Focus on markers","마커 중심으로 확대")}">${tr("Focus","초점")}</button>
+      <button id="zIn" title="${tr("Zoom in","확대")}">+</button>
+     </div>
+    </div>`:noImgHtml}
+
+   <div class="stage-foot">
+    <button class="btn" id="prevBtn" ${selQueue===0?"disabled style='opacity:.45'":""}>${L.prev}</button>
+    <button class="btn" id="nextBtn" ${selQueue>=q.length-1?"disabled style='opacity:.45'":""}>${L.next}</button>
+    <span class="stage-hint">${tr("Scroll: zoom · Drag: pan · Double-click: 2× · ←/→: navigate","스크롤: 확대/축소 · 드래그: 이동 · 더블클릭: 2× · ←/→: 이전/다음")}</span>
+    <span style="margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums">
+     <span class="chip">${tr("Images","이미지")} ${nImg}/${qAll.length}</span>
+     <b>${selQueue+1} / ${q.length}</b>
+    </span>
+   </div>
+  </div>
+
+  <!-- RIGHT: TELEMETRY, COORDS & JOINED RECORD DETAIL -->
+  <div class="panel">
+   <div class="phead" style="margin-bottom:8px">
+    <div class="phead-l"><h3>${L.detail}</h3><div class="note">${dstr(r.dt)}</div></div>
+   </div>
+   <div class="ov-detail-scroll">
+    <div class="dev-hero">
+     <div class="dh-l">${primaryLbl}</div>
+     <div class="dh-v" style="color:${(primaryDev||0)>outPx?"var(--red)":"var(--ink)"}">${primaryDev!==null?primaryDev.toFixed(1):"—"}<small style="font-size:13px;color:var(--muted);font-weight:600;margin-left:3px">px</small></div>
+     <div class="dh-sub">
+      <div class="dh-row"><span><i class="sdot" style="background:#EF4444;margin:0"></i>Vision NG</span><b>(${r.markx.toFixed(1)}, ${r.marky.toFixed(1)})</b></div>
+      <div class="dh-row"><span><i class="sdot" style="background:#2563EB;margin:0"></i>DL</span><b>${r.hasDL?`(${r.dlx.toFixed(1)}, ${r.dly.toFixed(1)})`:"—"}</b></div>
+      <div class="dh-row"><span><i class="sdot man" style="margin:0"></i>Manual</span><b>${r.hasMan?`(${r.mx.toFixed(1)}, ${r.my.toFixed(1)})`:"—"}</b></div>
+      ${r.devDL!==null?`<div class="dh-row" style="margin-top:3px;padding-top:4px;border-top:1px dashed var(--line)"><span>Mark → DL</span><b>${r.devDL.toFixed(1)} px</b></div>`:""}
+      ${r.devMan!==null?`<div class="dh-row"><span>Mark → Manual</span><b>${r.devMan.toFixed(1)} px</b></div>`:""}
+      ${r.devDLMan!==null?`<div class="dh-row"><span>DL → Manual</span><b>${r.devDLMan.toFixed(1)} px</b></div>`:""}
+     </div>
+    </div>
+
+    <div class="detail-sec">${tr("Matching Record","Matching 기록")}</div>
+    ${[[L.eqp,r.eqp],[L.proc,r.proc],["MarkPos",shortMp(r.markpos)],["PPID",r.ppid],["Final",r.final],[L.model,r.model],
+       [L.outcome,L.outcomes[r.outcome]],["DL_USE",r.dlUse?"TRUE":"FALSE"],["DL_Request",r.dlReq?"TRUE":"FALSE"],
+       ["Image",r.img?r.img.name:L.noImg]]
+      .map(([k,v])=>`<div class="kv"><span>${k}</span><b title="${esc(v||"")}">${esc(v||"—")}</b></div>`).join("")}
+
+    ${al?`<div class="detail-sec">${tr("Joined Align Telemetry","조인된 Align 텔레메트리")}</div>
+     ${[["|Rev|",Math.hypot(al.revx,al.revy).toFixed(4)],
+        ["Rev X / Y / T",`${al.revx.toFixed(3)} / ${al.revy.toFixed(3)} / ${al.revt.toFixed(3)}`],
+        ["VisionOffset",`${al.vox.toFixed(3)} / ${al.voy.toFixed(3)} / ${al.vot.toFixed(3)}`],
+        ["ProcessTime",al.ptime.toFixed(2)+" s"],
+        ["RetryCount",String(al.retry)],
+        ...(alCam?[[tr("CamPos Score","캠 점수"),`${alCam.score.toFixed(4)} (spec ${alCam.spec.toFixed(2)})`]]:[])]
+       .map(([k,v])=>`<div class="kv"><span>${k}</span><b title="${esc(v)}">${esc(v)}</b></div>`).join("")}`:""}
+   </div>
   </div>
  </div>`;
- $$(".q").forEach(b=>b.onclick=()=>{selQueue=+b.dataset.i;ovZoom=1;ovPan={x:0,y:0};render()});
- $("#prevBtn").onclick=()=>{selQueue=Math.max(0,selQueue-1);ovZoom=1;ovPan={x:0,y:0};render()};
- $("#nextBtn").onclick=()=>{selQueue=Math.min(q.length-1,selQueue+1);ovZoom=1;ovPan={x:0,y:0};render()};
+
+ // Queue interactions
+ $$(".qtab").forEach(b=>b.onclick=()=>{ovQMode=b.dataset.qm;selQueue=0;ovZoom=1;ovPan={x:0,y:0};renderOverlay()});
+ $$(".q").forEach(b=>b.onclick=()=>{selQueue=+b.dataset.i;ovZoom=1;ovPan={x:0,y:0};renderOverlay()});
+ $$(".mk-toggle").forEach(b=>b.onclick=()=>{const k=b.dataset.mk;ovShow[k]=!ovShow[k];renderOverlay()});
+ $("#prevBtn").onclick=()=>{if(selQueue>0){selQueue--;ovZoom=1;ovPan={x:0,y:0};renderOverlay()}};
+ $("#nextBtn").onclick=()=>{if(selQueue<q.length-1){selQueue++;ovZoom=1;ovPan={x:0,y:0};renderOverlay()}};
+
+ // Keep active queue item visible inside queue list
+ const actItem=$("#ovQList .q.on");
+ if(actItem)actItem.scrollIntoView({block:"nearest"});
+
+ // Render mini vector diagram inside explicit No-Image state
+ const niVec=$("#niVec");
+ if(niVec){
+  const pts=[{k:"NG",x:r.markx,y:r.marky,c:"#EF4444"}];
+  if(r.hasDL)pts.push({k:"DL",x:r.dlx,y:r.dly,c:"#2563EB"});
+  if(r.hasMan)pts.push({k:"M",x:r.mx,y:r.my,c:"#111827"});
+  const tw=niVec.clientWidth||138,th=niVec.clientHeight||112;
+  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);
+  const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+  const span=Math.max(maxX-minX,maxY-minY,1);
+  const cx=(minX+maxX)/2,cy=(minY+maxY)/2;
+  const sc=Math.min(tw-44,th-40)/span;
+  const map=p=>[tw/2+(p.x-cx)*sc,th/2+(p.y-cy)*sc];
+  const mpts=pts.map(p=>({...p,pos:map(p)}));
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("style",`position:absolute;inset:0;width:${tw}px;height:${th}px;pointer-events:none`);
+  let lines="";
+  for(let i=1;i<mpts.length;i++){
+   lines+=`<line x1="${mpts[0].pos[0]}" y1="${mpts[0].pos[1]}" x2="${mpts[i].pos[0]}" y2="${mpts[i].pos[1]}" stroke="#fff" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+  }
+  svg.innerHTML=lines;niVec.appendChild(svg);
+  mpts.forEach(p=>{
+   const d=document.createElement("span");d.className="dot";
+   d.style.cssText=`left:${p.pos[0]}px;top:${p.pos[1]}px;width:13px;height:13px;margin:-6.5px;background:${p.c}`;
+   niVec.appendChild(d);
+  });
+  return;
+ }
+
  const img=$("#stageImg");if(!img)return;
  const stage=$("#stage"),wrap=$("#imgWrap"),info=$("#infoBox");
- const marks=[["Vision NG",r.markx,r.marky,"#DC2626",true],
-   ["DL",r.dlx,r.dly,"#2563EB",r.hasDL],["Manual",r.mx,r.my,"#17171C",r.hasMan]];
+ const marks=[
+  {key:"ng",nm:"Vision NG",tag:"NG",x:r.markx,y:r.marky,c:"#EF4444",show:ovShow.ng},
+  {key:"dl",nm:"DL",tag:"DL",x:r.dlx,y:r.dly,c:"#2563EB",show:r.hasDL&&ovShow.dl},
+  {key:"man",nm:"Manual",tag:"MAN",x:r.mx,y:r.my,c:"#111827",show:r.hasMan&&ovShow.man}
+ ];
+
  function layout(){
   const W=img.naturalWidth,H=img.naturalHeight;if(!W||!stage.clientWidth)return;
-  // contain-fit rect: exact displayed image area inside stage
   const sc=Math.min(stage.clientWidth/W,stage.clientHeight/H);
   const dw=W*sc,dh=H*sc,ox=(stage.clientWidth-dw)/2,oy=(stage.clientHeight-dh)/2;
   wrap.style.width=dw+"px";wrap.style.height=dh+"px";
   wrap.style.left=ox+"px";wrap.style.top=oy+"px";
   wrap.style.transform=`translate(${ovPan.x}px,${ovPan.y}px) scale(${ovZoom})`;
-  wrap.querySelectorAll(".mk,.mkline").forEach(e=>e.remove());
-  const pts={};
-  for(const [nm,x,y,c,show] of marks){if(!show)continue;
-   const fx=(x>=0&&x<=1&&y>=0&&y<=1)?x:x/W, fy=(x>=0&&x<=1&&y>=0&&y<=1)?y:y/H;
-   pts[nm]=[fx*100,fy*100];
-   if(fx<-0.05||fx>1.05||fy<-0.05||fy>1.05)continue;
-   const d=document.createElement("div");d.className="mk";
-   d.style.left=(fx*100)+"%";d.style.top=(fy*100)+"%";d.style.background=c;
-   d.style.transform=`scale(${1/ovZoom})`;wrap.appendChild(d)}
-  // connecting line Vision NG -> DL / Manual (SVG in image % space)
-  const target=pts["Manual"]?"Manual":(pts["DL"]?"DL":null);
-  if(target&&pts["Vision NG"]){
+  wrap.querySelectorAll(".mk,.mklbl,.mkline").forEach(e=>e.remove());
+  const pts={};let oob=false;
+  for(const m of marks){
+   if(!m.show)continue;
+   const fx=(m.x>=0&&m.x<=1&&m.y>=0&&m.y<=1)?m.x:m.x/W;
+   const fy=(m.x>=0&&m.x<=1&&m.y>=0&&m.y<=1)?m.y:m.y/H;
+   if(fx<-0.02||fx>1.02||fy<-0.02||fy>1.02){oob=true;continue}
+   pts[m.key]=[fx*100,fy*100];
+   const d=document.createElement("div");d.className="mk"+(m.key==="man"?" mk-man":"");
+   d.style.left=(fx*100)+"%";d.style.top=(fy*100)+"%";d.style.background=m.c;
+   d.style.transform=`scale(${1/ovZoom})`;wrap.appendChild(d);
+   const lb=document.createElement("div");lb.className="mklbl";lb.textContent=m.tag;
+   lb.style.left=(fx*100)+"%";lb.style.top=(fy*100)+"%";lb.style.background=m.c;
+   const offY=m.key==="ng"?-26:m.key==="dl"?14:-26;
+   const offX=m.key==="man"?14:-14;
+   lb.style.transform=`scale(${1/ovZoom}) translate(${offX}px,${offY}px)`;
+   lb.style.transformOrigin="0 0";
+   wrap.appendChild(lb);
+  }
+  // High-contrast connecting vectors: Vision NG -> DL & Vision NG -> Manual
+  const pairs=[];
+  if(pts.ng&&pts.dl)pairs.push([pts.ng,pts.dl,"#FFFFFF"]);
+  if(pts.ng&&pts.man)pairs.push([pts.ng,pts.man,"#FBBF24"]);
+  if(pairs.length){
    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
    svg.setAttribute("class","mkline");svg.setAttribute("viewBox","0 0 100 100");
    svg.setAttribute("preserveAspectRatio","none");
-   svg.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none";
-   const ln=document.createElementNS("http://www.w3.org/2000/svg","line");
-   ln.setAttribute("x1",pts["Vision NG"][0]);ln.setAttribute("y1",pts["Vision NG"][1]);
-   ln.setAttribute("x2",pts[target][0]);ln.setAttribute("y2",pts[target][1]);
-   ln.setAttribute("stroke","#fff");ln.setAttribute("stroke-width","0.35");
-   ln.setAttribute("stroke-dasharray","1.2 0.8");svg.appendChild(ln);wrap.appendChild(svg);
+   svg.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2";
+   let lines="";
+   for(const [a,b,col] of pairs){
+    lines+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="rgba(0,0,0,.72)" stroke-width="${0.7/ovZoom}" stroke-linecap="round"/>`;
+    lines+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${col}" stroke-width="${0.34/ovZoom}" stroke-dasharray="${1.3/ovZoom} ${0.9/ovZoom}" stroke-linecap="round"/>`;
+   }
+   svg.innerHTML=lines;wrap.appendChild(svg);
   }
   info.innerHTML=
-   `<div><i class="sdot" style="background:#DC2626"></i>Vision NG <b>(${r.markx.toFixed(1)}, ${r.marky.toFixed(1)})</b></div>`+
-   `<div><i class="sdot" style="background:#2563EB"></i>DL <b>${r.hasDL?`(${r.dlx.toFixed(1)}, ${r.dly.toFixed(1)})`:"—"}</b></div>`+
-   (r.hasMan?`<div><i class="sdot" style="background:#fff"></i>Manual <b>(${r.mx.toFixed(1)}, ${r.my.toFixed(1)})</b></div>`:"")+
-   `<div style="border-top:1px solid rgba(255,255,255,.25);margin-top:5px;padding-top:5px">Deviation Mark→DL <b>${r.devDL!==null?r.devDL.toFixed(1)+" px":"—"}</b>`+
-   (r.devMan!==null?`<br>Deviation Mark→Manual <b>${r.devMan.toFixed(1)} px</b>`:"")+
-   (r.devDLMan!==null?`<br>Deviation DL→Manual <b>${r.devDLMan.toFixed(1)} px</b>`:"")+
-   `<br><span style="opacity:.75">Image ${W}×${H} · zoom ${ovZoom.toFixed(1)}×</span></div>`;
+   `<div class="ihrow"><span><i class="sdot" style="background:#EF4444"></i>Vision NG</span><b>(${r.markx.toFixed(1)}, ${r.marky.toFixed(1)})</b></div>`+
+   `<div class="ihrow"><span><i class="sdot" style="background:#2563EB"></i>DL</span><b>${r.hasDL?`(${r.dlx.toFixed(1)}, ${r.dly.toFixed(1)})`:"—"}</b></div>`+
+   (r.hasMan?`<div class="ihrow"><span><i class="sdot man"></i>Manual</span><b>(${r.mx.toFixed(1)}, ${r.my.toFixed(1)})</b></div>`:"")+
+   `<div class="ihsep">`+
+   `<div class="ihrow"><span>Mark → DL</span><b>${r.devDL!==null?r.devDL.toFixed(1)+" px":"—"}</b></div>`+
+   (r.devMan!==null?`<div class="ihrow"><span>Mark → Manual</span><b>${r.devMan.toFixed(1)} px</b></div>`:"")+
+   (r.devDLMan!==null?`<div class="ihrow"><span>DL → Manual</span><b>${r.devDLMan.toFixed(1)} px</b></div>`:"")+
+   `<div style="margin-top:4px;opacity:.72;font-size:10.5px">${W}×${H} · ${ovZoom.toFixed(1)}×${oob?` · <span style="color:#F87171">${tr("coord out of bounds","좌표 범위 초과")}</span>`:""}</div></div>`;
+  const z2=$("#z2x");if(z2)z2.classList.toggle("act",Math.abs(ovZoom-2)<0.15);
  }
+
+ function focusMarks(){
+  const W=img.naturalWidth,H=img.naturalHeight;if(!W||!stage.clientWidth)return;
+  const sc=Math.min(stage.clientWidth/W,stage.clientHeight/H);
+  const dw=W*sc,dh=H*sc;
+  const act=marks.filter(m=>m.show).map(m=>({
+   x:((m.x>=0&&m.x<=1&&m.y>=0&&m.y<=1)?m.x:m.x/W)*dw,
+   y:((m.x>=0&&m.x<=1&&m.y>=0&&m.y<=1)?m.y:m.y/H)*dh
+  }));
+  if(!act.length)return;
+  const cx=avg(act.map(p=>p.x)),cy=avg(act.map(p=>p.y));
+  const span=Math.max(...act.map(p=>Math.hypot(p.x-cx,p.y-cy)),36)*2.6;
+  ovZoom=Math.min(6,Math.max(1.8,Math.min(stage.clientWidth,stage.clientHeight)/Math.max(span,90)));
+  ovPan={x:dw/2-cx*ovZoom,y:dh/2-cy*ovZoom};
+  layout();
+ }
+
  img.onload=layout;
  if(img.complete&&img.naturalWidth)layout();
  if(img.decode)img.decode().then(layout).catch(()=>{});
  requestAnimationFrame(layout);
  if(window.ResizeObserver)new ResizeObserver(()=>layout()).observe(stage);
  const setZoom=z=>{ovZoom=Math.min(8,Math.max(0.5,z));if(ovZoom<=1)ovPan={x:0,y:0};layout()};
- $("#zIn").onclick=()=>setZoom(ovZoom*1.4);
- $("#zOut").onclick=()=>setZoom(ovZoom/1.4);
+ $("#zIn").onclick=()=>setZoom(ovZoom*1.35);
+ $("#zOut").onclick=()=>setZoom(ovZoom/1.35);
  $("#zFit").onclick=()=>{ovZoom=1;ovPan={x:0,y:0};layout()};
- stage.addEventListener("wheel",e=>{e.preventDefault();setZoom(ovZoom*(e.deltaY<0?1.15:1/1.15))},{passive:false});
+ $("#z2x").onclick=()=>{if(Math.abs(ovZoom-2)<0.15){ovZoom=1;ovPan={x:0,y:0}}else{ovZoom=2;ovPan={x:0,y:0}}layout()};
+ $("#zFocus").onclick=focusMarks;
+ stage.ondblclick=()=>{if(ovZoom>1.2){ovZoom=1;ovPan={x:0,y:0};layout()}else focusMarks()};
+ stage.addEventListener("wheel",e=>{e.preventDefault();setZoom(ovZoom*(e.deltaY<0?1.18:1/1.18))},{passive:false});
  let drag=null;
  stage.addEventListener("pointerdown",e=>{drag={x:e.clientX-ovPan.x,y:e.clientY-ovPan.y};stage.setPointerCapture(e.pointerId)});
  stage.addEventListener("pointermove",e=>{if(!drag)return;ovPan={x:e.clientX-drag.x,y:e.clientY-drag.y};layout()});
@@ -2281,23 +2630,191 @@ function renderRecords(){
  $("#pgNext").onclick=()=>{recPage=Math.min(pages-1,recPage+1);render()};
  $$("tr[data-cell]").forEach(tr=>tr.ondblclick=()=>{
   const q=queue(filtered),i=q.findIndex(r=>r.cell===tr.dataset.cell);
-  if(i>=0)selQueue=i;view="overlay";render()});
+  ovQMode="all";if(i>=0)selQueue=i;view="overlay";ovZoom=1;ovPan={x:0,y:0};render()});
 }
 function renderSettings(){
- const L=t();
- $("#view-settings").innerHTML=`<div class="panel" style="max-width:760px"><h3>${L.settings}</h3>
- <p style="line-height:1.7;color:var(--muted)">${L.setNote}</p>
- <p style="line-height:1.7;color:var(--muted)">${L.privacy}</p>
- <div class="kv"><span>${L.pick}</span><button class="btn pri" onclick="document.getElementById('folderInput').click()">${L.pick}</button></div>
- <div class="kv"><span>Vision_Log</span><b>ProcessLog/MatchingLog · ImageLog_Overlay · Image</b></div>
- <div class="kv"><span>_Done</span><b>yyMMdd + yyMMdd_Done ✓</b></div></div>`;
+ const L=t(),el=$("#view-settings");
+ const savedBadge=`<span class="set-saved" id="setSaved">${tr("✓ Saved locally","✓ 로컬에 저장됨")}</span>`;
+ const loadedSummary=records.length
+  ?`${fmt(records.length)} ${tr("Matching rows","Matching 행")} (${csvCount} CSV) · ${fmt(alignRows.length)} ${tr("Align cells","Align 셀")} · ${fmt(images.length)} ${tr("images","이미지")}`
+  :tr("No folder loaded yet","로드된 폴더 없음");
+ const refPresets=[0,1,5,15,30];
+ el.innerHTML=`
+ <div class="set-grid">
+  <!-- CARD 1: DATA PATHS -->
+  <div class="panel">
+   <div class="phead">
+    <div class="phead-l"><h3>${tr("Data Paths & Folder Layout","데이터 경로 및 폴더 구조")}</h3>
+    <div class="note">${tr("Relative subpaths under Vision_Log (Matching, Align, Overlay, Origin)","Vision_Log 하위 경로 설정 (Matching · Align · Overlay · Origin)")}</div></div>
+    <div class="phead-r">${savedBadge}</div>
+   </div>
+   <div class="set-row"><label>${tr("Root Folder","루트 폴더")}<small>WPF default</small></label><input class="set-in mono" id="s-rootPath" value="${esc(cfg.rootPath)}"></div>
+   <div class="set-row"><label>MatchingLog<small>${tr("Matching CSV tree","Matching CSV 경로")}</small></label><input class="set-in mono" id="s-matchingPath" value="${esc(cfg.matchingPath)}"></div>
+   <div class="set-row"><label>Align Log<small>${tr("Align CSV tree","Align CSV 경로")}</small></label><input class="set-in mono" id="s-alignPath" value="${esc(cfg.alignPath)}"></div>
+   <div class="set-row"><label>Overlay Image<small>${tr("Marked overlay images","오버레이 이미지 경로")}</small></label><input class="set-in mono" id="s-overlayPath" value="${esc(cfg.overlayPath)}"></div>
+   <div class="set-row"><label>Origin Image<small>${tr("Raw origin images","원본 이미지 경로")}</small></label><input class="set-in mono" id="s-originPath" value="${esc(cfg.originPath)}"></div>
+   <label class="set-tog"><input type="checkbox" id="s-mergeDone" ${cfg.mergeDone?"checked":""}><span>${tr("Merge plain and _Done date folders (yyMMdd + yyMMdd_Done)","일반 날짜 폴더와 _Done 폴더 자동 병합 (yyMMdd + yyMMdd_Done)")}</span></label>
+   <div class="set-note"><b>${tr("Loaded","로드 현황")}:</b> ${loadedSummary}<br>${L.setNote}</div>
+   <div class="set-actions">
+    <button class="btn pri" onclick="document.getElementById('folderInput').click()">${L.pick}</button>
+   </div>
+  </div>
+
+  <!-- CARD 2: LOAD SCOPE, DATE RANGE & AUTO-REFRESH -->
+  <div class="panel">
+   <div class="phead">
+    <div class="phead-l"><h3>${tr("Load Scope, Date Range & Auto-Refresh","로드 범위, 날짜 구간 및 자동 새로고침")}</h3>
+    <div class="note">${tr("Controls which yyMMdd folders are ingested and WPF polling cadence","불러올 날짜 폴더 범위 및 WPF 자동 갱신 주기 설정")}</div></div>
+   </div>
+   <div class="set-row"><label>${tr("Load Scope","로드 범위")}</label>
+    <select class="set-sel" id="s-loadScope">
+     <option value="all" ${cfg.loadScope==="all"?"selected":""}>${tr("All dates in selected folder","선택 폴더의 모든 날짜")}</option>
+     <option value="lastN" ${cfg.loadScope==="lastN"?"selected":""}>${tr("Latest N date folders","최근 N일 폴더만 로드")}</option>
+     <option value="range" ${cfg.loadScope==="range"?"selected":""}>${tr("Custom date range","사용자 지정 날짜 구간")}</option>
+    </select>
+   </div>
+   ${cfg.loadScope==="lastN"?`<div class="set-row"><label>${tr("Latest Days (N)","최근 일수 (N)")}</label><input type="number" min="1" max="365" class="set-in" id="s-loadDays" value="${cfg.loadDays}"></div>`:""}
+   ${cfg.loadScope==="range"?`<div class="set-row"><label>${tr("Date Range","날짜 구간")}</label>
+    <div class="set-inline"><input type="date" class="set-in" style="width:auto;flex:1" id="s-loadFrom" value="${cfg.loadFrom}"><span style="color:var(--muted)">→</span><input type="date" class="set-in" style="width:auto;flex:1" id="s-loadTo" value="${cfg.loadTo}"></div>
+   </div>`:""}
+   <div class="set-row"><label>${tr("Auto-Refresh (min)","자동 새로고침 (분)")}<small>${tr("0 = disabled · WPF exe","0 = 끔 · WPF 실행파일용")}</small></label>
+    <div>
+     <input type="number" min="0" max="240" step="1" class="set-in" id="s-refreshMin" value="${cfg.refreshMin}">
+     <div class="preset-row">${refPresets.map(m=>`<button class="preset ${+cfg.refreshMin===m?"on":""}" data-ref="${m}">${m===0?tr("Off","끔"):m+"m"}</button>`).join("")}</div>
+    </div>
+   </div>
+   <div class="set-note"><b>${tr("Browser sandbox note","브라우저 보안 안내")}:</b> ${tr("The Windows WPF app uses this interval to auto-poll Vision_Log in the background. In this offline HTML preview, browsers block silent filesystem re-reads — re-select the folder when you want fresh files.","Windows WPF 앱은 이 주기로 Vision_Log를 자동 폴링합니다. 오프라인 HTML 미리보기에서는 브라우저 보안상 백그라운드 폴더 재읽기가 제한되므로 최신 데이터가 필요할 때 폴더를 다시 선택하세요.")}</div>
+  </div>
+
+  <!-- CARD 3: THRESHOLDS & ALERTS -->
+  <div class="panel">
+   <div class="phead">
+    <div class="phead-l"><h3>${tr("Analytics Thresholds & Alerts","분석 임계값 및 경고 기준")}</h3>
+    <div class="note">${tr("Applied live across Overview KPIs, Map, Risk Matrix & Overlay","개요 KPI · 마크 맵 · 위험도 매트릭스 · 오버레이에 즉시 반영")}</div></div>
+   </div>
+   <div class="set-row"><label>${tr("Vision NG% Alert","Vision NG% 경고")}<small>${tr("Highlight red above %","이 수치(%) 초과 시 빨강 강조")}</small></label><input type="number" min="0.01" max="100" step="0.1" class="set-in" id="s-ngAlertPct" value="${cfg.ngAlertPct}"></div>
+   <div class="set-row"><label>${tr("Deviation Outlier (px)","편차 이상치 기준 (px)")}<small>${tr("Mark→DL large error cutoff","Mark→DL 대형 오차 기준")}</small></label><input type="number" min="5" max="2000" step="5" class="set-in" id="s-devOutlierPx" value="${cfg.devOutlierPx}"></div>
+   <div class="set-row"><label>${tr("Align Score Spec","Align 점수 Spec")}<small>${tr("Warn below Spec + 0.05","Spec + 0.05 미만 경고")}</small></label><input type="number" min="0.1" max="0.99" step="0.01" class="set-in" id="s-alignScoreSpec" value="${cfg.alignScoreSpec}"></div>
+   <div class="set-row"><label>${tr("Length Near-Tol (%)","길이 공차 근접 (%)")}<small>${tr("Flag >X% of tolerance","공차 X% 초과 시 근접 표시")}</small></label><input type="number" min="30" max="100" step="5" class="set-in" id="s-lenNearPct" value="${cfg.lenNearPct}"></div>
+  </div>
+
+  <!-- CARD 4: IMAGE MATCHING OPTIONS -->
+  <div class="panel">
+   <div class="phead">
+    <div class="phead-l"><h3>${tr("Image Matching Options","이미지 매칭 옵션")}</h3>
+    <div class="note">${tr("How Matching records link to Overlay & Origin images","Matching 기록과 오버레이/원본 이미지 매칭 규칙")}</div></div>
+   </div>
+   <div class="set-row"><label>${tr("Source Preference","이미지 우선순위")}</label>
+    <select class="set-sel" id="s-imgPref">
+     <option value="overlay_first" ${cfg.imgPref==="overlay_first"?"selected":""}>${tr("Overlay first (fallback Origin)","Overlay 우선 (없으면 Origin)")}</option>
+     <option value="origin_first" ${cfg.imgPref==="origin_first"?"selected":""}>${tr("Origin first (fallback Overlay)","Origin 우선 (없으면 Overlay)")}</option>
+     <option value="overlay_only" ${cfg.imgPref==="overlay_only"?"selected":""}>${tr("Overlay folder only","Overlay 폴더만 사용")}</option>
+     <option value="origin_only" ${cfg.imgPref==="origin_only"?"selected":""}>${tr("Origin folder only","Origin 폴더만 사용")}</option>
+    </select>
+   </div>
+   <div class="set-row"><label>${tr("Timestamp Window (±s)","타임스탬프 허용 (±초)")}<small>${tr("Match CSV vs image clock drift","CSV와 이미지 저장 시각 오차 허용")}</small></label><input type="number" min="0" max="30" step="1" class="set-in" id="s-imgTolSec" value="${cfg.imgTolSec}"></div>
+   <div class="set-row"><label>${tr("Min Match Score","최소 매칭 점수")}<small>${tr("CellID +50 · Time +40 · Pos +25","CellID +50 · 시각 +40 · 위치 +25")}</small></label><input type="number" min="25" max="115" step="5" class="set-in" id="s-imgMinScore" value="${cfg.imgMinScore}"></div>
+   <label class="set-tog"><input type="checkbox" id="s-imgShortMp" ${cfg.imgShortMp?"checked":""}><span>${tr("Match short MarkPos names (e.g. OBJECT_3 for MAIN_CHAMBER1_OBJECT_3)","짧은 MarkPos 이름 매칭 허용 (예: MAIN_CHAMBER1_OBJECT_3 → OBJECT_3)")}</span></label>
+   <div class="set-actions">
+    <button class="btn" id="rematchBtn" ${!records.length?"disabled style='opacity:.45'":""}>${tr("Re-match Images Now","지금 이미지 다시 매칭")}</button>
+    <span class="mini" id="rematchStat">${records.length?t().coverage(stats(filtered).withImg,filtered.filter(r=>r.dlReq||r.hasMan).length):""}</span>
+   </div>
+  </div>
+
+  <!-- CARD 5: LANGUAGE & APPEARANCE -->
+  <div class="panel">
+   <div class="phead">
+    <div class="phead-l"><h3>${tr("Language & Appearance","언어 및 테마")}</h3>
+    <div class="note">${tr("Stored in localStorage on this machine (EN/KR · Light/Dark)","이 컴퓨터의 localStorage에 자동 저장 (EN/KR · 라이트/다크)")}</div></div>
+   </div>
+   <div class="set-row"><label>${tr("Language","언어")}</label>
+    <div class="set-inline"><span class="seg" id="setLangSeg"><button class="${lang==="en"?"on":""}" data-lang="en">English (EN)</button><button class="${lang==="ko"?"on":""}" data-lang="ko">한국어 (KR)</button></span></div>
+   </div>
+   <div class="set-row"><label>${tr("Theme","테마")}</label>
+    <div class="set-inline"><span class="seg" id="setThemeSeg"><button class="${theme==="light"?"on":""}" data-theme="light">${L.light}</button><button class="${theme==="dark"?"on":""}" data-theme="dark">${L.dark}</button></span></div>
+   </div>
+   <div class="set-note">${L.privacy}</div>
+  </div>
+
+  <!-- CARD 6: EXPORT & PERSISTENCE -->
+  <div class="panel">
+   <div class="phead">
+    <div class="phead-l"><h3>${tr("Export & Configuration Backup","내보내기 및 설정 백업")}</h3>
+    <div class="note">${tr("CSV export format and JSON settings transfer for WPF","CSV 내보내기 옵션 및 WPF용 settings.json 백업")}</div></div>
+   </div>
+   <div class="set-row"><label>${tr("Export Scope","내보내기 범위")}</label>
+    <select class="set-sel" id="s-expScope">
+     <option value="filtered" ${cfg.expScope==="filtered"?"selected":""}>${tr("Active filtered records","현재 필터 적용된 기록만")}</option>
+     <option value="all" ${cfg.expScope==="all"?"selected":""}>${tr("All loaded records","로드된 전체 기록")}</option>
+    </select>
+   </div>
+   <div class="set-row"><label>${tr("CSV Delimiter","CSV 구분자")}</label>
+    <select class="set-sel" id="s-expDelim">
+     <option value="," ${cfg.expDelim===","?"selected":""}>${tr("Comma (,)","쉼표 (,)")}</option>
+     <option value=";" ${cfg.expDelim===";"?"selected":""}>${tr("Semicolon (;)","세미콜론 (;)")}</option>
+     <option value="\t" ${cfg.expDelim==="\t"?"selected":""}>${tr("Tab (TSV)","탭 (TSV)")}</option>
+    </select>
+   </div>
+   <label class="set-tog"><input type="checkbox" id="s-expBom" ${cfg.expBom?"checked":""}><span>${tr("Include UTF-8 BOM (prevents garbled Korean text in Excel)","UTF-8 BOM 포함 (Excel 한글 깨짐 방지)")}</span></label>
+   <label class="set-tog"><input type="checkbox" id="s-expIncludeAlign" ${cfg.expIncludeAlign?"checked":""}><span>${tr("Append joined Align columns (|Rev|, ProcessTime, CamScore)","조인된 Align 컬럼 포함 (|Rev|, ProcessTime, CamScore)")}</span></label>
+   <div class="set-actions">
+    <button class="btn pri" id="setExportCsv">${L.export}</button>
+    <button class="btn" id="setExportJson">${tr("Export settings.json","settings.json 내보내기")}</button>
+    <button class="btn" id="setResetBtn" style="margin-left:auto;color:var(--red)">${tr("Reset Defaults","기본값 복원")}</button>
+   </div>
+  </div>
+ </div>`;
+
+ const flashSaved=()=>{const b=$("#setSaved");if(!b)return;b.classList.add("show");clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove("show"),1400)};
+ const bind=(id,key,type,rerender)=>{
+  const inp=$("#s-"+id);if(!inp)return;
+  inp.addEventListener("change",()=>{
+   cfg[key]=type==="bool"?inp.checked:type==="num"?parseFloat(inp.value):inp.value;
+   if(type==="num"&&isNaN(cfg[key]))cfg[key]=DEFAULT_CFG[key];
+   saveCfg();flashSaved();
+   if(rerender)render();
+  });
+ };
+ ["rootPath","matchingPath","alignPath","overlayPath","originPath","loadFrom","loadTo","imgPref","expScope","expDelim"].forEach(k=>bind(k,k,"str",false));
+ ["mergeDone","imgShortMp","expBom","expIncludeAlign"].forEach(k=>bind(k,k,"bool",false));
+ ["loadDays","refreshMin"].forEach(k=>bind(k,k,"num",k==="refreshMin"));
+ ["ngAlertPct","devOutlierPx","alignScoreSpec","lenNearPct"].forEach(k=>bind(k,k,"num",true));
+ ["imgTolSec","imgMinScore"].forEach(k=>bind(k,k,"num",false));
+ bind("loadScope","loadScope","str",true);
+ $$(".preset[data-ref]").forEach(b=>b.onclick=()=>{cfg.refreshMin=+b.dataset.ref;saveCfg();render();flashSaved()});
+ $$("#setLangSeg button").forEach(b=>b.onclick=()=>{lang=b.dataset.lang;localStorage.setItem("vd-lang",lang);buildFilters();render()});
+ $$("#setThemeSeg button").forEach(b=>b.onclick=()=>{theme=b.dataset.theme;localStorage.setItem("vd-theme",theme);render()});
+ const rm=$("#rematchBtn");if(rm)rm.onclick=()=>{matchImages();render();flashSaved()};
+ $("#setExportCsv").onclick=exportCSV;
+ $("#setExportJson").onclick=exportSettingsJSON;
+ $("#setResetBtn").onclick=()=>{cfg={...DEFAULT_CFG};saveCfg();render();flashSaved()};
+}
+function exportSettingsJSON(){
+ const payload={...cfg,lang,theme,exportedAt:new Date().toISOString()};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+ a.download="vision-doctor-settings.json";a.click();URL.revokeObjectURL(a.href);
 }
 function exportCSV(){
- const head="DateTime,EQPID,ProcessName,MarkPos,CellID,Final_MarkFinder,PPID,DL_USE,DL_Model_Ver,DL_Request,Mark_X,Mark_Y,DL_X,DL_Y,Manual_X,Manual_Y,Outcome,HasImage";
- const lines=filtered.map(r=>[dstr(r.dt),r.eqp,r.proc,r.markpos,r.cell,r.final,r.ppid,r.dlUse,r.model,r.dlReq,
-  r.markx,r.marky,r.dlx,r.dly,r.mx,r.my,r.outcome,r.img?"TRUE":"FALSE"]
-  .map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(","));
- const blob=new Blob(["\uFEFF"+head+"\n"+lines.join("\n")],{type:"text/csv;charset=utf-8"});
+ const src=cfg.expScope==="all"?records:filtered;
+ const delim=cfg.expDelim||",";
+ const incAlign=!!cfg.expIncludeAlign&&alignRows.length>0;
+ const alignMap=new Map();
+ if(incAlign){for(const a of alignRows){const ck=cellKey(a.cell);if(ck)alignMap.set(ck,a)}}
+ const cols=["DateTime","EQPID","ProcessName","MarkPos","CellID","Final_MarkFinder","PPID","DL_USE","DL_Model_Ver","DL_Request","Mark_X","Mark_Y","DL_X","DL_Y","Manual_X","Manual_Y","Outcome","HasImage"];
+ if(incAlign)cols.push("Align_RevMag","Align_ProcessTime","Align_CamScore");
+ const head=cols.join(delim);
+ const lines=src.map(r=>{
+  const vals=[dstr(r.dt),r.eqp,r.proc,r.markpos,r.cell,r.final,r.ppid,r.dlUse,r.model,r.dlReq,
+   r.markx,r.marky,r.dlx,r.dly,r.mx,r.my,r.outcome,r.img?"TRUE":"FALSE"];
+  if(incAlign){
+   const al=alignMap.get(cellKey(r.cell));
+   const cam=al?al.cams.find(c=>c.name===r.markpos||shortMp(c.name)===shortMp(r.markpos)):null;
+   vals.push(al?Math.hypot(al.revx,al.revy).toFixed(4):"",al?al.ptime.toFixed(3):"",cam&&cam.score>0?cam.score.toFixed(4):"");
+  }
+  return vals.map(v=>`"${String(v??"").replace(/"/g,'""')}"`).join(delim);
+ });
+ const blob=new Blob([(cfg.expBom?"\uFEFF":"")+head+"\n"+lines.join("\n")],{type:"text/csv;charset=utf-8"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
  a.download="vision-doctor-export.csv";a.click();URL.revokeObjectURL(a.href);
 }
@@ -2322,6 +2839,13 @@ document.addEventListener("drop",async e=>{
  const entries=items.map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
  if(entries.length){for(const en of entries)await walk(en,"");if(files.length)loadFiles(files)}
  else if(e.dataTransfer.files.length)loadFiles(e.dataTransfer.files);
+});
+document.addEventListener("keydown",e=>{
+ if(view!=="overlay")return;
+ const tag=(document.activeElement&&document.activeElement.tagName)||"";
+ if(/INPUT|SELECT|TEXTAREA/.test(tag))return;
+ if(e.key==="ArrowLeft"){const b=$("#prevBtn");if(b&&!b.disabled)b.click()}
+ else if(e.key==="ArrowRight"){const b=$("#nextBtn");if(b&&!b.disabled)b.click()}
 });
 let rsz;window.addEventListener("resize",()=>{clearTimeout(rsz);rsz=setTimeout(render,180)});
 buildFilters();render();
