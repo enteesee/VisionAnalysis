@@ -260,6 +260,13 @@ td,th{overflow:hidden;text-overflow:ellipsis}
  h1{font-size:15px}
 }
 @media(max-width:900px){.dlsub{display:none}table{font-size:11px}td,th{padding:4px 3px}}
+
+.rectwrap{position:relative}
+.rectwrap canvas{width:100%;display:block;cursor:pointer}
+.rectlegend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:2px}
+.rectlegend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.rectfoot{font-size:11.5px;color:var(--muted);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recttip{position:absolute;z-index:6;pointer-events:none;background:rgba(15,15,22,.92);color:#fff;border-radius:9px;padding:7px 10px;font-size:11.5px;line-height:1.55;font-variant-numeric:tabular-nums;display:none;max-width:240px}
 </style></head>
 <body>
 <aside class="side">
@@ -748,6 +755,130 @@ function alignLinked(){
  <div class="insight"><span class="ic ${qRate(3)>qRate(0)*1.5&&qRate(3)>0?"bad":"good"}">${qRate(3)>qRate(0)*1.5&&qRate(3)>0?"!":"✓"}</span><span>Join CellID: highest |Rev| cells (Q4) DL/NG <b>${pct(qRate(3))}</b> vs Q1 <b>${pct(qRate(0))}</b>${qRate(3)>qRate(0)*1.5?" — large Rev comes with more NG":" — Rev does not clearly drive NG"}</span></div>
  </div>`;
 }
+
+let rectNodes=[];
+function alignRect(){
+ const title=tr("Align rectangle map — Vision vs DL by MarkPos","Align 직사각형 맵 — MarkPos별 Vision vs DL");
+ const note=tr("Grey = Vision OK · blue = DL Success · red = Manual / DL fail · click node to filter","회색 = Vision OK · 파랑 = DL Success · 빨강 = Manual / DL 실패 · 노드 클릭 시 필터");
+ return `<div class="panel"><h3>${title}</h3><div class="note">${note}</div>
+  <div class="rectwrap"><canvas class="chart" id="cRect"></canvas><div class="recttip" id="rectTip"></div></div>
+  <div class="rectlegend">
+   <span><i style="background:#9CA3AF"></i>${tr("Vision OK","Vision OK")}</span>
+   <span><i style="background:#2563EB"></i>DL Success</span>
+   <span><i style="background:#DC2626"></i>${tr("Manual / DL fail","Manual / DL 실패")}</span>
+   <span><i style="background:transparent;border:1.5px solid #DC2626"></i>${tr("outlier Δ>100px","이상치 Δ>100px")}</span>
+  </div>
+  <div class="rectfoot" id="rectFoot"></div></div>`;
+}
+function drawAlignRect(hgt){
+ const cv=$("#cRect");if(!cv)return;
+ const {ctx,w,h}=setupCanvas(cv,hgt||190);
+ // node positions: avg Align CamPos PixelX/Y, fallback schematic
+ const pos={};
+ for(const r of alignRows)for(const c of r.cams){
+  if(c.px||c.py){(pos[c.name]=pos[c.name]||[]).push(c)}}
+ const schematic={TARGET_0:[0,0],OBJECT_1:[.30,0],OBJECT_0:[.70,0],TARGET_1:[1,0],
+  TARGET_2:[0,1],OBJECT_3:[.30,1],OBJECT_2:[.70,1],TARGET_3:[1,1]};
+ const names=[...new Set([...Object.keys(pos),...uniq(filtered,"markpos")])];
+ const avgPos={};
+ for(const nm of names){const cs=pos[nm];
+  if(cs&&cs.length)avgPos[nm]=[avg(cs.map(c=>c.px)),avg(cs.map(c=>c.py))];}
+ const xs=Object.values(avgPos).map(v=>v[0]),ys=Object.values(avgPos).map(v=>v[1]);
+ const useReal=xs.length>=4&&(Math.max(...xs)-Math.min(...xs))>10;
+ const padX=54,padY=38;
+ const X=v=>padX+(w-2*padX)*v, Y=v=>padY+(h-2*padY)*v;
+ rectNodes=names.map(nm=>{
+  let fx,fy;
+  const sch=schematic[shortMp(nm)];
+  if(useReal&&avgPos[nm]&&sch){ // blend real Align pixels with schematic spacing (readability)
+   fx=0.35*(avgPos[nm][0]-Math.min(...xs))/(Math.max(...xs)-Math.min(...xs))+0.65*sch[0];
+   fy=0.35*(avgPos[nm][1]-Math.min(...ys))/(Math.max(...ys)-Math.min(...ys))+0.65*sch[1];}
+  else if(useReal&&avgPos[nm]){fx=(avgPos[nm][0]-Math.min(...xs))/(Math.max(...xs)-Math.min(...xs));
+   fy=(avgPos[nm][1]-Math.min(...ys))/(Math.max(...ys)-Math.min(...ys));}
+  else{const s=sch||[.5,.5];fx=s[0];fy=s[1];}
+  const rs=filtered.filter(r=>r.markpos===nm),x=stats(rs);
+  const outliers=rs.filter(r=>(r.devDL||0)>100).length;
+  const sc=(pos[nm]||[]).map(c=>c.score).filter(v=>v>0);
+  return {nm,x:X(fx),y:Y(fy),fx,fy,rs,st:x,outliers,score:sc.length?avg(sc):null};
+ }).sort((a,b)=>a.fy-b.fy||a.fx-b.fx);
+ // rectangle outline through corner nodes (TARGET_*) else bounds
+ const corners=rectNodes.filter(n=>/TARGET/.test(n.nm));
+ ctx.strokeStyle=cssVar("--line");ctx.lineWidth=1.5;
+ ctx.beginPath();
+ if(corners.length>=4){
+  const tl=corners.reduce((a,b)=>a.x+a.y<b.x+b.y?a:b),trr=corners.reduce((a,b)=>a.x-a.y>b.x-b.y?a:b);
+  const bl=corners.reduce((a,b)=>a.x-a.y<b.x-b.y?a:b),br=corners.reduce((a,b)=>a.x+a.y>b.x+b.y?a:b);
+  ctx.moveTo(tl.x,tl.y);ctx.lineTo(trr.x,trr.y);ctx.lineTo(br.x,br.y);ctx.lineTo(bl.x,bl.y);ctx.closePath();
+ }else ctx.rect(padX,padY,w-2*padX,h-2*padY);
+ ctx.stroke();
+ // points: all DL/manual/fail + sampled Vision OK, cap ~3000
+ const hash=s=>{let v=2166136261;for(let i=0;i<s.length;i++){v^=s.charCodeAt(i);v=Math.imul(v,16777619)}return ((v>>>0)%10000)/10000};
+ let budget=3000;
+ const okTotal=rectNodes.reduce((s,n)=>s+n.st.ok,0);
+ const okStep=Math.max(1,Math.ceil(okTotal/Math.max(1,budget-rectNodes.reduce((s,n)=>s+n.st.ng+n.st.manual,0))));
+ for(const n of rectNodes){
+  let okSeen=0;
+  // grey first, then blue/red on top: two passes
+  for(const pass of [0,1])for(const r of n.rs){
+   const isOk=r.outcome==="ok";
+   if(pass===0&&!isOk)continue; if(pass===1&&isOk)continue;
+   if(isOk){if(okSeen++%okStep)continue}
+   if(budget--<=0)break;
+   const a=hash(r.cell+r.dt.getTime())*Math.PI*2;
+   const rad=Math.sqrt(hash(r.cell+"r"+r.dt.getTime()));
+   let ox,oy;
+   if(r.hasDL){ // offset in deviation direction, capped
+    const dx=r.dlx-r.markx,dy=r.dly-r.marky,d=Math.hypot(dx,dy)||1;
+    const m=Math.min(d*0.32,40);ox=dx/d*m;oy=dy/d*m*0.72;
+   }else{ox=Math.cos(a)*rad*30;oy=Math.sin(a)*rad*20}
+   const px=Math.max(4,Math.min(w-4,n.x+ox)),py=Math.max(4,Math.min(h-4,n.y+oy));
+   const outlier=(r.devDL||0)>100;
+   ctx.beginPath();ctx.arc(px,py,isOk?1.7:(outlier?3.4:2.7),0,7);
+   ctx.fillStyle=isOk?"#9CA3AF":r.outcome==="rescued"?"#2563EB":"#DC2626";
+   ctx.globalAlpha=isOk?0.34:0.92;ctx.fill();ctx.globalAlpha=1;
+   if(outlier){ctx.beginPath();ctx.arc(px,py,5.2,0,7);ctx.strokeStyle="#DC2626";ctx.lineWidth=1.2;ctx.stroke()}
+  }
+ }
+ // nodes + labels
+ const maxOut=Math.max(...rectNodes.map(n=>n.outliers),0);
+ for(const n of rectNodes){
+  const hot=maxOut>0&&n.outliers===maxOut;
+  const sel=filters.markpos===n.nm;
+  ctx.beginPath();ctx.arc(n.x,n.y,hot?10:8,0,7);
+  ctx.fillStyle=cssVar("--panel");ctx.fill();
+  ctx.lineWidth=sel?3:2;ctx.strokeStyle=hot?"#DC2626":sel?"#2563EB":cssVar("--muted");
+  if(hot)ctx.setLineDash([4,3]);ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();ctx.arc(n.x,n.y,2.6,0,7);
+  ctx.fillStyle=n.st.ngRate>0.05?"#DC2626":n.st.ng?"#2563EB":"#9CA3AF";ctx.fill();
+  const above=n.fy<0.5;
+  ctx.textAlign="center";ctx.fillStyle=cssVar("--ink");ctx.font="700 10.5px sans-serif";
+  ctx.fillText(shortMp(n.nm),n.x,above?n.y-15:n.y+22);
+  ctx.fillStyle=n.st.ngRate>0.05?"#DC2626":cssVar("--muted");ctx.font="600 10px sans-serif";
+  ctx.fillText(n.st.n?`NG ${pct(n.st.ngRate)}`:"—",n.x,above?n.y-26:n.y+33);
+ }
+ const foot=$("#rectFoot");
+ if(foot){const hot=rectNodes.find(n=>maxOut>0&&n.outliers===maxOut);
+  const weak=[...rectNodes].filter(n=>n.st.n).sort((a,b)=>b.st.ngRate-a.st.ngRate)[0];
+  foot.textContent=(weak?tr(`Weakest Vision: ${shortMp(weak.nm)} NG ${pct(weak.st.ngRate)} · DL Success ${weak.st.ng?pct(weak.st.rescueRate):"—"}`,
+    `Vision 최약: ${shortMp(weak.nm)} NG ${pct(weak.st.ngRate)} · DL Success ${weak.st.ng?pct(weak.st.rescueRate):"—"}`):"")
+   +(hot?tr(` · most outliers: ${shortMp(hot.nm)} (${fmt(hot.outliers)} Δ>100px)`,` · 이상치 최다: ${shortMp(hot.nm)} (${fmt(hot.outliers)} Δ>100px)`):"");
+  foot.title=foot.textContent;}
+ // hover tooltip + click filter
+ const tip=$("#rectTip");
+ const nodeAt=e=>{const b=cv.getBoundingClientRect();
+  const mx=e.clientX-b.left,my=e.clientY-b.top;
+  return rectNodes.find(n=>Math.hypot(n.x-mx,n.y-my)<16)};
+ cv.onmousemove=e=>{const n=nodeAt(e);
+  if(!n||!tip){if(tip)tip.style.display="none";cv.style.cursor="default";return}
+  cv.style.cursor="pointer";tip.style.display="block";
+  tip.innerHTML=`<b>${esc(shortMp(n.nm))}</b> · n=${fmt(n.st.n)}<br>NG ${pct(n.st.ngRate)} (${fmt(n.st.ng)}) · DL Success ${n.st.ng?pct(n.st.rescueRate):"—"}<br>${tr("outliers Δ>100px","이상치 Δ>100px")}: <b>${fmt(n.outliers)}</b>${n.score!==null?` · Align score ${n.score.toFixed(3)}`:""}`;
+  const b=cv.getBoundingClientRect();
+  tip.style.left=Math.min(e.clientX-b.left+14,w-190)+"px";
+  tip.style.top=Math.max(0,e.clientY-b.top-10)+"px";};
+ cv.onmouseleave=()=>{if(tip)tip.style.display="none"};
+ cv.onclick=e=>{const n=nodeAt(e);if(!n)return;
+  filters.markpos=filters.markpos===n.nm?"":n.nm;buildFilters();applyFilters()};
+}
 function renderOverview(s){
  const el=$("#view-overview"),L=t();
  if(!records.length){el.innerHTML=emptyHtml();return}
@@ -785,7 +916,7 @@ function renderOverview(s){
   <div class="panel"><h3>Largest DL ↔ Vision deviation — DL still OK</h3>
    <div class="note">Red = Vision NG · blue = DL · click to open Overlay</div>
    <div class="wtiles" id="wTiles"></div></div>
-  ${alignLinked()}
+  ${alignRect()}
   <div class="panel scrollbox"><h3>Anomalies & good points</h3><div class="note">Matching + Align linked by MarkPos / CellID</div>
    ${ins.bad.map(x=>`<div class="insight"><span class="ic bad">!</span><span>${x}</span></div>`).join("")}
    ${ins.good.map(x=>`<div class="insight"><span class="ic good">✓</span><span>${x}</span></div>`).join("")}
@@ -802,6 +933,7 @@ function renderOverview(s){
  const scatPts=filtered.filter(r=>r.outcome==="rescued"&&r.hasDL).slice(0,4000)
   .map(r=>[r.dlx-r.markx,r.dly-r.marky,mpColor[r.markpos]||"#2563EB",(r.devDL||0)>100]);
  scatterChart($("#cScatOv"),scatPts,chartH-6);
+ drawAlignRect(Math.max(146,chartH-18));
  $("#scatLegend").innerHTML=mpList.slice(0,8).map(m=>`<span><i style="background:${mpColor[m]}"></i>${esc(shortMp(m))}</span>`).join("");
  // worst-deviation DL-rescued thumbnails
  const worstRescued=filtered.filter(r=>r.outcome==="rescued"&&(r.devDL||0)>0)
