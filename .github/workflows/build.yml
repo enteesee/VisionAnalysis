@@ -18,7 +18,7 @@ jobs:
         run: nuget restore VisionDoctor.sln
 
       - name: Build Release
-        run: msbuild VisionDoctor.csproj /p:Configuration=Release /p:Platform=AnyCPU /v:minimal /fl /flp:logfile=build.log;verbosity=normal
+        run: msbuild VisionDoctor.csproj /p:Configuration=Release /p:Platform=AnyCPU /v:minimal /fl "/flp:logfile=build.log;verbosity=normal"
 
       - name: Print build errors
         if: failure()
