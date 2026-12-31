@@ -146,6 +146,7 @@ namespace VisionDoctor
 
             UpdateToggleStyles();
             UpdateNav();
+            PopulateFilterCombos();
             Loaded += OnWindowLoaded;
             Closed += delegate { _autoRefreshTimer.Stop(); };
         }
@@ -642,6 +643,7 @@ namespace VisionDoctor
             ActiveFilterBadge.Visibility = nActive > 0 ? Visibility.Visible : Visibility.Collapsed;
             ActiveFilterCountText.Text = nActive.ToString(CultureInfo.InvariantCulture);
             ResetFilterBtn.Visibility = nActive > 0 ? Visibility.Visible : Visibility.Collapsed;
+            UpdateFilterActiveStates(from.HasValue, to.HasValue, q.Length > 0);
 
             if (_all.Count > 0)
             {
@@ -667,6 +669,38 @@ namespace VisionDoctor
             _selectedImageOverride = null;
             UpdateSidebarSummary();
             RenderCurrentView();
+        }
+
+        private void UpdateFilterActiveStates(bool fromActive, bool toActive, bool qActive)
+        {
+            ApplyFilterActiveVisual(FromDate, fromActive);
+            ApplyFilterActiveVisual(ToDate, toActive);
+            ApplyFilterActiveVisual(MarkPosFilter, _fMarkPos.Length > 0);
+            ApplyFilterActiveVisual(OutcomeFilter, _fOutcome.Length > 0);
+            ApplyFilterActiveVisual(ModelFilter, _fModel.Length > 0);
+            ApplyFilterActiveVisual(EqpFilter, _fEqp.Length > 0);
+            ApplyFilterActiveVisual(ProcessFilter, _fProc.Length > 0);
+            ApplyFilterActiveVisual(FinalFilter, _fFinal.Length > 0);
+            ApplyFilterActiveVisual(SearchBox, qActive);
+        }
+
+        private static void ApplyFilterActiveVisual(Control ctl, bool active)
+        {
+            if (ctl == null) return;
+            if (active)
+            {
+                ctl.SetResourceReference(Control.BorderBrushProperty, "Brush.Accent");
+                ctl.SetResourceReference(Control.BackgroundProperty, "Brush.AccentSoft");
+                ctl.SetResourceReference(Control.ForegroundProperty, "Brush.Accent");
+                ctl.FontWeight = FontWeights.SemiBold;
+            }
+            else
+            {
+                ctl.ClearValue(Control.BorderBrushProperty);
+                ctl.ClearValue(Control.BackgroundProperty);
+                ctl.ClearValue(Control.ForegroundProperty);
+                ctl.ClearValue(Control.FontWeightProperty);
+            }
         }
 
         // ---------------- Compact Sidebar Summary ----------------
@@ -1037,15 +1071,18 @@ namespace VisionDoctor
             return new Border
             {
                 Background = Palette.B(bg),
-                CornerRadius = new CornerRadius(99),
-                Padding = new Thickness(9, 3, 9, 3),
+                CornerRadius = new CornerRadius(10),
+                Height = 21,
+                Padding = new Thickness(8, 0, 8, 0),
                 VerticalAlignment = VerticalAlignment.Center,
+                SnapsToDevicePixels = true,
                 Child = new TextBlock
                 {
                     Text = text,
                     FontSize = 11,
                     FontWeight = FontWeights.SemiBold,
-                    Foreground = Palette.B(fg)
+                    Foreground = Palette.B(fg),
+                    VerticalAlignment = VerticalAlignment.Center
                 }
             };
         }

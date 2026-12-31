@@ -22,6 +22,7 @@
   <sys:String x:Key="S.Outcome">결과</sys:String>
   <sys:String x:Key="S.Model">DL 모델</sys:String>
   <sys:String x:Key="S.Search">CellID / PPID 검색</sys:String>
+  <sys:String x:Key="S.MoreFilters">추가 필터</sys:String>
   <sys:String x:Key="S.Reset">초기화</sys:String>
   <sys:String x:Key="S.All">전체</sys:String>
   <sys:String x:Key="S.VisionOk">Vision OK</sys:String>

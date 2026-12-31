@@ -384,7 +384,7 @@ namespace VisionDoctor
             {
                 Background = Palette.B(Palette.PanelSub),
                 BorderBrush = Palette.B(Palette.Line), BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(99),
+                CornerRadius = new CornerRadius(10),
                 Padding = new Thickness(8, 3, 8, 3),
                 Margin = new Thickness(6, 0, 0, 0),
                 Opacity = isOn ? 1.0 : 0.42,

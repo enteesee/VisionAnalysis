@@ -238,7 +238,8 @@ namespace VisionDoctor
                 Text = label.ToUpperInvariant(),
                 Style = (Style)TryFindResource("HudLabel"),
                 TextTrimming = TextTrimming.CharacterEllipsis,
-                VerticalAlignment = VerticalAlignment.Center
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(0, 0, badge != null ? 6 : 0, 0)
             });
             DockPanel.SetDock(top, Dock.Top);
             dp.Children.Add(top);
@@ -283,13 +284,16 @@ namespace VisionDoctor
             {
                 card.BorderBrush = Palette.B(numColor);
                 card.BorderThickness = new Thickness(1.5);
+                Color topTint = Palette.BlendOver(heroTint, Palette.Bg);
                 var grad = new LinearGradientBrush
                 {
                     StartPoint = new Point(0, 0),
                     EndPoint = new Point(0, 1)
                 };
-                grad.GradientStops.Add(new GradientStop(heroTint, 0.0));
+                grad.GradientStops.Add(new GradientStop(topTint, 0.0));
                 grad.GradientStops.Add(new GradientStop(Palette.Panel, 0.74));
+                grad.GradientStops.Add(new GradientStop(Palette.Panel, 1.0));
+                grad.Freeze();
                 card.Background = grad;
             }
             return card;
@@ -579,7 +583,7 @@ namespace VisionDoctor
                 Background = Palette.B(Palette.C("#0C101C"), 220),
                 BorderBrush = Palette.B(Colors.White, 42),
                 BorderThickness = new Thickness(1),
-                CornerRadius = new CornerRadius(99),
+                CornerRadius = new CornerRadius(9),
                 Padding = new Thickness(8, 2, 8, 2),
                 HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Top,
@@ -1042,19 +1046,7 @@ namespace VisionDoctor
                 Margin = new Thickness(0, 2, 0, 6)
             });
 
-            var track = new Grid { Height = 4 };
-            track.Children.Add(new Border { Background = Palette.B(Palette.Stage), CornerRadius = new CornerRadius(99) });
-            double f = Math.Max(0.0, Math.Min(1.0, barFrac));
-            if (f > 0)
-            {
-                var cols = new Grid();
-                cols.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(f, GridUnitType.Star) });
-                cols.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Max(0.0001, 1.0 - f), GridUnitType.Star) });
-                var fill = new Border { Background = Palette.B(barCol), CornerRadius = new CornerRadius(99) };
-                Grid.SetColumn(fill, 0);
-                cols.Children.Add(fill);
-                track.Children.Add(cols);
-            }
+            var track = MakeProgressBar(barFrac, barCol, 4);
             stack.Children.Add(track);
 
             return new Border
@@ -1623,40 +1615,18 @@ namespace VisionDoctor
                 Grid.SetColumn(lbl, 0);
                 row.Children.Add(lbl);
 
-                // Diverging bar centered at 50%
-                var barGrid = new Grid { Height = 8, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 8, 0) };
-                barGrid.Children.Add(new Border { Background = Palette.B(Palette.Stage), CornerRadius = new CornerRadius(99) });
-                barGrid.Children.Add(new Border { Width = 1, Background = Palette.B(Palette.LineStrong), HorizontalAlignment = HorizontalAlignment.Center });
-                if (c.PearsonR.HasValue)
+                // Diverging bar centered at 50% (flat at center axis, rounded outer end)
+                var barCtrl = new DivergingBarControl
                 {
-                    double r = c.PearsonR.Value;
-                    double mag = Math.Min(0.5, Math.Abs(r) * 0.5);
-                    var halfGrid = new Grid();
-                    halfGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                    halfGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-                    var inner = new Grid();
-                    double frac = Math.Min(1.0, mag * 2.0);
-                    if (r < 0)
-                    {
-                        inner.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Max(0.0001, 1.0 - frac), GridUnitType.Star) });
-                        inner.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Max(0.0001, frac), GridUnitType.Star) });
-                        var fill = new Border { Background = Palette.B(Palette.FinalOkColor), CornerRadius = new CornerRadius(99) };
-                        Grid.SetColumn(fill, 1); inner.Children.Add(fill);
-                        Grid.SetColumn(inner, 0);
-                    }
-                    else
-                    {
-                        inner.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Max(0.0001, frac), GridUnitType.Star) });
-                        inner.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Max(0.0001, 1.0 - frac), GridUnitType.Star) });
-                        var fill = new Border { Background = Palette.B(Palette.Red), CornerRadius = new CornerRadius(99) };
-                        Grid.SetColumn(fill, 0); inner.Children.Add(fill);
-                        Grid.SetColumn(inner, 1);
-                    }
-                    halfGrid.Children.Add(inner);
-                    barGrid.Children.Add(halfGrid);
-                }
-                Grid.SetColumn(barGrid, 1);
-                row.Children.Add(barGrid);
+                    Value = c.PearsonR,
+                    PositiveColor = Palette.Red,
+                    NegativeColor = Palette.FinalOkColor,
+                    Height = 8,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Margin = new Thickness(8, 0, 8, 0)
+                };
+                Grid.SetColumn(barCtrl, 1);
+                row.Children.Add(barCtrl);
 
                 var readout = new TextBlock { FontSize = 11, TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
                 if (c.PearsonR.HasValue)
@@ -1807,22 +1777,15 @@ namespace VisionDoctor
             return MakePanel(sp, null);
         }
 
-        private static Grid MakeProgressBar(double fraction, Color fillColor, double height)
+        private static HorizontalBarControl MakeProgressBar(double fraction, Color fillColor, double height)
         {
-            var g = new Grid { Height = height };
-            g.Children.Add(new Border { Background = Palette.B(Palette.Stage), CornerRadius = new CornerRadius(99) });
-            double f = Math.Max(0.0, Math.Min(1.0, fraction));
-            if (f > 0)
+            return new HorizontalBarControl
             {
-                var cols = new Grid();
-                cols.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(f, GridUnitType.Star) });
-                cols.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Max(0.0001, 1.0 - f), GridUnitType.Star) });
-                var fill = new Border { Background = Palette.B(fillColor), CornerRadius = new CornerRadius(99) };
-                Grid.SetColumn(fill, 0);
-                cols.Children.Add(fill);
-                g.Children.Add(cols);
-            }
-            return g;
+                Fraction = fraction,
+                FillColor = fillColor,
+                Height = height,
+                CornerRadius = Math.Min(3.5, height / 2.0)
+            };
         }
     }
 }

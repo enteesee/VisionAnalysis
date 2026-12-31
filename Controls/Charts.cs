@@ -71,9 +71,23 @@ namespace VisionDoctor.Controls
         {
             get
             {
-                Color c = Green;
+                Color c = GreenBright;
                 return Color.FromArgb((byte)(IsDark ? 36 : 26), c.R, c.G, c.B);
             }
+        }
+
+        /// <summary>
+        /// Alpha-composites a semi-transparent color over an opaque backdrop into an opaque Color.
+        /// Keeps WPF LinearGradientBrush stops opaque so gradients match CSS premultiplied-alpha interpolation.
+        /// </summary>
+        public static Color BlendOver(Color fg, Color bg)
+        {
+            double a = fg.A / 255.0;
+            double inv = 1.0 - a;
+            return Color.FromRgb(
+                (byte)Math.Round(fg.R * a + bg.R * inv),
+                (byte)Math.Round(fg.G * a + bg.G * inv),
+                (byte)Math.Round(fg.B * a + bg.B * inv));
         }
 
         public static Color HslToColor(double hDeg, double s, double l)
@@ -246,7 +260,12 @@ namespace VisionDoctor.Controls
         public static void RoundedTopBar(DrawingContext dc, Brush brush, Rect rect, double radius)
         {
             if (rect.Height <= 0 || rect.Width <= 0) return;
-            double r = Math.Min(radius, Math.Min(rect.Width / 2.0, rect.Height));
+            double r = Math.Min(radius, Math.Min(rect.Width / 2.0, rect.Height / 2.0));
+            if (r <= 0.25)
+            {
+                dc.DrawRectangle(brush, null, rect);
+                return;
+            }
             var geo = new StreamGeometry();
             using (StreamGeometryContext ctx = geo.Open())
             {
@@ -254,10 +273,63 @@ namespace VisionDoctor.Controls
                 ctx.LineTo(new Point(rect.Left, rect.Top + r), true, false);
                 ctx.ArcTo(new Point(rect.Left + r, rect.Top), new Size(r, r), 0,
                     false, SweepDirection.Clockwise, true, false);
-                ctx.LineTo(new Point(rect.Right - r, rect.Top), true, false);
+                if (rect.Right - r > rect.Left + r)
+                    ctx.LineTo(new Point(rect.Right - r, rect.Top), true, false);
                 ctx.ArcTo(new Point(rect.Right, rect.Top + r), new Size(r, r), 0,
                     false, SweepDirection.Clockwise, true, false);
                 ctx.LineTo(new Point(rect.Right, rect.Bottom), true, false);
+            }
+            geo.Freeze();
+            dc.DrawGeometry(brush, null, geo);
+        }
+
+        public static void RoundedRightBar(DrawingContext dc, Brush brush, Rect rect, double radius)
+        {
+            if (rect.Height <= 0 || rect.Width <= 0) return;
+            double r = Math.Min(radius, Math.Min(rect.Width / 2.0, rect.Height / 2.0));
+            if (r <= 0.25)
+            {
+                dc.DrawRectangle(brush, null, rect);
+                return;
+            }
+            var geo = new StreamGeometry();
+            using (StreamGeometryContext ctx = geo.Open())
+            {
+                ctx.BeginFigure(new Point(rect.Left, rect.Top), true, true);
+                ctx.LineTo(new Point(rect.Right - r, rect.Top), true, false);
+                ctx.ArcTo(new Point(rect.Right, rect.Top + r), new Size(r, r), 0,
+                    false, SweepDirection.Clockwise, true, false);
+                if (rect.Bottom - r > rect.Top + r)
+                    ctx.LineTo(new Point(rect.Right, rect.Bottom - r), true, false);
+                ctx.ArcTo(new Point(rect.Right - r, rect.Bottom), new Size(r, r), 0,
+                    false, SweepDirection.Clockwise, true, false);
+                ctx.LineTo(new Point(rect.Left, rect.Bottom), true, false);
+            }
+            geo.Freeze();
+            dc.DrawGeometry(brush, null, geo);
+        }
+
+        public static void RoundedLeftBar(DrawingContext dc, Brush brush, Rect rect, double radius)
+        {
+            if (rect.Height <= 0 || rect.Width <= 0) return;
+            double r = Math.Min(radius, Math.Min(rect.Width / 2.0, rect.Height / 2.0));
+            if (r <= 0.25)
+            {
+                dc.DrawRectangle(brush, null, rect);
+                return;
+            }
+            var geo = new StreamGeometry();
+            using (StreamGeometryContext ctx = geo.Open())
+            {
+                ctx.BeginFigure(new Point(rect.Right, rect.Top), true, true);
+                ctx.LineTo(new Point(rect.Right, rect.Bottom), true, false);
+                ctx.LineTo(new Point(rect.Left + r, rect.Bottom), true, false);
+                ctx.ArcTo(new Point(rect.Left, rect.Bottom - r), new Size(r, r), 0,
+                    false, SweepDirection.Clockwise, true, false);
+                if (rect.Bottom - r > rect.Top + r)
+                    ctx.LineTo(new Point(rect.Left, rect.Top + r), true, false);
+                ctx.ArcTo(new Point(rect.Left + r, rect.Top), new Size(r, r), 0,
+                    false, SweepDirection.Clockwise, true, false);
             }
             geo.Freeze();
             dc.DrawGeometry(brush, null, geo);
@@ -916,8 +988,11 @@ namespace VisionDoctor.Controls
                             : (byte)Math.Round(255 * Math.Min(1.0, 0.14 + ratio * 0.84));
                         fill = Palette.B(Palette.Red, alpha);
                     }
+                    double cw = Math.Max(2, cellW - 2);
+                    double ch = Math.Max(4, cellH - 2);
+                    double cr = Math.Min(3.0, Math.Min(cw / 2.0, ch / 2.0));
                     dc.DrawRoundedRectangle(fill, null,
-                        new Rect(padL + hh * cellW + 1, y + 1, Math.Max(2, cellW - 2), Math.Max(4, cellH - 2)), 3, 3);
+                        new Rect(padL + hh * cellW + 1, y + 1, cw, ch), cr, cr);
                 }
             }
 
@@ -1232,7 +1307,8 @@ namespace VisionDoctor.Controls
                 double bh = Math.Min(13, Math.Max(8, step * 0.48));
                 double bx = X(q1);
                 double bw = Math.Max(4, X(q3) - bx);
-                dc.DrawRoundedRectangle(boxFill, boxBorder, new Rect(bx, y - bh / 2, bw, bh), 3, 3);
+                double br = Math.Min(3.0, Math.Min(bw / 2.0, bh / 2.0));
+                dc.DrawRoundedRectangle(boxFill, boxBorder, new Rect(bx, y - bh / 2, bw, bh), br, br);
 
                 // Median tick
                 dc.DrawRectangle(medBrush, null, new Rect(X(md) - 1.5, y - bh / 2 - 2, 3, bh + 4));
@@ -1359,6 +1435,81 @@ namespace VisionDoctor.Controls
                 var nt = Palette.TextOf("n=" + Palette.FmtInt(b.N), 9.5, Palette.Muted, false);
                 dc.DrawText(nt, new Point(x + bw / 2 - nt.Width / 2, h - 15));
             }
+        }
+    }
+
+    /// <summary>
+    /// Clean horizontal bar with flat left edge and circular rounded right end
+    /// (avoids WPF Border's elliptical tapering when CornerRadius exceeds half the height).
+    /// </summary>
+    public class HorizontalBarControl : FrameworkElement
+    {
+        public double Fraction;
+        public Color FillColor = Palette.Accent;
+        public Color? TrackColor;
+        public double CornerRadius = 3.5;
+
+        protected override void OnRender(DrawingContext dc)
+        {
+            base.OnRender(dc);
+            double w = ActualWidth, h = ActualHeight;
+            if (w <= 0 || h <= 0) return;
+
+            double r = Math.Min(CornerRadius, h / 2.0);
+            Color trk = TrackColor.HasValue ? TrackColor.Value : Palette.Stage;
+            Draw.RoundedRightBar(dc, Palette.B(trk), new Rect(0, 0, w, h), r);
+
+            double f = Draw.Clamp(Fraction, 0.0, 1.0);
+            if (f > 0)
+            {
+                double fw = Math.Min(w, Math.Max(2.0, w * f));
+                Draw.RoundedRightBar(dc, Palette.B(FillColor), new Rect(0, 0, fw, h), r);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Center-anchored diverging horizontal bar (e.g. Pearson r in [-1, +1]):
+    /// flat against the center axis and cleanly rounded only at the outer end.
+    /// </summary>
+    public class DivergingBarControl : FrameworkElement
+    {
+        public double? Value;
+        public Color PositiveColor = Palette.Red;
+        public Color NegativeColor = Palette.Green;
+        public double CornerRadius = 3.5;
+
+        protected override void OnRender(DrawingContext dc)
+        {
+            base.OnRender(dc);
+            double w = ActualWidth, h = ActualHeight;
+            if (w <= 0 || h <= 0) return;
+
+            double r = Math.Min(CornerRadius, Math.Min(w / 2.0, h / 2.0));
+            dc.DrawRoundedRectangle(Palette.B(Palette.Stage), null, new Rect(0, 0, w, h), r, r);
+
+            double mid = Math.Round(w / 2.0);
+            if (Value.HasValue)
+            {
+                double v = Value.Value;
+                double mag = Math.Min(1.0, Math.Abs(v));
+                if (mag > 0)
+                {
+                    if (v < 0)
+                    {
+                        double bw = Math.Min(mid, Math.Max(2.0, mid * mag));
+                        Draw.RoundedLeftBar(dc, Palette.B(NegativeColor), new Rect(mid - bw, 0, bw, h), r);
+                    }
+                    else
+                    {
+                        double rightSpace = Math.Max(0.0, w - mid);
+                        double bw = Math.Min(rightSpace, Math.Max(2.0, rightSpace * mag));
+                        Draw.RoundedRightBar(dc, Palette.B(PositiveColor), new Rect(mid, 0, bw, h), r);
+                    }
+                }
+            }
+
+            dc.DrawRectangle(Palette.B(Palette.LineStrong), null, new Rect(mid - 0.5, 0, 1, h));
         }
     }
 
