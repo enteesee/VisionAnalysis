@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -10,6 +11,7 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Microsoft.Win32;
@@ -34,6 +36,7 @@ namespace VisionDoctor
         // Filter state
         private bool _suppressFilter;
         private bool _advFiltersOpen;
+        private bool _singleDayMode;
         private string _fEqp = "";
         private string _fProc = "";
         private string _fMarkPos = "";
@@ -46,12 +49,15 @@ namespace VisionDoctor
         private string _language = "en";
         private string _theme = "light";
 
-        // Auto-refresh timer
+        // Auto-refresh timer & loading overlay state
         private readonly DispatcherTimer _autoRefreshTimer = new DispatcherTimer();
         private bool _isLoading;
         private bool _loadedOnce;
         private string _lastLoadError;
         private DateTime? _lastLoadedAt;
+        private DateTime? _nextAutoRefreshAt;
+        private Storyboard _loadingStoryboard;
+        private int _loadingOverlaySeq;
 
         // Thumbnail cache for Overview Largest DL tiles
         private readonly Dictionary<string, ThumbEntry> _thumbCache =
@@ -95,6 +101,8 @@ namespace VisionDoctor
 
             InitializeComponent();
 
+            _loadingStoryboard = TryFindResource("LoadingProgressStoryboard") as Storyboard;
+
             if (!string.IsNullOrEmpty(App.CliRootOverride))
             {
                 _settings.LogRoot = App.CliRootOverride;
@@ -107,6 +115,7 @@ namespace VisionDoctor
                 _settings.RefreshMinutes = 0;
                 _settings.Language = "en";
                 _settings.Theme = "light";
+                if (LoadingCard != null) LoadingCard.Effect = null;
                 WindowStyle = WindowStyle.None;
                 ResizeMode = ResizeMode.NoResize;
                 WindowStartupLocation = WindowStartupLocation.Manual;
@@ -145,8 +154,10 @@ namespace VisionDoctor
             }
 
             UpdateToggleStyles();
+            UpdateDateFilterUi();
             UpdateNav();
             PopulateFilterCombos();
+            UpdateSidebarSummary();
             Loaded += OnWindowLoaded;
             Closed += delegate { _autoRefreshTimer.Stop(); };
         }
@@ -326,9 +337,11 @@ namespace VisionDoctor
         private void ConfigureAutoRefreshTimer()
         {
             _autoRefreshTimer.Stop();
+            _nextAutoRefreshAt = null;
             if (IsScreenshotMode)
             {
                 UpdateRefreshTooltip();
+                UpdateSidebarAutoRefresh();
                 return;
             }
             int mins = _settings.RefreshMinutes;
@@ -336,30 +349,133 @@ namespace VisionDoctor
             {
                 _autoRefreshTimer.Interval = TimeSpan.FromMinutes(mins);
                 _autoRefreshTimer.Start();
+                _nextAutoRefreshAt = DateTime.Now.AddMinutes(mins);
             }
             UpdateRefreshTooltip();
+            UpdateSidebarAutoRefresh();
         }
 
         private void UpdateRefreshTooltip()
         {
-            if (RefreshBtn == null) return;
-            if (!IsScreenshotMode && _settings.RefreshMinutes > 0)
-            {
-                RefreshBtn.ToolTip = Tr(
+            string tip = (!IsScreenshotMode && _settings.RefreshMinutes > 0)
+                ? Tr(
                     string.Format("Refresh now (Auto-refresh every {0} min)", _settings.RefreshMinutes),
-                    string.Format("지금 새로고침 (자동 새로고침 {0}분마다)", _settings.RefreshMinutes));
-            }
-            else
-            {
-                RefreshBtn.ToolTip = Tr("Refresh now (Auto-refresh off)", "지금 새로고침 (자동 새로고침 끔)");
-            }
+                    string.Format("지금 새로고침 (자동 새로고침 {0}분마다)", _settings.RefreshMinutes))
+                : Tr("Refresh now (Auto-refresh off)", "지금 새로고침 (자동 새로고침 끔)");
+            if (RefreshBtn != null) RefreshBtn.ToolTip = tip;
+            if (SidebarRefreshBtn != null) SidebarRefreshBtn.ToolTip = tip;
         }
 
         private void AutoRefreshTimer_Tick(object sender, EventArgs e)
         {
             if (IsScreenshotMode || _isLoading) return;
+            if (_settings.RefreshMinutes > 0)
+                _nextAutoRefreshAt = DateTime.Now.AddMinutes(_settings.RefreshMinutes);
+            UpdateSidebarAutoRefresh();
             if (string.IsNullOrWhiteSpace(_settings.LogRoot)) return;
             LoadRootAsync(true);
+        }
+
+        private void SidebarAutoRefresh_Click(object sender, RoutedEventArgs e)
+        {
+            var btn = sender as Button;
+            if (btn == null) return;
+            int mins;
+            if (!int.TryParse(btn.Tag as string, out mins)) return;
+            if (mins == _settings.RefreshMinutes) return;
+
+            _settings.RefreshMinutes = mins;
+            _settings.Save();
+            ConfigureAutoRefreshTimer();
+            if (MainTabs != null && MainTabs.SelectedIndex == 3)
+                BuildSettingsView();
+        }
+
+        // ---------------- Loading Overlay ----------------
+
+        private void ShowLoadingOverlay(bool isAutoRefresh, string customDetail)
+        {
+            if (LoadingOverlay == null) return;
+
+            _loadingOverlaySeq++;
+            LoadingOverlay.BeginAnimation(UIElement.OpacityProperty, null);
+
+            LoadingTitleText.SetResourceReference(TextBlock.TextProperty, "S.LoadingData");
+            if (!string.IsNullOrEmpty(customDetail))
+            {
+                LoadingDetailText.Text = customDetail;
+            }
+            else
+            {
+                LoadingDetailText.SetResourceReference(TextBlock.TextProperty,
+                    isAutoRefresh ? "S.LoadingAutoRefresh" : "S.LoadingScanning");
+            }
+
+            LoadingOverlay.Visibility = Visibility.Visible;
+
+            if (IsScreenshotMode)
+            {
+                LoadingOverlay.Opacity = 1.0;
+                return;
+            }
+
+            if (_loadingStoryboard != null)
+            {
+                _loadingStoryboard.Begin(this, true);
+            }
+
+            var fadeIn = new DoubleAnimation
+            {
+                From = LoadingOverlay.Opacity,
+                To = 1.0,
+                Duration = new Duration(TimeSpan.FromMilliseconds(140)),
+                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
+            };
+            LoadingOverlay.BeginAnimation(UIElement.OpacityProperty, fadeIn);
+        }
+
+        private void UpdateLoadingDetail(string detail)
+        {
+            if (LoadingDetailText == null || string.IsNullOrEmpty(detail)) return;
+            Dispatcher.BeginInvoke(new Action(delegate
+            {
+                if (_isLoading && LoadingDetailText != null)
+                {
+                    LoadingDetailText.Text = detail;
+                }
+            }), DispatcherPriority.Background);
+        }
+
+        private void HideLoadingOverlay()
+        {
+            if (LoadingOverlay == null) return;
+
+            int seq = ++_loadingOverlaySeq;
+
+            if (IsScreenshotMode)
+            {
+                if (_loadingStoryboard != null) _loadingStoryboard.Stop(this);
+                LoadingOverlay.BeginAnimation(UIElement.OpacityProperty, null);
+                LoadingOverlay.Opacity = 0.0;
+                LoadingOverlay.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            var fadeOut = new DoubleAnimation
+            {
+                To = 0.0,
+                Duration = new Duration(TimeSpan.FromMilliseconds(180)),
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            };
+            fadeOut.Completed += delegate
+            {
+                if (_loadingOverlaySeq != seq) return;
+                if (_loadingStoryboard != null) _loadingStoryboard.Stop(this);
+                LoadingOverlay.BeginAnimation(UIElement.OpacityProperty, null);
+                LoadingOverlay.Opacity = 0.0;
+                LoadingOverlay.Visibility = Visibility.Collapsed;
+            };
+            LoadingOverlay.BeginAnimation(UIElement.OpacityProperty, fadeOut);
         }
 
         // ---------------- Data Loading ----------------
@@ -371,17 +487,38 @@ namespace VisionDoctor
             _lastLoadError = null;
             RefreshBtn.IsEnabled = false;
             PickFolderBtn.IsEnabled = false;
+            if (SidebarRefreshBtn != null) SidebarRefreshBtn.IsEnabled = false;
 
             AppSettings snapshot = _settings.Clone();
             StatusText.Text = (isAutoRefresh ? Tr("Auto-refreshing ", "자동 새로고침 중 ") : S("Loading") + " ") + snapshot.LogRoot;
             StatusText.Visibility = Visibility.Visible;
+            UpdateSidebarDataStatus();
+            ShowLoadingOverlay(isAutoRefresh, null);
 
+            string matchingMsg = S("LoadingMatchingImages");
             try
             {
+                Stopwatch sw = Stopwatch.StartNew();
+                long lastReportMs = -100;
+                Action<string> progressCb = fileName =>
+                {
+                    if (IsScreenshotMode || string.IsNullOrEmpty(fileName)) return;
+                    long now = sw.ElapsedMilliseconds;
+                    if (now - lastReportMs >= 80)
+                    {
+                        lastReportMs = now;
+                        UpdateLoadingDetail(fileName);
+                    }
+                };
+
                 LoadResult result = await Task.Run(() =>
                 {
-                    LoadResult loaded = LogLoader.Load(snapshot, null);
-                    ImageMatcher.ComputeImageState(loaded.Records, loaded.Images, snapshot);
+                    LoadResult loaded = LogLoader.Load(snapshot, progressCb);
+                    if (string.IsNullOrEmpty(loaded.Error) && loaded.Records.Count > 0)
+                    {
+                        UpdateLoadingDetail(matchingMsg);
+                        ImageMatcher.ComputeImageState(loaded.Records, loaded.Images, snapshot);
+                    }
                     return loaded;
                 });
 
@@ -410,6 +547,14 @@ namespace VisionDoctor
                 _alignCsvCount = result.AlignCsvFiles;
                 _lastLoadedAt = DateTime.Now;
                 lock (_thumbCache) { _thumbCache.Clear(); }
+
+                // Reset auto-refresh cadence after manual load so it doesn't fire immediately after
+                if (!isAutoRefresh && !IsScreenshotMode && _settings.RefreshMinutes > 0)
+                {
+                    _autoRefreshTimer.Stop();
+                    _autoRefreshTimer.Start();
+                    _nextAutoRefreshAt = DateTime.Now.AddMinutes(_settings.RefreshMinutes);
+                }
 
                 // Drop stale filter values not present in newly loaded dataset
                 if (_fEqp.Length > 0 && !_all.Any(r => r.EqpId == _fEqp)) _fEqp = "";
@@ -444,18 +589,42 @@ namespace VisionDoctor
                 _isLoading = false;
                 RefreshBtn.IsEnabled = true;
                 PickFolderBtn.IsEnabled = true;
+                if (SidebarRefreshBtn != null) SidebarRefreshBtn.IsEnabled = true;
+                UpdateSidebarDataStatus();
+                UpdateSidebarAutoRefresh();
+                HideLoadingOverlay();
             }
         }
 
         private async void RematchImagesAsync()
         {
             if (_all.Count == 0 || _isLoading) return;
-            AppSettings snapshot = _settings.Clone();
-            List<MatchingRecord> recs = _all;
-            List<ImageEntry> imgs = _images;
-            await Task.Run(() => ImageMatcher.ComputeImageState(recs, imgs, snapshot));
-            lock (_thumbCache) { _thumbCache.Clear(); }
-            RenderCurrentView();
+            _isLoading = true;
+            RefreshBtn.IsEnabled = false;
+            PickFolderBtn.IsEnabled = false;
+            if (SidebarRefreshBtn != null) SidebarRefreshBtn.IsEnabled = false;
+            UpdateSidebarDataStatus();
+            ShowLoadingOverlay(false, S("LoadingMatchingImages"));
+
+            try
+            {
+                AppSettings snapshot = _settings.Clone();
+                List<MatchingRecord> recs = _all;
+                List<ImageEntry> imgs = _images;
+                await Task.Run(() => ImageMatcher.ComputeImageState(recs, imgs, snapshot));
+                lock (_thumbCache) { _thumbCache.Clear(); }
+                UpdateSidebarSummary();
+                RenderCurrentView();
+            }
+            finally
+            {
+                _isLoading = false;
+                RefreshBtn.IsEnabled = true;
+                PickFolderBtn.IsEnabled = true;
+                if (SidebarRefreshBtn != null) SidebarRefreshBtn.IsEnabled = true;
+                UpdateSidebarDataStatus();
+                HideLoadingOverlay();
+            }
         }
 
         private void RefreshButton_Click(object sender, RoutedEventArgs e)
@@ -557,6 +726,237 @@ namespace VisionDoctor
             ApplyFilters();
         }
 
+        private DateTime GetDefaultSingleDay()
+        {
+            if (_all.Count > 0)
+            {
+                DateTime latest = _all[0].DateTime.Date;
+                for (int i = 1; i < _all.Count; i++)
+                {
+                    DateTime d = _all[i].DateTime.Date;
+                    if (d > latest) latest = d;
+                }
+                return latest;
+            }
+            return DateTime.Today;
+        }
+
+        private void DateFilter_Changed(object sender, SelectionChangedEventArgs e)
+        {
+            if (_suppressFilter || !IsLoaded) return;
+
+            _suppressFilter = true;
+            try
+            {
+                if (_singleDayMode)
+                {
+                    DateTime? picked = FromDate.SelectedDate;
+                    ToDate.SelectedDate = picked.HasValue ? (DateTime?)picked.Value.Date : null;
+                }
+                else if (FromDate.SelectedDate.HasValue && ToDate.SelectedDate.HasValue)
+                {
+                    DateTime f = FromDate.SelectedDate.Value.Date;
+                    DateTime t = ToDate.SelectedDate.Value.Date;
+                    if (f > t)
+                    {
+                        if (ReferenceEquals(sender, FromDate)) ToDate.SelectedDate = f;
+                        else FromDate.SelectedDate = t;
+                    }
+                }
+            }
+            finally
+            {
+                _suppressFilter = false;
+            }
+
+            UpdateDateFilterUi();
+            ApplyFilters();
+        }
+
+        private void DateMode_Click(object sender, RoutedEventArgs e)
+        {
+            string mode = (string)((Button)sender).Tag;
+            bool toSingle = mode == "day";
+            if (toSingle == _singleDayMode) return;
+
+            _singleDayMode = toSingle;
+            if (_singleDayMode)
+            {
+                DateTime day = FromDate.SelectedDate.HasValue
+                    ? FromDate.SelectedDate.Value.Date
+                    : (ToDate.SelectedDate.HasValue
+                        ? ToDate.SelectedDate.Value.Date
+                        : GetDefaultSingleDay());
+                _suppressFilter = true;
+                try
+                {
+                    FromDate.SelectedDate = day;
+                    ToDate.SelectedDate = day;
+                }
+                finally
+                {
+                    _suppressFilter = false;
+                }
+                UpdateDateFilterUi();
+                ApplyFilters();
+            }
+            else
+            {
+                UpdateDateFilterUi();
+            }
+        }
+
+        private void TodayBtn_Click(object sender, RoutedEventArgs e)
+        {
+            DateTime today = DateTime.Today;
+            _singleDayMode = true;
+            _suppressFilter = true;
+            try
+            {
+                FromDate.SelectedDate = today;
+                ToDate.SelectedDate = today;
+            }
+            finally
+            {
+                _suppressFilter = false;
+            }
+            UpdateDateFilterUi();
+            ApplyFilters();
+        }
+
+        private void PrevDayBtn_Click(object sender, RoutedEventArgs e)
+        {
+            ShiftDateFilter(-1);
+        }
+
+        private void NextDayBtn_Click(object sender, RoutedEventArgs e)
+        {
+            ShiftDateFilter(1);
+        }
+
+        private void ShiftDateFilter(int delta)
+        {
+            DateTime? from = FromDate.SelectedDate;
+            DateTime? to = ToDate.SelectedDate;
+
+            _suppressFilter = true;
+            try
+            {
+                if (_singleDayMode)
+                {
+                    if (from.HasValue || to.HasValue)
+                    {
+                        DateTime day = (from ?? to).Value.Date.AddDays(delta);
+                        FromDate.SelectedDate = day;
+                        ToDate.SelectedDate = day;
+                    }
+                    else
+                    {
+                        DateTime anchor = GetDefaultSingleDay();
+                        DateTime target = (delta < 0 && anchor == DateTime.Today)
+                            ? anchor.AddDays(-1)
+                            : anchor;
+                        FromDate.SelectedDate = target;
+                        ToDate.SelectedDate = target;
+                    }
+                }
+                else if (from.HasValue && to.HasValue)
+                {
+                    DateTime f = from.Value.Date;
+                    DateTime t = to.Value.Date;
+                    if (f > t)
+                    {
+                        DateTime tmp = f;
+                        f = t;
+                        t = tmp;
+                    }
+                    FromDate.SelectedDate = f.AddDays(delta);
+                    ToDate.SelectedDate = t.AddDays(delta);
+                }
+                else if (from.HasValue)
+                {
+                    FromDate.SelectedDate = from.Value.Date.AddDays(delta);
+                }
+                else if (to.HasValue)
+                {
+                    ToDate.SelectedDate = to.Value.Date.AddDays(delta);
+                }
+                else
+                {
+                    DateTime anchor = GetDefaultSingleDay();
+                    DateTime target = (delta < 0 && anchor == DateTime.Today)
+                        ? anchor.AddDays(-1)
+                        : anchor;
+                    _singleDayMode = true;
+                    FromDate.SelectedDate = target;
+                    ToDate.SelectedDate = target;
+                }
+            }
+            finally
+            {
+                _suppressFilter = false;
+            }
+
+            UpdateDateFilterUi();
+            ApplyFilters();
+        }
+
+        private void UpdateDateFilterUi()
+        {
+            if (DateModeDay == null || DateFilterPill == null) return;
+
+            Style on = (Style)TryFindResource("ToggleOn");
+            Style off = (Style)TryFindResource("SegmentButton");
+            DateModeDay.Style = _singleDayMode ? on : off;
+            DateModeRange.Style = _singleDayMode ? off : on;
+
+            Visibility rangeVis = _singleDayMode ? Visibility.Collapsed : Visibility.Visible;
+            DateRangeArrow.Visibility = rangeVis;
+            ToDate.Visibility = rangeVis;
+
+            string fromKey = _singleDayMode ? "S.Date" : "S.From";
+            FromDate.SetResourceReference(FrameworkElement.TagProperty, fromKey);
+            FromDate.SetResourceReference(FrameworkElement.ToolTipProperty, fromKey);
+
+            DateTime? from = FromDate.SelectedDate;
+            DateTime? to = ToDate.SelectedDate;
+
+            int spanDays = 0;
+            if (!_singleDayMode && from.HasValue && to.HasValue)
+            {
+                spanDays = Math.Abs((to.Value.Date - from.Value.Date).Days) + 1;
+            }
+
+            if (spanDays > 1)
+            {
+                DateSpanChip.Visibility = Visibility.Visible;
+                DateSpanChipText.Text = string.Format(CultureInfo.InvariantCulture,
+                    Tr("{0}d", "{0}일"), spanDays);
+                PrevDayBtn.ToolTip = string.Format(CultureInfo.InvariantCulture,
+                    Tr("Shift {0}-day range back 1 day", "{0}일 기간을 하루 이전으로 이동"), spanDays);
+                NextDayBtn.ToolTip = string.Format(CultureInfo.InvariantCulture,
+                    Tr("Shift {0}-day range forward 1 day", "{0}일 기간을 하루 다음으로 이동"), spanDays);
+            }
+            else
+            {
+                DateSpanChip.Visibility = Visibility.Collapsed;
+                if (from.HasValue || to.HasValue)
+                {
+                    PrevDayBtn.ToolTip = Tr("Previous day (-1d)", "이전 날 (-1일)");
+                    NextDayBtn.ToolTip = Tr("Next day (+1d)", "다음 날 (+1일)");
+                }
+                else
+                {
+                    PrevDayBtn.SetResourceReference(FrameworkElement.ToolTipProperty, "S.PrevDay");
+                    NextDayBtn.SetResourceReference(FrameworkElement.ToolTipProperty, "S.NextDay");
+                }
+            }
+
+            bool isTodaySingle = from.HasValue && to.HasValue &&
+                from.Value.Date == DateTime.Today && to.Value.Date == DateTime.Today;
+            ApplyFilterActiveVisual(TodayBtn, isTodaySingle);
+        }
+
         private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
         {
             if (_suppressFilter || !IsLoaded) return;
@@ -577,17 +977,25 @@ namespace VisionDoctor
 
         private void ResetAllFilters()
         {
+            _singleDayMode = false;
             _suppressFilter = true;
-            FromDate.SelectedDate = null;
-            ToDate.SelectedDate = null;
-            SearchBox.Text = "";
-            _fEqp = "";
-            _fProc = "";
-            _fMarkPos = "";
-            _fFinal = "";
-            _fOutcome = "";
-            _fModel = "";
-            _suppressFilter = false;
+            try
+            {
+                FromDate.SelectedDate = null;
+                ToDate.SelectedDate = null;
+                SearchBox.Text = "";
+                _fEqp = "";
+                _fProc = "";
+                _fMarkPos = "";
+                _fFinal = "";
+                _fOutcome = "";
+                _fModel = "";
+            }
+            finally
+            {
+                _suppressFilter = false;
+            }
+            UpdateDateFilterUi();
             PopulateFilterCombos();
             ApplyFilters();
         }
@@ -630,8 +1038,7 @@ namespace VisionDoctor
             ).ToList();
 
             int nActive = 0;
-            if (from.HasValue) nActive++;
-            if (to.HasValue) nActive++;
+            if (from.HasValue || to.HasValue) nActive++;
             if (_fEqp.Length > 0) nActive++;
             if (_fProc.Length > 0) nActive++;
             if (_fMarkPos.Length > 0) nActive++;
@@ -673,8 +1080,27 @@ namespace VisionDoctor
 
         private void UpdateFilterActiveStates(bool fromActive, bool toActive, bool qActive)
         {
-            ApplyFilterActiveVisual(FromDate, fromActive);
-            ApplyFilterActiveVisual(ToDate, toActive);
+            bool dateActive = fromActive || toActive;
+            if (DateFilterPill != null)
+            {
+                if (dateActive)
+                {
+                    DateFilterPill.SetResourceReference(Border.BorderBrushProperty, "Brush.Accent");
+                    DateFilterPill.SetResourceReference(Border.BackgroundProperty, "Brush.AccentSoft");
+                }
+                else
+                {
+                    DateFilterPill.ClearValue(Border.BorderBrushProperty);
+                    DateFilterPill.ClearValue(Border.BackgroundProperty);
+                }
+            }
+            ApplyInlineDateActiveVisual(FromDate, fromActive);
+            ApplyInlineDateActiveVisual(ToDate, toActive);
+            if (DateRangeArrow != null)
+            {
+                DateRangeArrow.SetResourceReference(TextBlock.ForegroundProperty,
+                    (fromActive && toActive) ? "Brush.Accent" : "Brush.Muted");
+            }
             ApplyFilterActiveVisual(MarkPosFilter, _fMarkPos.Length > 0);
             ApplyFilterActiveVisual(OutcomeFilter, _fOutcome.Length > 0);
             ApplyFilterActiveVisual(ModelFilter, _fModel.Length > 0);
@@ -682,6 +1108,21 @@ namespace VisionDoctor
             ApplyFilterActiveVisual(ProcessFilter, _fProc.Length > 0);
             ApplyFilterActiveVisual(FinalFilter, _fFinal.Length > 0);
             ApplyFilterActiveVisual(SearchBox, qActive);
+        }
+
+        private static void ApplyInlineDateActiveVisual(DatePicker dp, bool active)
+        {
+            if (dp == null) return;
+            if (active)
+            {
+                dp.SetResourceReference(Control.ForegroundProperty, "Brush.Accent");
+                dp.FontWeight = FontWeights.SemiBold;
+            }
+            else
+            {
+                dp.ClearValue(Control.ForegroundProperty);
+                dp.ClearValue(Control.FontWeightProperty);
+            }
         }
 
         private static void ApplyFilterActiveVisual(Control ctl, bool active)
@@ -727,34 +1168,260 @@ namespace VisionDoctor
                 SumNgText.Inlines.Clear();
                 SumNgText.Text = "—";
                 SumNgText.Foreground = Palette.B(Palette.C("#94A3B8"));
+            }
+            else
+            {
+                Color fc = Palette.FinalOkOnDark;
+                Color dc = Palette.DlColorOnDark(s.RescueRate);
+
+                SumFinText.Text = Pct1(s.FinalOkRate);
+                SumFinText.Foreground = Palette.B(fc);
+                SumFinBar.Background = Palette.B(fc);
+                SetBarRatio(SumFinFillCol, SumFinRestCol, s.FinalOkRate);
+
+                SumDlText.Text = s.VisionNg > 0 ? Pct1(s.RescueRate) : "—";
+                SumDlText.Foreground = s.VisionNg > 0 ? Palette.B(dc) : Palette.B(Palette.C("#94A3B8"));
+                SumDlBar.Background = Palette.B(dc);
+                SetBarRatio(SumDlFillCol, SumDlRestCol, s.VisionNg > 0 ? s.RescueRate : 0.0);
+
+                bool ngHot = s.NgRate > _settings.NgAlertThreshold;
+                SumNgText.Inlines.Clear();
+                SumNgText.Inlines.Add(new System.Windows.Documents.Run(Pct2(s.NgRate))
+                {
+                    Foreground = Palette.B(ngHot ? Palette.C("#F87171") : Palette.C("#E2E8F0")),
+                    FontWeight = FontWeights.Bold
+                });
+                SumNgText.Inlines.Add(new System.Windows.Documents.Run(" (" + FmtInt(s.VisionNg) + ")")
+                {
+                    Foreground = Palette.B(Palette.C("#94A3B8")),
+                    FontWeight = FontWeights.Normal
+                });
+            }
+
+            UpdateSidebarDataStatus();
+            UpdateSidebarQuickStats(s);
+            UpdateSidebarAutoRefresh();
+        }
+
+        private void UpdateSidebarDataStatus()
+        {
+            if (SbStatusDot == null || SbFolderText == null) return;
+
+            if (_isLoading)
+            {
+                SbStatusDot.Fill = Palette.B(Palette.C("#60A5FA"));
+                SbStatusText.Text = S("StatusLoading");
+                SbStatusText.Foreground = Palette.B(Palette.C("#93C5FD"));
+                SbStatusPill.ToolTip = Tr("Loading logs from disk…", "디스크에서 로그를 불러오는 중…");
+            }
+            else if (!string.IsNullOrEmpty(_lastLoadError))
+            {
+                SbStatusDot.Fill = Palette.B(Palette.C("#F87171"));
+                SbStatusText.Text = S("StatusError");
+                SbStatusText.Foreground = Palette.B(Palette.C("#FCA5A5"));
+                SbStatusPill.ToolTip = _lastLoadError;
+            }
+            else if (_all.Count > 0)
+            {
+                SbStatusDot.Fill = Palette.B(Palette.C("#22C55E"));
+                SbStatusText.Text = S("StatusReady");
+                SbStatusText.Foreground = Palette.B(Palette.C("#86EFAC"));
+                SbStatusPill.ToolTip = Tr("Data loaded locally", "로컬 데이터 로드 완료");
+            }
+            else
+            {
+                SbStatusDot.Fill = Palette.B(Palette.C("#64748B"));
+                SbStatusText.Text = S("StatusEmpty");
+                SbStatusText.Foreground = Palette.B(Palette.C("#94A3B8"));
+                SbStatusPill.ToolTip = Tr("No records loaded", "로드된 데이터 없음");
+            }
+
+            string rawRoot = (_settings.LogRoot ?? "").Trim();
+            string trimmed = rawRoot.TrimEnd('\\', '/');
+            string leaf = trimmed.Length > 0 ? Path.GetFileName(trimmed) : "";
+            SbFolderText.Text = !string.IsNullOrEmpty(leaf) ? leaf : (rawRoot.Length > 0 ? rawRoot : "—");
+            SbFolderText.ToolTip = rawRoot.Length > 0 ? rawRoot : null;
+
+            string scopeLabel;
+            if (_settings.LoadScope == "lastN")
+                scopeLabel = string.Format(CultureInfo.InvariantCulture, Tr("{0}d", "{0}일"), _settings.LoadDays);
+            else if (_settings.LoadScope == "range")
+                scopeLabel = Tr("Range", "구간");
+            else
+                scopeLabel = S("All");
+            SbScopeText.Text = scopeLabel;
+
+            if (_lastLoadedAt.HasValue)
+            {
+                SbLastLoadText.Text = _lastLoadedAt.Value.ToString("HH:mm:ss", CultureInfo.InvariantCulture);
+                SbLastLoadText.ToolTip = _lastLoadedAt.Value.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
+            }
+            else
+            {
+                SbLastLoadText.Text = "—";
+                SbLastLoadText.ToolTip = null;
+            }
+
+            int totalCsv = _csvCount + _alignCsvCount;
+            if (totalCsv > 0)
+            {
+                SbCsvCountText.Text = FmtInt(totalCsv);
+                SbCsvCountText.ToolTip = Tr(
+                    string.Format("Matching: {0} CSV · Align: {1} CSV · Images indexed: {2}",
+                        FmtInt(_csvCount), FmtInt(_alignCsvCount), FmtInt(_images.Count)),
+                    string.Format("Matching: {0} CSV · Align: {1} CSV · 인덱싱 이미지: {2}",
+                        FmtInt(_csvCount), FmtInt(_alignCsvCount), FmtInt(_images.Count)));
+            }
+            else
+            {
+                SbCsvCountText.Text = "—";
+                SbCsvCountText.ToolTip = null;
+            }
+        }
+
+        private void UpdateSidebarQuickStats(Summary s)
+        {
+            if (SbManualText == null) return;
+
+            if (_filtered.Count == 0)
+            {
+                Brush muted = Palette.B(Palette.C("#94A3B8"));
+                SbManualText.Text = "—";
+                SbManualText.Foreground = muted;
+                SbManualCell.ToolTip = null;
+
+                SbMedDevText.Text = "—";
+                SbMedDevText.Foreground = muted;
+                SbMedDevCell.ToolTip = null;
+
+                SbImagesText.Text = "—";
+                SbImagesText.Foreground = muted;
+                SbImagesCell.ToolTip = null;
+
+                SbAlignText.Text = _filteredAlign.Count > 0 ? FmtInt(_filteredAlign.Count) : "—";
+                SbAlignText.Foreground = _filteredAlign.Count > 0 ? Palette.B(Palette.C("#22D3EE")) : muted;
+                SbAlignCell.ToolTip = null;
+
+                SbSpanText.Text = "—";
+                SbSpanText.ToolTip = null;
                 return;
             }
 
-            Color fc = Palette.FinalOkOnDark;
-            Color dc = Palette.DlColorOnDark(s.RescueRate);
+            SbManualText.Text = FmtInt(s.Manual);
+            SbManualText.Foreground = Palette.B(s.Manual > 0 ? Palette.C("#F87171") : Palette.C("#E2E8F0"));
+            SbManualCell.ToolTip = Tr(
+                string.Format("Manual: {0} ({1}) · DL no result: {2}",
+                    FmtInt(s.Manual), Pct2(s.ManualRate), FmtInt(s.DlNoResult)),
+                string.Format("Manual: {0} ({1}) · DL 결과 없음: {2}",
+                    FmtInt(s.Manual), Pct2(s.ManualRate), FmtInt(s.DlNoResult)));
 
-            SumFinText.Text = Pct1(s.FinalOkRate);
-            SumFinText.Foreground = Palette.B(fc);
-            SumFinBar.Background = Palette.B(fc);
-            SetBarRatio(SumFinFillCol, SumFinRestCol, s.FinalOkRate);
-
-            SumDlText.Text = s.VisionNg > 0 ? Pct1(s.RescueRate) : "—";
-            SumDlText.Foreground = s.VisionNg > 0 ? Palette.B(dc) : Palette.B(Palette.C("#94A3B8"));
-            SumDlBar.Background = Palette.B(dc);
-            SetBarRatio(SumDlFillCol, SumDlRestCol, s.VisionNg > 0 ? s.RescueRate : 0.0);
-
-            bool ngHot = s.NgRate > _settings.NgAlertThreshold;
-            SumNgText.Inlines.Clear();
-            SumNgText.Inlines.Add(new System.Windows.Documents.Run(Pct2(s.NgRate))
+            if (s.Deviations.Count > 0)
             {
-                Foreground = Palette.B(ngHot ? Palette.C("#F87171") : Palette.C("#E2E8F0")),
-                FontWeight = FontWeights.Bold
-            });
-            SumNgText.Inlines.Add(new System.Windows.Documents.Run(" (" + FmtInt(s.VisionNg) + ")")
+                double med = s.MedianDeviation;
+                SbMedDevText.Text = med.ToString("0.0", CultureInfo.InvariantCulture) + "px";
+                SbMedDevText.Foreground = Palette.B(med >= _settings.DevOutlierCutoff ? Palette.C("#F59E0B") : Palette.C("#E2E8F0"));
+                SbMedDevCell.ToolTip = Tr(
+                    string.Format("Median Mark→DL: {0:0.0} px · P95: {1:0.0} px", med, s.P95Deviation),
+                    string.Format("편차 중앙값: {0:0.0} px · P95: {1:0.0} px", med, s.P95Deviation));
+            }
+            else
             {
-                Foreground = Palette.B(Palette.C("#94A3B8")),
-                FontWeight = FontWeights.Normal
-            });
+                SbMedDevText.Text = "—";
+                SbMedDevText.Foreground = Palette.B(Palette.C("#94A3B8"));
+                SbMedDevCell.ToolTip = null;
+            }
+
+            SbImagesText.Text = FmtInt(s.WithImage);
+            SbImagesText.Foreground = Palette.B(s.WithImage > 0 ? Palette.C("#60A5FA") : Palette.C("#94A3B8"));
+            SbImagesCell.ToolTip = Tr(
+                string.Format("Matched: {0} · Indexed total: {1}", FmtInt(s.WithImage), FmtInt(_images.Count)),
+                string.Format("매칭됨: {0} · 전체 인덱싱: {1}", FmtInt(s.WithImage), FmtInt(_images.Count)));
+
+            SbAlignText.Text = _filteredAlign.Count > 0 ? FmtInt(_filteredAlign.Count) : "—";
+            SbAlignText.Foreground = Palette.B(_filteredAlign.Count > 0 ? Palette.C("#22D3EE") : Palette.C("#94A3B8"));
+            SbAlignCell.ToolTip = _allAlign.Count > 0
+                ? Tr(
+                    string.Format("Align cells: {0} / {1}", FmtInt(_filteredAlign.Count), FmtInt(_allAlign.Count)),
+                    string.Format("Align 셀: {0} / {1}", FmtInt(_filteredAlign.Count), FmtInt(_allAlign.Count)))
+                : null;
+
+            DateTime minDate = _filtered[0].DateTime.Date;
+            DateTime maxDate = minDate;
+            var daySet = new HashSet<DateTime>();
+            for (int i = 0; i < _filtered.Count; i++)
+            {
+                DateTime d = _filtered[i].DateTime.Date;
+                if (d < minDate) minDate = d;
+                if (d > maxDate) maxDate = d;
+                daySet.Add(d);
+            }
+            int days = daySet.Count;
+            if (minDate == maxDate)
+            {
+                SbSpanText.Text = string.Format(CultureInfo.InvariantCulture,
+                    "{0} ({1})", minDate.ToString("MM/dd", CultureInfo.InvariantCulture),
+                    string.Format(CultureInfo.InvariantCulture, Tr("{0}d", "{0}일"), days));
+            }
+            else
+            {
+                SbSpanText.Text = string.Format(CultureInfo.InvariantCulture,
+                    "{0}–{1} ({2})",
+                    minDate.ToString("MM/dd", CultureInfo.InvariantCulture),
+                    maxDate.ToString("MM/dd", CultureInfo.InvariantCulture),
+                    string.Format(CultureInfo.InvariantCulture, Tr("{0}d", "{0}일"), days));
+            }
+            SbSpanText.ToolTip = string.Format(CultureInfo.InvariantCulture,
+                "{0} → {1} ({2})",
+                minDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                maxDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+                string.Format(CultureInfo.InvariantCulture, Tr("{0} active days", "{0}일 데이터"), days));
+        }
+
+        private void UpdateSidebarAutoRefresh()
+        {
+            if (SbAutoDot == null || SbAutoText == null) return;
+
+            int mins = IsScreenshotMode ? 0 : _settings.RefreshMinutes;
+            bool active = mins > 0;
+
+            SbAutoDot.Fill = Palette.B(active ? Palette.C("#22C55E") : Palette.C("#64748B"));
+            SbAutoText.Text = active
+                ? string.Format(CultureInfo.InvariantCulture, Tr("Every {0}m", "{0}분마다"), mins)
+                : S("Off");
+            SbAutoText.Foreground = Palette.B(active ? Palette.C("#E2E8F0") : Palette.C("#94A3B8"));
+
+            if (active && _nextAutoRefreshAt.HasValue)
+            {
+                SbNextRefreshText.Text = Tr("Next ", "다음 ") +
+                    _nextAutoRefreshAt.Value.ToString("HH:mm", CultureInfo.InvariantCulture);
+            }
+            else
+            {
+                SbNextRefreshText.Text = "";
+            }
+
+            Style on = (Style)TryFindResource("SidebarPillButtonOn");
+            Style off = (Style)TryFindResource("SidebarPillButton");
+            if (SbAutoOff != null)
+            {
+                SbAutoOff.Content = S("Off");
+                SbAutoOff.Style = mins == 0 ? on : off;
+            }
+            if (SbAuto1m != null)
+            {
+                SbAuto1m.Content = Tr("1m", "1분");
+                SbAuto1m.Style = mins == 1 ? on : off;
+            }
+            if (SbAuto5m != null)
+            {
+                SbAuto5m.Content = Tr("5m", "5분");
+                SbAuto5m.Style = mins == 5 ? on : off;
+            }
+            if (SbAuto15m != null)
+            {
+                SbAuto15m.Content = Tr("15m", "15분");
+                SbAuto15m.Style = mins == 15 ? on : off;
+            }
         }
 
         // ---------------- View Routing ----------------
@@ -950,6 +1617,7 @@ namespace VisionDoctor
             _settings.Save();
             App.SetLanguage("Strings." + _language + ".xaml");
             UpdateToggleStyles();
+            UpdateDateFilterUi();
             UpdateNav();
             UpdateRefreshTooltip();
             PopulateFilterCombos();
@@ -970,6 +1638,7 @@ namespace VisionDoctor
             Palette.IsDark = _theme == "dark";
             App.SetTheme(Palette.IsDark ? "DarkNeon.xaml" : "Light.xaml");
             UpdateToggleStyles();
+            UpdateDateFilterUi();
             UpdateSidebarSummary();
             RenderCurrentView();
         }
@@ -982,12 +1651,18 @@ namespace VisionDoctor
             LangKo.Style = _language == "ko" ? on : off;
             ThemeLight.Style = _theme == "light" ? on : off;
             ThemeDark.Style = _theme == "dark" ? on : off;
+            if (DateModeDay != null && DateModeRange != null)
+            {
+                DateModeDay.Style = _singleDayMode ? on : off;
+                DateModeRange.Style = _singleDayMode ? off : on;
+            }
         }
 
         // ---------------- Keyboard Navigation (Overlay ← / →) ----------------
 
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
         {
+            if (_isLoading) return;
             if (MainTabs.SelectedIndex != 1) return;
             if (Keyboard.FocusedElement is TextBox || Keyboard.FocusedElement is ComboBox) return;
             if (e.Key == Key.Left)
@@ -1019,6 +1694,7 @@ namespace VisionDoctor
             NavLabel1.Visibility = vis;
             NavLabel2.Visibility = vis;
             NavLabel3.Visibility = vis;
+            if (SidebarInfoPanel != null) SidebarInfoPanel.Visibility = vis;
             SummaryCard.Visibility = vis;
             PageSubtitle.Visibility = w < 1340 ? Visibility.Collapsed : Visibility.Visible;
             FilterMetaPanel.Visibility = w < 860 ? Visibility.Collapsed : Visibility.Visible;

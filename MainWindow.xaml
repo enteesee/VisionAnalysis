@@ -13,6 +13,49 @@
     <local:ImageStatusBrushConverter x:Key="ImageStatusBrush"/>
     <local:OutcomeDisplayConverter x:Key="OutcomeDisplay"/>
     <local:OutcomeBrushConverter x:Key="OutcomeBrush"/>
+
+    <!-- Smooth Material-style dual-wave indeterminate progress + subtle orbit ring -->
+    <Storyboard x:Key="LoadingProgressStoryboard" RepeatBehavior="Forever">
+      <DoubleAnimation Storyboard.TargetName="LoadingOrbitRing"
+                       Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                       From="0" To="360" Duration="0:0:1.8"/>
+
+      <DoubleAnimationUsingKeyFrames Storyboard.TargetName="LoadingBarPrimary"
+                                     Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(TranslateTransform.X)"
+                                     Duration="0:0:1.8">
+        <DiscreteDoubleKeyFrame KeyTime="0:0:0.00" Value="-145"/>
+        <SplineDoubleKeyFrame KeyTime="0:0:0.68" Value="110" KeySpline="0.4,0,0.2,1"/>
+        <SplineDoubleKeyFrame KeyTime="0:0:1.28" Value="315" KeySpline="0.2,0,0.4,1"/>
+        <DiscreteDoubleKeyFrame KeyTime="0:0:1.80" Value="315"/>
+      </DoubleAnimationUsingKeyFrames>
+
+      <DoubleAnimationUsingKeyFrames Storyboard.TargetName="LoadingBarPrimary"
+                                     Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)"
+                                     Duration="0:0:1.8">
+        <DiscreteDoubleKeyFrame KeyTime="0:0:0.00" Value="0.45"/>
+        <SplineDoubleKeyFrame KeyTime="0:0:0.55" Value="1.25" KeySpline="0.4,0,0.2,1"/>
+        <SplineDoubleKeyFrame KeyTime="0:0:1.28" Value="0.55" KeySpline="0.4,0,0.2,1"/>
+        <DiscreteDoubleKeyFrame KeyTime="0:0:1.80" Value="0.45"/>
+      </DoubleAnimationUsingKeyFrames>
+
+      <DoubleAnimationUsingKeyFrames Storyboard.TargetName="LoadingBarSecondary"
+                                     Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(TranslateTransform.X)"
+                                     Duration="0:0:1.8">
+        <DiscreteDoubleKeyFrame KeyTime="0:0:0.00" Value="-115"/>
+        <DiscreteDoubleKeyFrame KeyTime="0:0:0.78" Value="-115"/>
+        <SplineDoubleKeyFrame KeyTime="0:0:1.34" Value="135" KeySpline="0.25,0.1,0.25,1"/>
+        <SplineDoubleKeyFrame KeyTime="0:0:1.80" Value="315" KeySpline="0.4,0,0.6,1"/>
+      </DoubleAnimationUsingKeyFrames>
+
+      <DoubleAnimationUsingKeyFrames Storyboard.TargetName="LoadingBarSecondary"
+                                     Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)"
+                                     Duration="0:0:1.8">
+        <DiscreteDoubleKeyFrame KeyTime="0:0:0.00" Value="0.40"/>
+        <DiscreteDoubleKeyFrame KeyTime="0:0:0.78" Value="0.40"/>
+        <SplineDoubleKeyFrame KeyTime="0:0:1.28" Value="1.15" KeySpline="0.4,0,0.2,1"/>
+        <SplineDoubleKeyFrame KeyTime="0:0:1.80" Value="0.35" KeySpline="0.4,0,0.2,1"/>
+      </DoubleAnimationUsingKeyFrames>
+    </Storyboard>
   </Window.Resources>
 
   <Grid>
@@ -32,7 +75,7 @@
         </Grid.RowDefinitions>
 
         <!-- Brand -->
-        <StackPanel x:Name="BrandRow" Grid.Row="0" Orientation="Horizontal" Margin="2,0,0,24">
+        <StackPanel x:Name="BrandRow" Grid.Row="0" Orientation="Horizontal" Margin="2,0,0,18">
           <Border Width="32" Height="32" CornerRadius="9" VerticalAlignment="Center">
             <Border.Background>
               <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
@@ -107,6 +150,165 @@
                 <TextBlock x:Name="NavLabel3" Text="{DynamicResource S.TabSettings}" Margin="10,0,0,0" VerticalAlignment="Center"/>
               </StackPanel>
             </Button>
+
+            <!-- Compact Sidebar Telemetry (Data Status, Quick Stats, Auto-Refresh) -->
+            <StackPanel x:Name="SidebarInfoPanel" Margin="0,10,0,0">
+              <Border Height="1" Background="#16FFFFFF" Margin="2,0,2,11"/>
+
+              <!-- 1. Data Status & Last Load -->
+              <DockPanel Margin="4,0,2,5">
+                <Border x:Name="SbStatusPill" DockPanel.Dock="Right" Background="#14FFFFFF" CornerRadius="7"
+                        Padding="6,1.5,6,1.5" VerticalAlignment="Center">
+                  <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse x:Name="SbStatusDot" Width="5.5" Height="5.5" Fill="#64748B"
+                             VerticalAlignment="Center" Margin="0,0,4,0"/>
+                    <TextBlock x:Name="SbStatusText" Text="{DynamicResource S.StatusEmpty}" FontSize="9.5"
+                               FontWeight="SemiBold" Foreground="#CBD5E1" VerticalAlignment="Center"/>
+                  </StackPanel>
+                </Border>
+                <TextBlock Text="{DynamicResource S.SidebarDataStatus}" Style="{StaticResource SidebarSectionLabel}"
+                           VerticalAlignment="Center"/>
+              </DockPanel>
+
+              <Border x:Name="SbDataCard" Background="#0DFFFFFF" BorderBrush="#1CFFFFFF" BorderThickness="1"
+                      CornerRadius="10" Padding="10,8,10,8">
+                <StackPanel>
+                  <DockPanel Margin="0,0,0,6">
+                    <Border DockPanel.Dock="Right" Background="#16FFFFFF" CornerRadius="5"
+                            Padding="5,1,5,1" Margin="6,0,0,0" VerticalAlignment="Center">
+                      <TextBlock x:Name="SbScopeText" Text="All" FontSize="9.5" FontWeight="SemiBold"
+                                 Foreground="#93C5FD"/>
+                    </Border>
+                    <Grid VerticalAlignment="Center">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                      </Grid.ColumnDefinitions>
+                      <Canvas Grid.Column="0" Width="12" Height="12" VerticalAlignment="Center" Margin="0,0,5,0">
+                        <Path Data="M1,3 C1,2.2 1.6,1.7 2.4,1.7 L4.6,1.7 L5.7,3 L9.8,3 C10.5,3 11,3.5 11,4.2 L11,9.3 C11,10 10.5,10.5 9.8,10.5 L2.2,10.5 C1.5,10.5 1,10 1,9.3 Z"
+                              Stroke="#94A3B8" StrokeThickness="1.15" StrokeLineJoin="Round"/>
+                      </Canvas>
+                      <TextBlock x:Name="SbFolderText" Grid.Column="1" Text="—" FontSize="11" FontWeight="SemiBold"
+                                 Foreground="#E2E8F0" TextTrimming="CharacterEllipsis"
+                                 VerticalAlignment="Center"/>
+                    </Grid>
+                  </DockPanel>
+
+                  <DockPanel Margin="0,0,0,4">
+                    <TextBlock x:Name="SbLastLoadText" DockPanel.Dock="Right" Text="—" FontSize="10.5"
+                               FontWeight="SemiBold" Foreground="#CBD5E1" VerticalAlignment="Center"/>
+                    <TextBlock Text="{DynamicResource S.LastLoad}" FontSize="10.5" Foreground="#8B95A8"
+                               VerticalAlignment="Center"/>
+                  </DockPanel>
+
+                  <DockPanel>
+                    <TextBlock x:Name="SbCsvCountText" DockPanel.Dock="Right" Text="—" FontSize="10.5"
+                               FontWeight="SemiBold" Foreground="#CBD5E1" VerticalAlignment="Center"/>
+                    <TextBlock Text="{DynamicResource S.CsvFiles}" FontSize="10.5" Foreground="#8B95A8"
+                               VerticalAlignment="Center"/>
+                  </DockPanel>
+                </StackPanel>
+              </Border>
+
+              <!-- 2. Quick Stats (complementary to bottom Summary card) -->
+              <TextBlock Text="{DynamicResource S.SidebarQuickStats}" Style="{StaticResource SidebarSectionLabel}"
+                         Margin="4,11,0,5"/>
+
+              <Border x:Name="SbStatsCard" Background="#0DFFFFFF" BorderBrush="#1CFFFFFF" BorderThickness="1"
+                      CornerRadius="10" Padding="10,8,10,8">
+                <StackPanel>
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="8"/>
+                      <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                      <RowDefinition Height="Auto"/>
+                      <RowDefinition Height="7"/>
+                      <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel x:Name="SbManualCell" Grid.Row="0" Grid.Column="0">
+                      <TextBlock Text="{DynamicResource S.SidebarManual}" FontSize="9.5" FontWeight="SemiBold"
+                                 Foreground="#8B95A8"/>
+                      <TextBlock x:Name="SbManualText" Text="—" FontSize="13" FontWeight="Bold"
+                                 Foreground="#CBD5E1" Margin="0,1,0,0"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="SbMedDevCell" Grid.Row="0" Grid.Column="2">
+                      <TextBlock Text="{DynamicResource S.SidebarMedianDev}" FontSize="9.5" FontWeight="SemiBold"
+                                 Foreground="#8B95A8"/>
+                      <TextBlock x:Name="SbMedDevText" Text="—" FontSize="13" FontWeight="Bold"
+                                 Foreground="#CBD5E1" Margin="0,1,0,0"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="SbImagesCell" Grid.Row="2" Grid.Column="0">
+                      <TextBlock Text="{DynamicResource S.SidebarImages}" FontSize="9.5" FontWeight="SemiBold"
+                                 Foreground="#8B95A8"/>
+                      <TextBlock x:Name="SbImagesText" Text="—" FontSize="13" FontWeight="Bold"
+                                 Foreground="#CBD5E1" Margin="0,1,0,0"/>
+                    </StackPanel>
+
+                    <StackPanel x:Name="SbAlignCell" Grid.Row="2" Grid.Column="2">
+                      <TextBlock Text="{DynamicResource S.SidebarAlign}" FontSize="9.5" FontWeight="SemiBold"
+                                 Foreground="#8B95A8"/>
+                      <TextBlock x:Name="SbAlignText" Text="—" FontSize="13" FontWeight="Bold"
+                                 Foreground="#CBD5E1" Margin="0,1,0,0"/>
+                    </StackPanel>
+                  </Grid>
+
+                  <Border BorderBrush="#16FFFFFF" BorderThickness="0,1,0,0" Margin="0,7,0,0" Padding="0,5,0,0">
+                    <DockPanel>
+                      <TextBlock x:Name="SbSpanText" DockPanel.Dock="Right" Text="—" FontSize="10"
+                                 FontWeight="SemiBold" Foreground="#CBD5E1" VerticalAlignment="Center"/>
+                      <TextBlock Text="{DynamicResource S.SidebarSpan}" FontSize="10" Foreground="#8B95A8"
+                                 VerticalAlignment="Center"/>
+                    </DockPanel>
+                  </Border>
+                </StackPanel>
+              </Border>
+
+              <!-- 3. Auto-Refresh Compact Control -->
+              <DockPanel Margin="4,11,2,5">
+                <TextBlock x:Name="SbNextRefreshText" DockPanel.Dock="Right" Text="" FontSize="9.5"
+                           Foreground="#6D7399" VerticalAlignment="Center"/>
+                <TextBlock Text="{DynamicResource S.SidebarAutoRefresh}" Style="{StaticResource SidebarSectionLabel}"
+                           VerticalAlignment="Center"/>
+              </DockPanel>
+
+              <Border x:Name="SbAutoCard" Background="#0DFFFFFF" BorderBrush="#1CFFFFFF" BorderThickness="1"
+                      CornerRadius="10" Padding="10,8,10,8">
+                <StackPanel>
+                  <DockPanel Margin="0,0,0,7">
+                    <Button x:Name="SidebarRefreshBtn" DockPanel.Dock="Right" Content="&#x21BB;"
+                            Style="{StaticResource SidebarIconButton}" Click="RefreshButton_Click"
+                            ToolTip="{DynamicResource S.Refresh}" VerticalAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                      <Ellipse x:Name="SbAutoDot" Width="6" Height="6" Fill="#64748B"
+                               VerticalAlignment="Center" Margin="0,0,6,0"/>
+                      <TextBlock x:Name="SbAutoText" Text="{DynamicResource S.Off}" FontSize="11"
+                                 FontWeight="SemiBold" Foreground="#CBD5E1" VerticalAlignment="Center"/>
+                    </StackPanel>
+                  </DockPanel>
+
+                  <UniformGrid Columns="4">
+                    <Button x:Name="SbAutoOff" Content="{DynamicResource S.Off}" Tag="0"
+                            Style="{StaticResource SidebarPillButton}" Margin="0,0,3,0"
+                            Click="SidebarAutoRefresh_Click"/>
+                    <Button x:Name="SbAuto1m" Content="1m" Tag="1"
+                            Style="{StaticResource SidebarPillButton}" Margin="0,0,3,0"
+                            Click="SidebarAutoRefresh_Click"/>
+                    <Button x:Name="SbAuto5m" Content="5m" Tag="5"
+                            Style="{StaticResource SidebarPillButton}" Margin="0,0,3,0"
+                            Click="SidebarAutoRefresh_Click"/>
+                    <Button x:Name="SbAuto15m" Content="15m" Tag="15"
+                            Style="{StaticResource SidebarPillButton}"
+                            Click="SidebarAutoRefresh_Click"/>
+                  </UniformGrid>
+                </StackPanel>
+              </Border>
+            </StackPanel>
           </StackPanel>
         </ScrollViewer>
 
@@ -233,12 +435,65 @@
 
               <!-- Filter Controls -->
               <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <DatePicker x:Name="FromDate" Width="128" Height="30" SelectedDateChanged="Filter_Changed"
-                            ToolTip="{DynamicResource S.From}" VerticalAlignment="Center" Margin="0,1,0,1"/>
-                <TextBlock Text="→" Foreground="{DynamicResource Brush.Muted}" FontSize="12"
-                           VerticalAlignment="Center" Margin="7,0,7,0"/>
-                <DatePicker x:Name="ToDate" Width="128" Height="30" SelectedDateChanged="Filter_Changed"
-                            ToolTip="{DynamicResource S.To}" VerticalAlignment="Center" Margin="0,1,0,1"/>
+                <!-- Smart Compact Date Filter: [ Day | Range ] [ ‹ | Date / Range | › ] [ Today ] -->
+                <Border x:Name="DateModeSwitch" Style="{StaticResource SegmentedContainer}"
+                        Height="30" CornerRadius="8" Padding="2"
+                        VerticalAlignment="Center" Margin="0,1,6,1">
+                  <StackPanel Orientation="Horizontal">
+                    <Button x:Name="DateModeDay" Content="{DynamicResource S.SingleDay}"
+                            Style="{StaticResource SegmentButton}" Tag="day"
+                            Padding="8,0" FontSize="11.5" VerticalAlignment="Stretch"
+                            Click="DateMode_Click" ToolTip="{DynamicResource S.SingleDayTip}"/>
+                    <Button x:Name="DateModeRange" Content="{DynamicResource S.DateRange}"
+                            Style="{StaticResource ToggleOn}" Tag="range"
+                            Padding="8,0" FontSize="11.5" VerticalAlignment="Stretch"
+                            Click="DateMode_Click" ToolTip="{DynamicResource S.DateRangeTip}"/>
+                  </StackPanel>
+                </Border>
+
+                <Border x:Name="DateFilterPill" Style="{StaticResource DatePillBorder}"
+                        VerticalAlignment="Center" Margin="0,1,6,1">
+                  <StackPanel Orientation="Horizontal" VerticalAlignment="Stretch">
+                    <Button x:Name="PrevDayBtn" Style="{StaticResource DateStepLeftButton}"
+                            Click="PrevDayBtn_Click" ToolTip="{DynamicResource S.PrevDay}">
+                      <Path Data="M 4.5,0.5 L 0.5,4.5 L 4.5,8.5" Width="6" Height="9"
+                            Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                            StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                            StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Button>
+                    <Border Width="1" Background="{DynamicResource Brush.Border}" Margin="0,5,0,5"/>
+                    <DatePicker x:Name="FromDate" Style="{StaticResource InlineDatePicker}"
+                                Width="116" SelectedDateChanged="DateFilter_Changed"
+                                Tag="{DynamicResource S.From}" ToolTip="{DynamicResource S.From}"
+                                VerticalAlignment="Center"/>
+                    <TextBlock x:Name="DateRangeArrow" Text="→" Foreground="{DynamicResource Brush.Muted}"
+                               FontSize="11.5" VerticalAlignment="Center" Margin="2,0,2,0"/>
+                    <DatePicker x:Name="ToDate" Style="{StaticResource InlineDatePicker}"
+                                Width="116" SelectedDateChanged="DateFilter_Changed"
+                                Tag="{DynamicResource S.To}" ToolTip="{DynamicResource S.To}"
+                                VerticalAlignment="Center"/>
+                    <Border x:Name="DateSpanChip" Background="{DynamicResource Brush.Panel}"
+                            CornerRadius="6" Height="18" Padding="5,0,5,0" Margin="0,0,5,0"
+                            VerticalAlignment="Center" SnapsToDevicePixels="True" Visibility="Collapsed">
+                      <TextBlock x:Name="DateSpanChipText" FontSize="10" FontWeight="SemiBold"
+                                 Foreground="{DynamicResource Brush.Accent}" VerticalAlignment="Center"/>
+                    </Border>
+                    <Border Width="1" Background="{DynamicResource Brush.Border}" Margin="0,5,0,5"/>
+                    <Button x:Name="NextDayBtn" Style="{StaticResource DateStepRightButton}"
+                            Click="NextDayBtn_Click" ToolTip="{DynamicResource S.NextDay}">
+                      <Path Data="M 0.5,0.5 L 4.5,4.5 L 0.5,8.5" Width="6" Height="9"
+                            Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                            StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                            StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Button>
+                  </StackPanel>
+                </Border>
+
+                <Button x:Name="TodayBtn" Content="{DynamicResource S.Today}"
+                        Style="{StaticResource CompactFilterButton}"
+                        Click="TodayBtn_Click" ToolTip="{DynamicResource S.TodayTip}"
+                        VerticalAlignment="Center" Margin="0,1,0,1"/>
+
                 <Border Width="1" Height="18" Background="{DynamicResource Brush.Border}"
                         VerticalAlignment="Center" Margin="7,0,7,0"/>
                 <ComboBox x:Name="MarkPosFilter" MinWidth="108" MaxWidth="165" Height="30"
@@ -372,5 +627,114 @@
         </StackPanel>
       </Grid>
     </ScrollViewer>
+
+    <!-- ===== Centered Dimming Loading Overlay (Covers Whole Window on Every Data Load) ===== -->
+    <Grid x:Name="LoadingOverlay" Grid.Column="0" Grid.ColumnSpan="2" Panel.ZIndex="1000"
+          Visibility="Collapsed" Opacity="0" IsHitTestVisible="True">
+      <Border Background="{DynamicResource Brush.OverlayDim}"/>
+
+      <Border x:Name="LoadingCard" Width="348" HorizontalAlignment="Center" VerticalAlignment="Center"
+              Background="{DynamicResource Brush.OverlayCardBg}"
+              BorderBrush="{DynamicResource Brush.OverlayCardBorder}"
+              BorderThickness="1" CornerRadius="16" Padding="28,24,28,24"
+              SnapsToDevicePixels="True">
+        <Border.Effect>
+          <DropShadowEffect Color="#000000" BlurRadius="34" ShadowDepth="10"
+                            Direction="270" Opacity="0.30"/>
+        </Border.Effect>
+
+        <StackPanel HorizontalAlignment="Center">
+          <!-- Emblem + Smooth Orbiting Ring -->
+          <Grid Width="48" Height="48" HorizontalAlignment="Center" Margin="0,0,0,14">
+            <Ellipse Width="44" Height="44" Stroke="{DynamicResource Brush.Border}"
+                     StrokeThickness="1.5" Opacity="0.7"
+                     HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <Canvas x:Name="LoadingOrbitRing" Width="48" Height="48" RenderTransformOrigin="0.5,0.5">
+              <Canvas.RenderTransform>
+                <RotateTransform Angle="0"/>
+              </Canvas.RenderTransform>
+              <Path Data="M 24,2 A 22,22 0 0 1 46,24"
+                    Stroke="#3B82F6" StrokeThickness="2.4"
+                    StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+              <Path Data="M 24,46 A 22,22 0 0 1 2,24"
+                    Stroke="#22D3EE" StrokeThickness="2.0" Opacity="0.75"
+                    StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+            </Canvas>
+            <Border Width="32" Height="32" CornerRadius="9"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                  <GradientStop Color="#2563EB" Offset="0"/>
+                  <GradientStop Color="#1D4ED8" Offset="1"/>
+                </LinearGradientBrush>
+              </Border.Background>
+              <Grid>
+                <Line X1="16" Y1="6" X2="16" Y2="26" Stroke="#FFFFFF" StrokeThickness="1.5"/>
+                <Line X1="6" Y1="16" X2="26" Y2="16" Stroke="#FFFFFF" StrokeThickness="1.5"/>
+                <Ellipse Width="10" Height="10" Stroke="#FFFFFF" StrokeThickness="1.5"
+                         HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Grid>
+            </Border>
+          </Grid>
+
+          <!-- Primary Localized Title (EN/KR) -->
+          <TextBlock x:Name="LoadingTitleText" Text="{DynamicResource S.LoadingData}"
+                     FontSize="15" FontWeight="Bold" Foreground="{DynamicResource Brush.Text}"
+                     HorizontalAlignment="Center" TextAlignment="Center"/>
+
+          <!-- Live Phase / File Subtitle -->
+          <TextBlock x:Name="LoadingDetailText" Text="{DynamicResource S.LoadingScanning}"
+                     FontSize="11.5" Foreground="{DynamicResource Brush.Muted}"
+                     HorizontalAlignment="Center" TextAlignment="Center"
+                     TextTrimming="CharacterEllipsis" MaxWidth="290"
+                     Margin="0,5,0,16"/>
+
+          <!-- Smooth Indeterminate Dual-Wave Animated Progress Bar -->
+          <Border x:Name="LoadingBarTrack" Width="290" Height="7" CornerRadius="3.5"
+                  Background="{DynamicResource Brush.Stage}" HorizontalAlignment="Center"
+                  SnapsToDevicePixels="True">
+            <Border.Clip>
+              <RectangleGeometry RadiusX="3.5" RadiusY="3.5" Rect="0,0,290,7"/>
+            </Border.Clip>
+            <Grid>
+              <Border x:Name="LoadingBarPrimary" Width="136" Height="7" CornerRadius="3.5"
+                      HorizontalAlignment="Left" RenderTransformOrigin="0.5,0.5">
+                <Border.Background>
+                  <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                    <GradientStop Color="#1D4ED8" Offset="0.0"/>
+                    <GradientStop Color="#3B82F6" Offset="0.45"/>
+                    <GradientStop Color="#60A5FA" Offset="0.78"/>
+                    <GradientStop Color="#22D3EE" Offset="1.0"/>
+                  </LinearGradientBrush>
+                </Border.Background>
+                <Border.RenderTransform>
+                  <TransformGroup>
+                    <ScaleTransform ScaleX="0.45"/>
+                    <TranslateTransform X="-145"/>
+                  </TransformGroup>
+                </Border.RenderTransform>
+              </Border>
+
+              <Border x:Name="LoadingBarSecondary" Width="96" Height="7" CornerRadius="3.5"
+                      HorizontalAlignment="Left" RenderTransformOrigin="0.5,0.5" Opacity="0.82">
+                <Border.Background>
+                  <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                    <GradientStop Color="#2563EB" Offset="0.0"/>
+                    <GradientStop Color="#3B82F6" Offset="0.55"/>
+                    <GradientStop Color="#60A5FA" Offset="1.0"/>
+                  </LinearGradientBrush>
+                </Border.Background>
+                <Border.RenderTransform>
+                  <TransformGroup>
+                    <ScaleTransform ScaleX="0.40"/>
+                    <TranslateTransform X="-115"/>
+                  </TransformGroup>
+                </Border.RenderTransform>
+              </Border>
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+    </Grid>
   </Grid>
 </Window>
